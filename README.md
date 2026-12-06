@@ -1,7 +1,6 @@
 # Learn A Language
 
-A powerful, **offline** language learning app with **no ads**.
-This project is a complete migration of a previously Python/Kivy-based app to **Flutter (Dart)**, optimized for Android and Linux Desktop.
+A powerful, **offline** language learning app with **no ads**, optimized for Android and Linux Desktop.
 
 **[Deutsch](README_de.md) | [Français](README_fr.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md) | [Português](README_pt.md)**
 
@@ -117,13 +116,6 @@ Works on Android 11+ with **Wireless debugging** enabled. The pairing port is
 > means the installed app has a different signature (e.g. a release build) —
 > uninstalling would be required, so always install the matching build type
 > (debug → debug).
-
-## Migration from Kivy to Flutter
-
-The app was successfully migrated from Python/Kivy to Flutter. Special attention was paid to the following points:
-- **100% Data Compatibility**: The JSON data structure remains fully backward-compatible with existing user data from the Kivy version.
-- **Complete Porting**: All 8 screens, 6 dialogs, and 5 manager classes were transferred 1:1 into Dart.
-- **Stability**: Comprehensive bugfixes for Linux Desktop and Android, including platform-safe functions (e.g. closeApp).
 
 ## License
 
