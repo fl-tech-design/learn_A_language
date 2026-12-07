@@ -39,6 +39,18 @@ bool _isStraight(List<Point> cells) {
   return true;
 }
 
+/// Prueft, ob die Zellen ausschliesslich waagerecht oder senkrecht verlaufen
+/// (Ticket #83: keine diagonal platzierten Woerter mehr).
+bool _isOrthogonal(List<Point> cells) {
+  for (var i = 1; i < cells.length; i++) {
+    final dr = cells[i].row - cells[i - 1].row;
+    final dc = cells[i].col - cells[i - 1].col;
+    if (dr == 0 && dc == 0) return false;
+    if (dr != 0 && dc != 0) return false;
+  }
+  return true;
+}
+
 /// Buchstabenfolge des Gitters entlang der Zellen eines Wortes.
 String _readWord(WordSearchPuzzle puzzle, WordSearchWord w) =>
     w.cells.map((p) => puzzle.letterAt(p)).join();
@@ -63,6 +75,7 @@ void main() {
         expect(w.cells.length, w.word.length);
         expect(_readWord(puzzle, w), w.word);
         expect(_isStraight(w.cells), isTrue);
+        expect(_isOrthogonal(w.cells), isTrue);
         expect(w.word.length, greaterThanOrEqualTo(3));
       }
     });
@@ -85,10 +98,11 @@ void main() {
       for (final w in puzzle.words) {
         expect(_readWord(puzzle, w), w.word);
         expect(_isStraight(w.cells), isTrue);
+        expect(_isOrthogonal(w.cells), isTrue);
       }
     });
 
-    test('hard: 15x15, 9 Woerter, Diagonalen erlaubt, lesbar', () {
+    test('hard: 15x15, 9 Woerter, nur orthogonale Richtungen, lesbar', () {
       final puzzle = generatePuzzle(
           _verbs([
             ('to_go', 'gehen', 'we go'),
@@ -109,6 +123,7 @@ void main() {
       for (final w in puzzle.words) {
         expect(_readWord(puzzle, w), w.word);
         expect(_isStraight(w.cells), isTrue);
+        expect(_isOrthogonal(w.cells), isTrue);
         expect(w.word.length, lessThanOrEqualTo(15));
       }
       final allLetters = puzzle.grid
@@ -130,6 +145,74 @@ void main() {
       expect(puzzle.size, 15);
       expect(puzzle.words.any((w) => w.word == 'HAUS'), isTrue);
       expect(puzzle.words.any((w) => w.word.length > 15), isFalse);
+    });
+  });
+
+  group('Ticket #83 – nur orthogonale Richtungen', () {
+    /// Breiter Wortpool, damit alle Schwierigkeitsgrade ihre Soll-Wortanzahl
+    /// fuellen koennen.
+    List<VocabEntry> pool() => _verbs([
+          ('to_go', 'gehen', 'we go'),
+          ('to_come', 'kommen', 'we come'),
+          ('to_read', 'lesen', 'we read'),
+          ('to_work', 'arbeiten', 'we work'),
+          ('to_find', 'finden', 'we find'),
+          ('to_learn', 'lernen', 'we learn'),
+          ('to_write', 'schreiben', 'we write'),
+          ('to_speak', 'sprechen', 'we speak'),
+          ('to_understand', 'verstehen', 'we understand'),
+          ('to_live', 'wohnen', 'we live'),
+          ('to_open', 'oeffnen', 'we open'),
+          ('to_close', 'schliessen', 'we close'),
+        ]);
+
+    test('jedes platzierte Wort ist waagerecht oder senkrecht', () {
+      for (var run = 0; run < 25; run++) {
+        for (final difficulty in ['easy', 'medium', 'hard']) {
+          final puzzle = generatePuzzle(pool(), difficulty);
+          for (final w in puzzle.words) {
+            expect(_isStraight(w.cells), isTrue);
+            expect(_isOrthogonal(w.cells), isTrue,
+                reason: '${w.word} ist diagonal platziert (Lauf $run)');
+            expect(_readWord(puzzle, w), w.word);
+          }
+        }
+      }
+    });
+
+    test('platzierte Woerter sind ueber validatePath auffindbar', () {
+      final puzzle = generatePuzzle(pool(), 'hard');
+      expect(puzzle.words.length, 9);
+      for (final w in puzzle.words) {
+        expect(validatePath(w.cells, puzzle), same(w));
+      }
+    });
+
+    test('Soll-Wortanzahl wird trotz reduzierter Richtungen erreicht', () {
+      for (var run = 0; run < 25; run++) {
+        expect(generatePuzzle(pool(), 'easy').words.length, 3);
+        expect(generatePuzzle(pool(), 'medium').words.length, 6);
+        expect(generatePuzzle(pool(), 'hard').words.length, 9);
+      }
+    });
+
+    test('diagonale Pfade werden von validatePath abgelehnt', () {
+      final grid = [
+        ['A', 'B', 'C'],
+        ['D', 'E', 'F'],
+        ['G', 'H', 'I'],
+      ];
+      final word = WordSearchWord(
+        word: 'AEI',
+        translation: 'x',
+        cells: const [Point(0, 0), Point(1, 1), Point(2, 2)],
+      );
+      final puzzle = WordSearchPuzzle(grid: grid, words: [word]);
+
+      expect(
+          validatePath(
+              const [Point(0, 0), Point(1, 1), Point(2, 2)], puzzle),
+          isNull);
     });
   });
 
@@ -191,21 +274,19 @@ void main() {
 
   group('Infinitiv-Ableitung', () {
     test('aus Konjugationen zu GEHEN dedupliziert, Umlaute normalisiert', () {
+      // Nur Formen EINES Verbs: damit existiert genau ein Kandidat und die
+      // Dedup-Pruefung ist unabhaengig von der zufaelligen Auswahl der
+      // Wortanzahl (Ticket #83: Test war zuvor sporadisch rot).
       final puzzle = generatePuzzle(
           [
             _seen('to_go_present_0', 'ich gehe', 'I go'),
             _seen('to_go_present_1', 'du gehst', 'you go'),
             _seen('to_go_present_3', 'wir gehen', 'we go'),
             _seen('to_go_present_5', 'sie gehen', 'they go'),
-            _seen('to_must_present_3', 'wir muessen', 'we must'),
-            _seen('to_must_present_5', 'sie muessen', 'they must'),
-            _seen('to_work_present_3', 'wir arbeiten', 'we work'),
-            _seen('to_work_present_5', 'sie arbeiten', 'they work'),
-            _seen('to_read_present_3', 'wir lesen', 'we read'),
-            _seen('to_read_present_5', 'sie lesen', 'they read'),
           ],
           'easy');
 
+      expect(puzzle.words.length, 1);
       expect(
           puzzle.words.where((w) => w.word == 'GEHEN').length, 1,
           reason: 'gleicher Infinitiv nur einmal');

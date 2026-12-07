@@ -14,8 +14,6 @@ class Point {
 
   const Point(this.row, this.col);
 
-  bool get isDiagonal => row != 0 && col != 0;
-
   @override
   bool operator ==(Object other) =>
       other is Point && other.row == row && other.col == col;
@@ -75,7 +73,8 @@ int _wordCountFor(String difficulty) => switch (difficulty) {
       _ => 6, // medium Default
     };
 
-/// Einheitliche Schrittrichtung für Linien (eine der 8 Himmelsrichtungen).
+/// Einheitliche Schrittrichtung für Linien (eine der 4 orthogonalen
+/// Richtungen).
 class _DirStep {
   final int dr;
   final int dc;
@@ -83,23 +82,29 @@ class _DirStep {
   const _DirStep(this.dr, this.dc);
 }
 
-/// Alle 8 Richtungen.
-const List<_DirStep> _allDirections = [
+/// Nur orthogonale Richtungen: waagerecht und senkrecht, jeweils vor- und
+/// rückwärts (Ticket #83). Diagonale Platzierung entfällt, weil die
+/// Auswahl-Logik keine diagonalen Züge liefert.
+const List<_DirStep> _orthogonalDirections = [
   _DirStep(1, 0),
   _DirStep(-1, 0),
   _DirStep(0, 1),
   _DirStep(0, -1),
-  _DirStep(1, 1),
-  _DirStep(1, -1),
-  _DirStep(-1, 1),
-  _DirStep(-1, -1),
 ];
 
-/// Richtungen, in denen Wörter platziert werden: alle 8 Himmelsrichtungen
-/// (horizontal, vertikal, diagonal – jeweils vor- und rückwärts). Seit
-/// Ticket #76 fuer alle Schwierigkeiten gleich; die Schwierigkeit steuert nur
-/// noch die Wortanzahl.
-List<_DirStep> _placementDirections() => _allDirections;
+/// Richtungen, in denen Wörter platziert werden: ausschließlich die vier
+/// orthogonalen Richtungen (Ticket #83). Für alle Schwierigkeiten gleich; die
+/// Schwierigkeit steuert nur noch die Wortanzahl.
+List<_DirStep> _placementDirections() => _orthogonalDirections;
+
+/// Versuche pro Wort und Platzierungsrunde, bevor der nächste Kandidat bzw.
+/// die nächste Runde greift.
+const int _placementAttempts = 200;
+
+/// Maximale Anzahl begrenzter Platzierungsrunden. Durch die reduzierte
+/// Richtungsanzahl (Ticket #83) können Wörter im ersten Anlauf scheitern;
+/// mehrere Runden erhöhen die Trefferquote ohne Endlos-Loop.
+const int _placementRounds = 5;
 
 /// Erlaubt nur Einträge, die spielbar sind: status 'seen' (Level egal).
 ///
@@ -229,14 +234,15 @@ List<WordSearchWord> _buildCandidates(
   return result;
 }
 
-/// Legt [word] ins Gitter oder gibt nach ca. 50 Fehlversuchen null zurück.
+/// Legt [word] ins Gitter oder gibt nach [_placementAttempts] Fehlversuchen
+/// null zurück.
 ///
 /// Wörter dürfen sich kreuzen, wenn der getroffene Buchstabe übereinstimmt;
 /// belegte Zellen mit anderem Buchstaben führen zum Verwerfen des Versuchs.
 List<Point>? _tryPlaceWord(
     List<List<String?>> grid, String word, List<_DirStep> dirs, Random rng) {
   final size = grid.length;
-  for (var attempt = 0; attempt < 50; attempt++) {
+  for (var attempt = 0; attempt < _placementAttempts; attempt++) {
     final dir = dirs[rng.nextInt(dirs.length)];
     final row = rng.nextInt(size);
     final col = rng.nextInt(size);
@@ -270,7 +276,8 @@ List<Point>? _tryPlaceWord(
 ///
 /// - Feldgröße: immer 15x15 ([wordSearchGridSize]).
 /// - Wortanzahl je Schwierigkeit: easy 3, medium 6, hard 9.
-/// - Alle 8 Richtungen (horizontal, vertikal, diagonal) sind erlaubt.
+/// - Ausschließlich orthogonale Richtungen (waagerecht/senkrecht, jeweils vor-
+///   und rückwärts) – siehe [_placementDirections] (Ticket #83).
 /// - Kandidaten mit mehr als 15 Buchstaben werden verworfen (Ticket #76).
 ///
 /// Es werden NUR Einträge mit status 'seen' verwendet
@@ -291,16 +298,29 @@ WordSearchPuzzle generatePuzzle(List<VocabEntry> entries, String difficulty,
   candidates.shuffle(rng);
   final dirs = _placementDirections();
   final placed = <WordSearchWord>[];
+  var pending = List<WordSearchWord>.from(candidates);
 
-  for (final candidate in candidates) {
-    if (placed.length >= wordCount) break;
-    final cells = _tryPlaceWord(grid, candidate.word, dirs, rng);
-    if (cells == null) continue; // nach ca. 50 Fehlversuchen: Wort weglassen
-    placed.add(WordSearchWord(
-      word: candidate.word,
-      translation: candidate.translation,
-      cells: cells,
-    ));
+  // Begrenzte Runden: gescheiterte Kandidaten werden erneut versucht, damit
+  // die reduzierte Richtungsanzahl (Ticket #83) die Soll-Wortanzahl nicht
+  // still unterschreitet. Nach [_placementRounds] endet die Schleife.
+  for (var round = 0; round < _placementRounds; round++) {
+    if (placed.length >= wordCount || pending.isEmpty) break;
+    pending.shuffle(rng);
+    final failed = <WordSearchWord>[];
+    for (final candidate in pending) {
+      if (placed.length >= wordCount) break;
+      final cells = _tryPlaceWord(grid, candidate.word, dirs, rng);
+      if (cells == null) {
+        failed.add(candidate);
+        continue;
+      }
+      placed.add(WordSearchWord(
+        word: candidate.word,
+        translation: candidate.translation,
+        cells: cells,
+      ));
+    }
+    pending = failed;
   }
 
   // Rest-Füllung mit zufälligen Buchstaben des Sprach-Alphabets.
@@ -314,10 +334,11 @@ WordSearchPuzzle generatePuzzle(List<VocabEntry> entries, String difficulty,
   return WordSearchPuzzle(grid: filled, words: placed);
 }
 
-/// Prüft, ob [path] als gerade Linie eine der 8 Richtungen ist (auch
-/// rückwärts) und genau ein noch nicht gefundenes Wort ergibt.
+/// Prüft, ob [path] als gerade Linie eine der 4 orthogonalen Richtungen ist
+/// (auch rückwärts) und genau ein noch nicht gefundenes Wort ergibt.
 ///
-/// Liefert das getroffene [WordSearchWord] oder null.
+/// Diagonale Pfade sind seit Ticket #83 nicht mehr Teil des Spiels und werden
+/// abgelehnt. Liefert das getroffene [WordSearchWord] oder null.
 WordSearchWord? validatePath(List<Point> path, WordSearchPuzzle puzzle) {
   if (path.length < 2) return null;
   final first = path.first;
@@ -325,6 +346,7 @@ WordSearchWord? validatePath(List<Point> path, WordSearchPuzzle puzzle) {
   final dr = (last.row - first.row).sign;
   final dc = (last.col - first.col).sign;
   if (dr == 0 && dc == 0) return null;
+  if (dr != 0 && dc != 0) return null; // diagonal: nicht Teil des Spiels
 
   for (var i = 0; i < path.length; i++) {
     final p = path[i];

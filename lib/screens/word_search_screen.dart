@@ -92,7 +92,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   }
 
   /// Quantisiert den aktuellen Finger zu einer Zelle auf der Geraden vom
-  /// Startpunkt in eine der 8 Richtungen.
+  /// Startpunkt in eine der 4 orthogonalen Richtungen (Ticket #83).
   Point _snapToLine(Point start, Point current) {
     final dr = current.row - start.row;
     final dc = current.col - start.col;
@@ -103,10 +103,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       const Point(-1, 0),
       const Point(0, 1),
       const Point(0, -1),
-      const Point(1, 1),
-      const Point(1, -1),
-      const Point(-1, 1),
-      const Point(-1, -1),
     ];
     Point? bestDir;
     var bestErr = 1 << 29;
