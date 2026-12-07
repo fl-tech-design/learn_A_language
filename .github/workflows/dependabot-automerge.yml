@@ -1,0 +1,93 @@
+# Auto-Merge für Dependabot-PRs – aber nur, wenn die CI grün ist.
+#
+# Regeln (bewusst konservativ):
+#   - pub-Pakete + GitHub Actions (patch/minor): automatisch mergen,
+#     sobald der CI-Check "Flutter analyze + test" erfolgreich war.
+#   - Gradle/Android (AGP, Kotlin, Gradle-Wrapper): NIE automatisch,
+#     weil die CI kein Android/Gradle baut (siehe ci.yml) – manuell prüfen.
+#   - Major-Updates: immer manuell.
+#
+# Hinweis: Der Merge läuft als github-actions-Bot über GITHUB_TOKEN.
+# Es sind keine Review-Freigaben nötig; der Branch wird nach dem Merge
+# gelöscht (Repository-Setting "Automatically delete head branches").
+#
+# Trigger ist bewusst pull_request_target, nicht pull_request:
+# Bei Dependabot-PRs ist das GITHUB_TOKEN bei `pull_request` nur lesend
+# (wie bei Fork-PRs). pull_request_target nutzt den Workflow-Stand von
+# main und hat Schreibrechte. Es wird KEIN PR-Code ausgecheckt/ausgeführt,
+# es werden nur gh-Befehle gegen die API ausgeführt.
+name: Dependabot Automerge
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    name: Dependabot auto-merge
+    if: >
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'fl-tech-design/learn_A_language'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Dependabot-Metadaten lesen
+        id: meta
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Auto-Merge erlaubt?
+        id: gate
+        env:
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+        run: |
+          echo "update-type=$UPDATE_TYPE ecosystem=$ECOSYSTEM"
+          if [ "$ECOSYSTEM" = "gradle" ]; then
+            echo "Gradle-Update: CI baut kein Android -> manuell reviewen."
+            echo "merge=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$UPDATE_TYPE" in
+            version-update:semver-patch|version-update:semver-minor)
+              echo "merge=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Major-Update oder unbekannter Typ -> manuell reviewen."
+              echo "merge=false" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+      - name: Auf CI warten (max. 15 Minuten)
+        if: steps.gate.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          for i in $(seq 1 45); do
+            bucket=$(gh pr checks "$PR" --json name,bucket \
+              --jq '.[] | select(.name == "Flutter analyze + test") | .bucket' \
+              2>/dev/null || true)
+            echo "Versuch $i: CI-Status = ${bucket:-noch nicht gestartet}"
+            case "$bucket" in
+              pass) exit 0 ;;
+              fail|cancel) echo "CI nicht grün -> kein Auto-Merge."; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "Timeout beim Warten auf die CI -> kein Auto-Merge."; exit 1
+
+      - name: PR squash-mergen und Branch löschen
+        if: steps.gate.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR" --squash --delete-branch

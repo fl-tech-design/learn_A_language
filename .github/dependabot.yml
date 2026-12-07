@@ -1,5 +1,13 @@
 # Dependabot-Konfiguration: automatische Version-Updates, wöchentlich.
 # Schedule-Zeiten in UTC, außerhalb der GitHub-Hauptlastzeiten gewählt.
+#
+# Minor-/Patch-Updates werden pro Ökosystem gruppiert, damit pro Woche
+# möglichst nur ein PR pro Ökosystem entsteht (weniger Branch-Rauschen).
+# Major-Updates kommen bewusst einzeln und immer manuell.
+#
+# Auto-Merge: siehe .github/workflows/dependabot-automerge.yml
+#   - pub + github-actions (patch/minor): automatisch, sobald CI grün ist
+#   - gradle (auch patch): manuell, weil die CI kein Android baut (ci.yml)
 version: 2
 updates:
   # GitHub Actions (Workflows unter .github/workflows)
@@ -11,6 +19,11 @@ updates:
       time: "04:00"
     labels:
       - "dependencies"
+    groups:
+      github-actions:
+        update-types:
+          - "minor"
+          - "patch"
 
   # Gradle/Android: android/settings.gradle.kts (AGP, Kotlin), android/app/build.gradle.kts, Gradle-Wrapper
   - package-ecosystem: "gradle"
@@ -21,6 +34,12 @@ updates:
       time: "04:00"
     labels:
       - "dependencies"
+      - "gradle"
+    groups:
+      gradle:
+        update-types:
+          - "minor"
+          - "patch"
 
   # Dart-/Flutter-Pakete: pubspec.yaml + pubspec.lock im Repo-Root
   - package-ecosystem: "pub"
@@ -31,3 +50,8 @@ updates:
       time: "04:00"
     labels:
       - "dependencies"
+    groups:
+      pub:
+        update-types:
+          - "minor"
+          - "patch"
