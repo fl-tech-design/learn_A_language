@@ -2,6 +2,8 @@
     <!-- Required for language pack downloads (manifest + ZIPs from raw.githubusercontent.com,
          see Ticket #68/#72). Debug/profile manifests already declare it for Flutter tooling. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Mikrofon für spätere Audio-Ausspracheprüfung (Ticket #81). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="learn A language"
         android:name="${applicationName}"
