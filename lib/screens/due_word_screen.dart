@@ -120,7 +120,18 @@ class _DueWordScreenState extends State<DueWordScreen> {
 
       // Innerhalb eines Wortes geschützte Leerzeichen (NBSP) statt normaler
       // Leerzeichen: Der Zeilenumbruch erfolgt nur zwischen echten Wörtern.
-      if (i < word.length - 1 && word[i + 1] != ' ') {
+      //
+      // Zwischen zwei bereits gelösten (als Buchstabe dargestellten)
+      // Positionen wird KEIN Leerzeichen eingefügt, damit ein fertiges Wort
+      // wie „Hallo" und nicht „H a l l o" erscheint (Ticket #86). In allen
+      // anderen Fällen (ungelöste Slots bzw. Übergang Präfix → Slot) bleibt
+      // genau ein Leerzeichen, damit die Anzahl fehlender Buchstaben sichtbar
+      // bleibt.
+      final thisIsLetter = isTyped || !highlightNext;
+      final nextIsLetter = ((i + 1) < userInput.length) || !highlightNext;
+      if (i < word.length - 1 &&
+          word[i + 1] != ' ' &&
+          !(thisIsLetter && nextIsLetter)) {
         spans.add(const TextSpan(text: '\u00A0'));
       }
     }

@@ -397,4 +397,24 @@ testWidgets(
         reason: 'Ansicht darf beim Tippen nicht verrutschen');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'kein Leerzeichen zwischen gelösten Buchstaben – fertiges Wort „an einem Stück" (Ticket #86)',
+      (tester) async {
+    await _pumpDueWordScreen(tester, [
+      _dueWord('hallo_1', 'hallo', 'hallo-de'),
+    ]);
+
+    // Wort vollständig lösen.
+    await _typeLetters(tester, 'hallo');
+    expect(_isChecked(tester), isTrue);
+
+    // Plaintext OHNE NBSP-Entfernung: Gelöste Buchstaben dürfen nicht durch
+    // geschützte Leerzeichen getrennt sein (kein „h a l l o").
+    final text = tester.widget<Text>(find.byWidgetPredicate(
+        (w) => w is Text && w.style?.fontSize == 28 && w.data == null));
+    final plain = text.textSpan?.toPlainText() ?? '';
+    expect(plain, 'hallo',
+        reason: 'zwischen gelösten Buchstaben darf kein Leerzeichen stehen');
+  });
 }
