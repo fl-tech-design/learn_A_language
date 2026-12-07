@@ -4,6 +4,17 @@ Une application puissante d'apprentissage des langues **hors ligne** et **sans p
 
 **[English](README.md) | [Deutsch](README_de.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md) | [Português](README_pt.md)**
 
+## Offline-First (Exigence fondamentale)
+
+Cette application **doit** être entièrement fonctionnelle **sans connexion Internet** après l'installation. Il s'agit d'une contrainte de conception stricte qui régit chaque fonctionnalité et dépendance future.
+
+- **En ligne autorisé uniquement pour :** l'installation/mise à jour de l'app et le téléchargement des packs de langues (ZIP de langues).
+- **En ligne interdit pour :** l'utilisation de l'app, la synchronisation, les analyses (analytics), les services cloud ou tout appel serveur/API en fonctionnement normal.
+
+**Règle :** Aucune dépendance ne doit nécessiter Internet en cours d'exécution. Chaque nouvelle fonctionnalité et dépendance **doit** respecter cette restriction — sinon elle ne sera pas acceptée.
+
+> Vérification `pubspec.yaml` (07.12.2026) : aucune dépendance en ligne cachée. La seule bibliothèque réseau (`http`) sert exclusivement au téléchargement autorisé des packs de langues ; la lecture audio utilise uniquement des fichiers locaux.
+
 ## État actuel
 
 | Composant | Valeur |

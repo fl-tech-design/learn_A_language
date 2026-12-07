@@ -4,6 +4,17 @@ Eine leistungsstarke, **offline** nutzbare Sprachlern-App **ohne Werbung**, opti
 
 **[English](README.md) | [Français](README_fr.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md) | [Português](README_pt.md)**
 
+## Offline-First (Grundanforderung)
+
+Diese App **muss** nach der Installation **ohne Internetverbindung** voll funktionsfähig sein. Das ist eine harte Design-Restriktion, die jede zukünftige Funktion und Abhängigkeit bestimmt.
+
+- **Online nur erlaubt für:** App-Installation/-Updates und das Herunterladen von Sprachpaketen (Language-ZIPs).
+- **Online verboten für:** die App-Nutzung, Sync, Analytics, Cloud-Dienste oder jegliche Server-/API-Aufrufe im laufenden Betrieb.
+
+**Regel:** Keine Abhängigkeit darf im laufenden Betrieb Internet voraussetzen. Jedes neue Feature und jede neue Dependency **muss** diese Restriktion erfüllen – andernfalls wird sie nicht akzeptiert.
+
+> `pubspec.yaml`-Prüfung (07.12.2026): keine versteckten Online-Abhängigkeiten. Die einzige Netzwerk-Bibliothek (`http`) dient ausschließlich dem erlaubten Sprachpaket-Download; Audiowiedergabe nutzt ausschließlich lokale Dateien.
+
 ## Aktueller Stand
 
 | Komponente | Wert |

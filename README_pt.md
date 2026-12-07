@@ -4,6 +4,17 @@ Uma aplicação poderosa de aprendizagem de idiomas, **offline** e **sem anúnci
 
 **[English](README.md) | [Deutsch](README_de.md) | [Français](README_fr.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md)**
 
+## Offline-First (Requisito fundamental)
+
+Esta aplicação **deve** ser totalmente funcional **sem ligação à Internet** após a instalação. É uma restrição de conceção rígida que rege cada funcionalidade e dependência futura.
+
+- **Online permitido apenas para:** instalação/atualização da app e transferência dos pacotes de idiomas (ZIP de idiomas).
+- **Online proibido para:** a utilização da app, sincronização, análises (analytics), serviços na nuvem ou qualquer chamada a servidor/API durante o funcionamento normal.
+
+**Regra:** Nenhuma dependência pode exigir Internet em tempo de execução. Cada nova funcionalidade e dependência **deve** cumprir esta restrição — caso contrário, não será aceite.
+
+> Verificação do `pubspec.yaml` (07.12.2026): sem dependências online ocultas. A única biblioteca de rede (`http`) serve exclusivamente para a transferência autorizada dos pacotes de idiomas; a reprodução de áudio usa apenas ficheiros locais.
+
 ## Estado atual
 
 | Componente | Valor |

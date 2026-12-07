@@ -4,6 +4,17 @@ A powerful, **offline** language learning app with **no ads**, optimized for And
 
 **[Deutsch](README_de.md) | [Français](README_fr.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md) | [Português](README_pt.md)**
 
+## Offline-First (Core Requirement)
+
+This app **must** be fully functional **without an internet connection** after installation. This is a hard design constraint that governs every future feature and dependency.
+
+- **Online allowed only for:** app installation/updates and downloading language packs (language ZIPs).
+- **Online forbidden for:** app usage, syncing, analytics, cloud services or any server/API call during normal operation.
+
+**Rule:** No dependency may require internet during runtime. Every new feature and dependency **must** comply with this restriction — otherwise it will not be accepted.
+
+> `pubspec.yaml` check (07.12.2026): no hidden online dependencies. The only network library (`http`) is used exclusively for the allowed language-pack download; audio playback uses local files only.
+
 ## Current Status
 
 | Component | Value |
