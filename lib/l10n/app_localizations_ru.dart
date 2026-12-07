@@ -373,6 +373,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wsAllFound => 'Все слова найдены!';
 
   @override
+  String get wsAllCategories => 'Все категории';
+
+  @override
+  String get wsEasy => 'Лёгкий (3 слова)';
+
+  @override
+  String get wsMedium => 'Средний (6 слов)';
+
+  @override
+  String get wsHard => 'Сложный (9 слов)';
+
+  @override
   String get crosswordBestTime => 'Лучшее время';
 
   @override

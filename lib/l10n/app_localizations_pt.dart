@@ -373,6 +373,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wsAllFound => 'Todas as palavras encontradas!';
 
   @override
+  String get wsAllCategories => 'Todas as categorias';
+
+  @override
+  String get wsEasy => 'Fácil (3 palavras)';
+
+  @override
+  String get wsMedium => 'Médio (6 palavras)';
+
+  @override
+  String get wsHard => 'Difícil (9 palavras)';
+
+  @override
   String get crosswordBestTime => 'Melhor tempo';
 
   @override

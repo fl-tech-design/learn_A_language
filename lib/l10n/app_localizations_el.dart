@@ -372,6 +372,18 @@ class AppLocalizationsEl extends AppLocalizations {
   String get wsAllFound => 'Όλες οι λέξεις βρέθηκαν!';
 
   @override
+  String get wsAllCategories => 'Όλες οι κατηγορίες';
+
+  @override
+  String get wsEasy => 'Εύκολο (3 λέξεις)';
+
+  @override
+  String get wsMedium => 'Μέτριο (6 λέξεις)';
+
+  @override
+  String get wsHard => 'Δύσκολο (9 λέξεις)';
+
+  @override
   String get crosswordBestTime => 'Καλύτερος χρόνος';
 
   @override

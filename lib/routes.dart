@@ -28,6 +28,7 @@ import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'screens/turbo_lv_select_screen.dart';
 import 'screens/word_screen.dart';
+import 'screens/word_search_lv_select_screen.dart';
 import 'screens/word_search_screen.dart';
 
 /// Pfad-Konstanten für alle Routen. Typsicher: ein Tippfehler wie
@@ -45,6 +46,7 @@ abstract final class AppRoutes {
   static const String gamechoose = '/gamechoose';
   static const String game = '/game';
   static const String wordsearch = '/wordsearch';
+  static const String wordsearchselect = '/wordsearchselect';
   static const String crossword = '/crossword';
   static const String crosswordselect = '/crosswordselect';
   static const String hangman = '/hangman';
@@ -71,6 +73,7 @@ final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.gamechoose: (context) => const GameChooseScreen(),
   AppRoutes.game: (context) => const GameScreen(),
   AppRoutes.wordsearch: (context) => const WordSearchScreen(),
+  AppRoutes.wordsearchselect: (context) => const WordSearchLvSelectScreen(),
   AppRoutes.crossword: (context) => const CrosswordScreen(),
   AppRoutes.crosswordselect: (context) => const CrosswordLvSelectScreen(),
   AppRoutes.hangman: (context) => const HangmanScreen(),

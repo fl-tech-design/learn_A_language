@@ -812,6 +812,30 @@ abstract class AppLocalizations {
   /// **'All words found!'**
   String get wsAllFound;
 
+  /// No description provided for @wsAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get wsAllCategories;
+
+  /// No description provided for @wsEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy (3 words)'**
+  String get wsEasy;
+
+  /// No description provided for @wsMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium (6 words)'**
+  String get wsMedium;
+
+  /// No description provided for @wsHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard (9 words)'**
+  String get wsHard;
+
   /// No description provided for @crosswordBestTime.
   ///
   /// In en, this message translates to:

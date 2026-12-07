@@ -75,7 +75,7 @@ class _GameChooseScreenState extends State<GameChooseScreen> {
                                   child: OutlinedButton(
                                       onPressed: enabled
                                           ? () => Navigator.of(context)
-                                              .pushNamed(AppRoutes.wordsearch)
+                                              .pushNamed(AppRoutes.wordsearchselect)
                                           : null,
                                       child: Text(l10n.btnWordSearch,
                                           style: const TextStyle(
