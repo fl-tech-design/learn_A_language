@@ -141,11 +141,21 @@ class _Candidate {
   _Candidate(this.word, this.translation);
 }
 
-/// Wortanzahl je Schwierigkeit: easy 8, medium 12, hard 16.
+/// Feste Gitteraußengröße des Kreuzworträtsels (Ticket #85).
+///
+/// Unabhängig von der Schwierigkeit; die Schwierigkeit steuert nur noch die
+/// Wortanzahl. Der Inhalt wird in dieses feste Gitter zentriert und hat
+/// mindestens 1 Feld Rand (siehe [_crosswordInner]).
+const int crosswordGridSize = 12;
+
+/// Nutzbare Innenbreite/-höhe: festes Gitter minus je 1 Randfeld (≥ 1 Rand).
+const int _crosswordInner = crosswordGridSize - 2; // 10
+
+/// Wortanzahl je Schwierigkeit (Ticket #85): easy 5, hard 8.
 int _wordCountFor(String difficulty) => switch (difficulty) {
-      'easy' => 8,
-      'hard' => 16,
-      _ => 12, // medium Default
+      'easy' => 5,
+      'hard' => 8,
+      _ => 5, // Default: leicht
     };
 
 /// Erlaubt nur Eintraege, die spielbar sind: status 'seen' (Level egal).
@@ -219,38 +229,47 @@ CrosswordWord? wordAt(
   return null;
 }
 
-/// Alle orthogonalen Nachbarn einer Zelle.
-List<CrosswordPos> _neighbors(CrosswordPos p) => [
-      CrosswordPos(p.row - 1, p.col),
-      CrosswordPos(p.row + 1, p.col),
-      CrosswordPos(p.row, p.col - 1),
-      CrosswordPos(p.row, p.col + 1),
-    ];
-
 /// Prueft, ob die Platzierung von [word] auf [cells] gueltig ist.
 ///
 /// - Bereits belegte Zellen muessen denselben Buchstaben tragen
 ///   (Ueberschneidung NUR bei Buchstabenuebereinstimmung).
-/// - Neue Zellen duerfen nicht an fremde, belegte Zellen grenzen (keine
-///   parallelen/angrenzenden Wortbloecke, damit das Gitter lesbar bleibt).
+/// - Ticket #85: Eine belegte Zelle darf nur als SENKRECHTE Kreuzung genutzt
+///   werden; gehoert sie zu einem gleichachsigen Wort, entstuende eine
+///   durchgehende Linie -> verwerfen.
+/// - Ticket #85: Zwischen NICHT kreuzenden Woertern muss mindestens 1 leere
+///   Zelle liegen (keine orthogonale Beruehrung). Kreuzende Woerter (Plus-
+///   Kreuzung) duerfen benachbart sein; diagonale Eckberuehrung ist erlaubt.
 /// - Fuer alle Woerter ausser dem ersten ist mindestens eine Ueberschneidung
 ///   (reuse) Pflicht.
-bool _canPlace(
-    Map<CrosswordPos, String> occupied, List<CrosswordPos> cells, String word) {
+bool _canPlace(Map<CrosswordPos, String> occupied, List<CrosswordWord> placed,
+    List<CrosswordPos> cells, String word, String direction) {
   final newCells = cells.toSet();
   var reuse = 0;
   for (var i = 0; i < cells.length; i++) {
     final existing = occupied[cells[i]];
-    if (existing != null) {
-      if (existing != word[i]) return false;
-      reuse++;
-      continue;
+    if (existing == null) continue;
+    if (existing != word[i]) return false;
+    for (final w in placed) {
+      if (w.direction == direction && w.cells.contains(cells[i])) return false;
     }
-    for (final nb in _neighbors(cells[i])) {
-      if (occupied.containsKey(nb) && !newCells.contains(nb)) return false;
+    reuse++;
+  }
+  if (reuse < 1) return false;
+
+  // Keine orthogonale Beruehrung mit Woertern, die dieses NICHT kreuzen.
+  final crossing = <CrosswordWord>{};
+  for (final w in placed) {
+    if (w.cells.any(newCells.contains)) crossing.add(w);
+  }
+  for (final w in placed) {
+    if (crossing.contains(w)) continue;
+    for (final a in cells) {
+      for (final b in w.cells) {
+        if ((a.row - b.row).abs() + (a.col - b.col).abs() == 1) return false;
+      }
     }
   }
-  return reuse >= 1;
+  return true;
 }
 
 /// Alle kreuzenden Platzierungs-Optionen fuer [word] gegen die gelegten Woerter.
@@ -288,15 +307,55 @@ List<(List<CrosswordPos>, String)> _crossOptions(
   }
   return options;
 }
+/// Aktuelle Begrenzungsbox der platzierten Woerter (Ticket #85).
+///
+/// Wird genutzt, um den Inhalt auf die Innenflaeche [_crosswordInner] zu
+/// begrenzen, damit das feste Gitter [crosswordGridSize] mit >= 1 Feld Rand
+/// aufgeht.
+class _Bounds {
+  int minRow = 1 << 30;
+  int maxRow = -(1 << 30);
+  int minCol = 1 << 30;
+  int maxCol = -(1 << 30);
+
+  bool get isEmpty => minRow > maxRow;
+
+  /// True, wenn [cells] die Begrenzungsbox nicht ueber die Innenflaeche treiben.
+  bool fits(List<CrosswordPos> cells) {
+    var rMin = minRow, rMax = maxRow, cMin = minCol, cMax = maxCol;
+    for (final p in cells) {
+      if (p.row < rMin) rMin = p.row;
+      if (p.row > rMax) rMax = p.row;
+      if (p.col < cMin) cMin = p.col;
+      if (p.col > cMax) cMax = p.col;
+    }
+    if (rMin > rMax || cMin > cMax) return true;
+    return (rMax - rMin + 1) <= _crosswordInner &&
+        (cMax - cMin + 1) <= _crosswordInner;
+  }
+
+  /// Nimmt [cells] in die Begrenzungsbox auf.
+  void add(List<CrosswordPos> cells) {
+    for (final p in cells) {
+      if (p.row < minRow) minRow = p.row;
+      if (p.row > maxRow) maxRow = p.row;
+      if (p.col < minCol) minCol = p.col;
+      if (p.col > maxCol) maxCol = p.col;
+    }
+  }
+}
+
 /// Versucht, [word] im aktuellen Gitter zu platzieren.
 ///
 /// Das erste Wort liegt waagrecht an Position (0, 0); alle weiteren Woerter
 /// muessen ein bereits platziertes Wort kreuzen (Buchstabe identisch). Liefert
 /// (Zellen, Richtung) oder null, wenn kein gueltiger Platz existiert – dann
-/// wird das Wort weggelassen.
+/// wird das Wort weggelassen. Platzierungen, die die Innenflaeche [_Bounds]
+/// sprengen wuerden (kein Rand mehr), werden verworfen.
 (List<CrosswordPos>, String)? _tryPlace(Map<CrosswordPos, String> occupied,
-    List<CrosswordWord> placed, String word, Random rng) {
+    List<CrosswordWord> placed, String word, Random rng, _Bounds bounds) {
   if (placed.isEmpty) {
+    // Erstes Wort waagrecht an (0, 0).
     return ([
       for (var i = 0; i < word.length; i++) CrosswordPos(0, i),
     ], 'h');
@@ -304,102 +363,123 @@ List<(List<CrosswordPos>, String)> _crossOptions(
 
   final options = _crossOptions(placed, word)..shuffle(rng);
   for (final option in options) {
-    if (_canPlace(occupied, option.$1, word)) return option;
+    final (cells, direction) = option;
+    if (!_canPlace(occupied, placed, cells, word, direction)) continue;
+    if (!bounds.fits(cells)) continue;
+    return option;
   }
   return null;
 }
 
-/// Erzeugt ein Kreuzwortraetsel-Puzzle aus den Vokabel-Eintraegen.
+/// Maximale Mehrfach-Versuche, um die Ziel-Wortanzahl zuverlaessig zu
+/// erreichen (Ticket #85). Der simple Greedy-Platzierer trifft die Zielzahl
+/// nicht in jedem Lauf; daher wird mehrfach neu gewuerfelt und das beste
+/// Ergebnis behalten (Abbruch, sobald die Zielzahl erreicht ist).
+const int _maxPlacementAttempts = 80;
+
+/// Ein Platzierungs-Versuch: (platzierte Woerter, belegte Zellen, bbox).
+typedef _Attempt = (
+  List<CrosswordWord>,
+  Map<CrosswordPos, String>,
+  _Bounds,
+);
+
+/// Ein einzelner Platzierungs-Versuch mit frisch gewuerfelter Reihenfolge.
+_Attempt _attemptPlacement(
+    List<_Candidate> candidates, int target, Random rng) {
+  final placed = <CrosswordWord>[];
+  final occupied = <CrosswordPos, String>{};
+  final bounds = _Bounds();
+  final order = List<_Candidate>.from(candidates)..shuffle(rng);
+  for (final candidate in order) {
+    if (placed.length >= target) break;
+    final result = _tryPlace(occupied, placed, candidate.word, rng, bounds);
+    if (result == null) continue; // Platzierung nicht moeglich: Wort weglassen
+    final (cells, direction) = result;
+    for (var i = 0; i < cells.length; i++) {
+      occupied[cells[i]] = candidate.word[i];
+    }
+    bounds.add(cells);
+    placed.add(CrosswordWord(
+      word: candidate.word,
+      translation: candidate.translation,
+      cells: cells,
+      direction: direction,
+    ));
+  }
+  return (placed, occupied, bounds);
+}
+
+/// Erzeugt ein Kreuzwortraetsel-Puzzle aus den Vokabel-Eintraegen (Ticket #85).
 ///
-/// - easy: 8 Woerter, medium: 12 Woerter, hard: 16 Woerter.
-/// - Es werden NUR Eintraege mit status 'seen' und level >= 1 verwendet
-///   (siehe [_usableEntries]); Infinitive sind dedupliziert.
-/// - Jedes Spiel erzeugt ein NEUES Gitter (zufaellige Wortauswahl), das an die
-///   gewaehlten Woerter angepasst gezeichnet wird: Begrenzungsbox der
-///   Platzierung, keine feste Gittergroesse.
-/// - Immer bleibt mindestens EIN leeres Feld erhalten, das in der UI als
-///   Hinweis-Button dient.
+/// - Festes Gitter [crosswordGridSize] x [crosswordGridSize]; der Inhalt wird
+///   zentriert und hat mindestens 1 Feld Rand (Innenflaeche [_crosswordInner]).
+/// - easy: 5 Woerter, hard: 8 Woerter (siehe [_wordCountFor]).
+/// - Kandidaten laenger als die Innenflaeche werden verworfen.
+/// - Es werden NUR Eintraege mit status 'seen' verwendet (siehe
+///   [_usableEntries]); Infinitive sind dedupliziert.
+/// - Kreuzungen nur senkrecht an gleichen Buchstaben; keine gleichachsigen
+///   durchgehenden Linien (siehe [_canPlace]).
 CrosswordPuzzle generatePuzzle(List<VocabEntry> entries, String difficulty,
     {String langCode = 'de'}) {
   final target = _wordCountFor(difficulty);
   final rng = Random();
 
-  final candidates = _buildCandidates(entries, langCode)..shuffle(rng);
+  final candidates = _buildCandidates(entries, langCode)
+      .where((c) => c.word.length <= _crosswordInner)
+      .toList();
 
-  final placed = <CrosswordWord>[];
-  final occupied = <CrosswordPos, String>{};
-
-  for (final candidate in candidates) {
-    if (placed.length >= target) break;
-    final result = _tryPlace(occupied, placed, candidate.word, rng);
-    if (result == null) continue; // Platzierung nicht moeglich: Wort weglassen
-    final cells = result.$1;
-    for (var i = 0; i < cells.length; i++) {
-      occupied[cells[i]] = candidate.word[i];
-    }
-    placed.add(CrosswordWord(
-      word: candidate.word,
-      translation: candidate.translation,
-      cells: cells,
-      direction: result.$2,
-    ));
+  // Mehrfach-Versuche mit frischer Reihenfolge: bestes Ergebnis behalten,
+  // Abbruch sobald die Zielwortzahl (oder alle Kandidaten) erreicht ist.
+  var best = _attemptPlacement(candidates, target, rng);
+  for (var i = 1; i < _maxPlacementAttempts; i++) {
+    if (best.$1.length >= target || best.$1.length >= candidates.length) break;
+    final attempt = _attemptPlacement(candidates, target, rng);
+    if (attempt.$1.length > best.$1.length) best = attempt;
   }
 
-  // Minimale Begrenzungsbox ueber alle platzierten Zellen.
-  var minRow = 0, maxRow = 0, minCol = 0, maxCol = 0;
-  var first = true;
-  for (final w in placed) {
-    for (final p in w.cells) {
-      if (first) {
-        minRow = maxRow = p.row;
-        minCol = maxCol = p.col;
-        first = false;
-      } else {
-        minRow = min(minRow, p.row);
-        maxRow = max(maxRow, p.row);
-        minCol = min(minCol, p.col);
-        maxCol = max(maxCol, p.col);
-      }
-    }
-  }
+  final placed = best.$1;
+  final occupied = best.$2;
+  final bounds = best.$3;
 
-  final rows = maxRow - minRow + 1;
-  final cols = maxCol - minCol + 1;
+  // Inhalt zentriert in das feste Gitter einbetten (>= 1 Feld Rand).
+  final contentRows = bounds.isEmpty ? 0 : bounds.maxRow - bounds.minRow + 1;
+  final contentCols = bounds.isEmpty ? 0 : bounds.maxCol - bounds.minCol + 1;
+  final offsetRow = (crosswordGridSize - contentRows) ~/ 2;
+  final offsetCol = (crosswordGridSize - contentCols) ~/ 2;
+
+  CrosswordPos toGrid(CrosswordPos p) => CrosswordPos(
+      p.row - bounds.minRow + offsetRow, p.col - bounds.minCol + offsetCol);
+  CrosswordPos toAbstract(int r, int c) => CrosswordPos(
+      r - offsetRow + bounds.minRow, c - offsetCol + bounds.minCol);
 
   final hCells = <CrosswordPos>{};
   final vCells = <CrosswordPos>{};
   for (final w in placed) {
-    (w.direction == 'h' ? hCells : vCells).addAll(w.cells);
+    final bucket = w.direction == 'h' ? hCells : vCells;
+    for (final p in w.cells) {
+      bucket.add(toGrid(p));
+    }
   }
 
   final grid = [
-    for (var r = 0; r < rows; r++)
+    for (var r = 0; r < crosswordGridSize; r++)
       [
-        for (var c = 0; c < cols; c++)
+        for (var c = 0; c < crosswordGridSize; c++)
           Cell(
-            letter: occupied[CrosswordPos(r + minRow, c + minCol)] ?? '',
-            crossedH: hCells.contains(CrosswordPos(r + minRow, c + minCol)),
-            crossedV: vCells.contains(CrosswordPos(r + minRow, c + minCol)),
+            letter: occupied[toAbstract(r, c)] ?? '',
+            crossedH: hCells.contains(CrosswordPos(r, c)),
+            crossedV: vCells.contains(CrosswordPos(r, c)),
           ),
       ],
   ];
-
-  // Immer mindestens ein leeres Feld im Gitter (Hinweis-Button). Ist die
-  // Begrenzungsbox komplett belegt, wird eine leere Spalte angehaengt.
-  if (!grid.any((row) => row.any((cell) => cell.isEmpty))) {
-    for (final row in grid) {
-      row.add(Cell(letter: ''));
-    }
-  }
 
   final words = [
     for (final w in placed)
       CrosswordWord(
         word: w.word,
         translation: w.translation,
-        cells: [
-          for (final p in w.cells) CrosswordPos(p.row - minRow, p.col - minCol)
-        ],
+        cells: [for (final p in w.cells) toGrid(p)],
         direction: w.direction,
       ),
   ];

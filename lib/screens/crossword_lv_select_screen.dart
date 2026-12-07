@@ -50,14 +50,6 @@ class CrosswordLvSelectScreen extends StatelessWidget {
                           height: 56,
                           width: double.infinity,
                           child: OutlinedButton(
-                              onPressed: () => _startGame(context, 'medium'),
-                              child: Text(l10n.crosswordMedium,
-                                  style: const TextStyle(fontSize: 16)))),
-                      const SizedBox(height: AppTheme.contentSpacing),
-                      SizedBox(
-                          height: 56,
-                          width: double.infinity,
-                          child: OutlinedButton(
                               onPressed: () => _startGame(context, 'hard'),
                               child: Text(l10n.crosswordHard,
                                   style: const TextStyle(fontSize: 16)))),

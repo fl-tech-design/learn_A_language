@@ -388,10 +388,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get crosswordBestTime => 'Mejor tiempo';
 
   @override
-  String get crosswordEasy => 'Fácil (8 palabras)';
+  String get crosswordEasy => 'Fácil (5 palabras)';
 
   @override
-  String get crosswordHard => 'Difícil (16 palabras)';
+  String get crosswordHard => 'Difícil (8 palabras)';
 
   @override
   String get crosswordMedium => 'Medio (12 palabras)';

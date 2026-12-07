@@ -845,13 +845,13 @@ abstract class AppLocalizations {
   /// No description provided for @crosswordEasy.
   ///
   /// In en, this message translates to:
-  /// **'Easy (8 words)'**
+  /// **'Easy (5 words)'**
   String get crosswordEasy;
 
   /// No description provided for @crosswordHard.
   ///
   /// In en, this message translates to:
-  /// **'Hard (16 words)'**
+  /// **'Hard (8 words)'**
   String get crosswordHard;
 
   /// No description provided for @crosswordMedium.

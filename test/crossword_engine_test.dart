@@ -29,6 +29,19 @@ List<VocabEntry> _verbs(List<(String, String, String)> verbs) {
 String _readWord(CrosswordPuzzle puzzle, CrosswordWord w) =>
     w.cells.map((p) => puzzle.cellAt(p)!.letter).join();
 
+/// Prueft, dass jedes Wort von seiner Startzelle aus lesbar ist.
+void _expectReadable(CrosswordPuzzle puzzle) {
+  for (final w in puzzle.words) {
+    expect(w.cells.length, w.word.length);
+    expect(puzzle.cellAt(w.start)!.letter, w.word[0]);
+    expect(_readWord(puzzle, w), w.word);
+  }
+}
+
+/// Zellmengen je Wort (fuer Kreuzungs-/Abstandspruefungen, Ticket #85).
+List<Set<CrosswordPos>> _wordCellSets(CrosswordPuzzle puzzle) =>
+    [for (final w in puzzle.words) w.cells.toSet()];
+
 /// Pool aus 24 Verben – ausreichend fuer alle drei Schwierigkeitsgrade.
 List<VocabEntry> _verbPool() => _verbs([
       ('to_go', 'gehen', 'we go'),
@@ -96,49 +109,104 @@ CrosswordPuzzle _miniPuzzle() {
   );
 }
 void main() {
-  group('generatePuzzle', () {
-    test('easy: 8 Woerter, alle von ihrer Startzelle lesbar', () {
+  group('generatePuzzle – festes Gitter, Wortanzahl & Zentrierung (Ticket #85)',
+      () {
+    test('easy: 5 Woerter, alle von ihrer Startzelle lesbar', () {
       final puzzle = generatePuzzle(_verbPool(), 'easy');
-      expect(puzzle.words.length, 8);
-      for (final w in puzzle.words) {
-        expect(w.cells.length, w.word.length);
-        expect(puzzle.cellAt(w.start)!.letter, w.word[0]);
-        expect(_readWord(puzzle, w), w.word);
-      }
+      expect(puzzle.words.length, 5);
+      _expectReadable(puzzle);
     });
 
-    test('medium: 12 Woerter, alle von ihrer Startzelle lesbar', () {
-      final puzzle = generatePuzzle(_verbPool(), 'medium');
-      expect(puzzle.words.length, 12);
-      for (final w in puzzle.words) {
-        expect(w.cells.length, w.word.length);
-        expect(puzzle.cellAt(w.start)!.letter, w.word[0]);
-        expect(_readWord(puzzle, w), w.word);
-      }
-    });
-
-    test('hard: 16 Woerter, alle von ihrer Startzelle lesbar', () {
+    test('hard: 8 Woerter, alle von ihrer Startzelle lesbar', () {
       final puzzle = generatePuzzle(_verbPool(), 'hard');
-      expect(puzzle.words.length, 16);
-      for (final w in puzzle.words) {
-        expect(w.cells.length, w.word.length);
-        expect(puzzle.cellAt(w.start)!.letter, w.word[0]);
-        expect(_readWord(puzzle, w), w.word);
+      expect(puzzle.words.length, 8);
+      _expectReadable(puzzle);
+    });
+
+    test('alle Schwierigkeiten liefern ein festes 12x12-Gitter', () {
+      for (final diff in ['easy', 'hard']) {
+        final puzzle = generatePuzzle(_verbPool(), diff);
+        expect(puzzle.rows, crosswordGridSize,
+            reason: '$diff: feste Zeilenanzahl');
+        expect(puzzle.cols, crosswordGridSize,
+            reason: '$diff: feste Spaltenanzahl');
       }
     });
 
-    test('minimale Begrenzungsbox + mindestens ein leeres Feld', () {
+    test('Inhalt zentriert mit mindestens 1 Feld Rand', () {
+      for (final diff in ['easy', 'hard']) {
+        final puzzle = generatePuzzle(_verbPool(), diff);
+        for (final w in puzzle.words) {
+          for (final p in w.cells) {
+            expect(p.row, inInclusiveRange(1, crosswordGridSize - 2),
+                reason: '$diff: >= 1 Feld Rand oben/unten');
+            expect(p.col, inInclusiveRange(1, crosswordGridSize - 2),
+                reason: '$diff: >= 1 Feld Rand links/rechts');
+          }
+        }
+      }
+    });
+
+    test('mindestens ein leeres Feld vorhanden (Hinweis)', () {
       final puzzle = generatePuzzle(_verbPool(), 'easy');
-      expect(puzzle.rows, greaterThan(0));
-      expect(puzzle.cols, greaterThan(0));
       final hasEmpty =
           puzzle.grid.any((row) => row.any((cell) => cell.isEmpty));
-      expect(hasEmpty, isTrue,
-          reason: 'immer mind. 1 leeres Feld als Hinweis-Button');
-      for (final w in puzzle.words) {
-        for (final p in w.cells) {
-          expect(puzzle.cellAt(p), isNotNull,
-              reason: 'alle Wortzellen liegen in der Begrenzungsbox');
+      expect(hasEmpty, isTrue);
+    });
+  });
+
+  group('generatePuzzle – Kreuzungs- & Abstandsregeln (Ticket #85)', () {
+    test('keine gleichachsigen Linien: gleiche Richtung teilt keine Zelle', () {
+      for (var seed = 0; seed < 25; seed++) {
+        final puzzle =
+            generatePuzzle(_verbPool(), seed.isEven ? 'easy' : 'hard');
+        final cells = _wordCellSets(puzzle);
+        for (var i = 0; i < cells.length; i++) {
+          for (var j = i + 1; j < cells.length; j++) {
+            if (puzzle.words[i].direction != puzzle.words[j].direction) {
+              continue;
+            }
+            expect(cells[i].intersection(cells[j]), isEmpty,
+                reason: 'gleiche Richtung darf keine Zelle teilen (Ticket #85)');
+          }
+        }
+      }
+    });
+
+    test('Kreuzungen nur an Buchstabengleichheit und senkrecht', () {
+      for (var seed = 0; seed < 25; seed++) {
+        final puzzle =
+            generatePuzzle(_verbPool(), seed.isEven ? 'easy' : 'hard');
+        final cells = _wordCellSets(puzzle);
+        for (var i = 0; i < cells.length; i++) {
+          for (var j = i + 1; j < cells.length; j++) {
+            final shared = cells[i].intersection(cells[j]);
+            if (shared.isEmpty) continue;
+            expect(puzzle.words[i].direction != puzzle.words[j].direction,
+                isTrue, reason: 'Kreuzung muss senkrecht sein (Ticket #85)');
+          }
+        }
+      }
+    });
+
+    test('nicht gekreuzte Woerter: mind. 1 leere Zelle orthogonal Abstand', () {
+      for (var seed = 0; seed < 25; seed++) {
+        final puzzle =
+            generatePuzzle(_verbPool(), seed.isEven ? 'easy' : 'hard');
+        final cells = _wordCellSets(puzzle);
+        for (var i = 0; i < cells.length; i++) {
+          for (var j = i + 1; j < cells.length; j++) {
+            // Kreuzende Wortpaare duerfen benachbart sein (Plus-Kreuzung).
+            if (cells[i].intersection(cells[j]).isNotEmpty) continue;
+            for (final a in cells[i]) {
+              for (final b in cells[j]) {
+                final manhattan =
+                    (a.row - b.row).abs() + (a.col - b.col).abs();
+                expect(manhattan == 1, isFalse,
+                    reason: 'orthogonal benachbart ($a/$b) verletzt Abstand');
+              }
+            }
+          }
         }
       }
     });
@@ -239,7 +307,7 @@ void main() {
           examples: const [],
           examplesNative: const [],
         ),
-      ], 'medium');
+      ], 'hard');
       expect(puzzle.words.where((w) => w.word == 'LAUFEN'), isEmpty);
     });
 

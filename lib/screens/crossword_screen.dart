@@ -35,7 +35,7 @@ class CrosswordScreen extends StatefulWidget {
   /// diese Kategorie gefiltert; wenn null, kommen alle Kategorien.
   final String? category;
 
-  const CrosswordScreen({super.key, this.difficulty = 'medium', this.category});
+  const CrosswordScreen({super.key, this.difficulty = 'easy', this.category});
 
   @override
   State<CrosswordScreen> createState() => _CrosswordScreenState();
@@ -328,11 +328,8 @@ class _CrosswordScreenState extends State<CrosswordScreen> {
   /// Statuszeile analog zum Turbo-Spiel: Schwierigkeits-Label, Stoppuhr
   /// (clock.png + mm:ss) und Bestzeit (trophy.png + mm:ss).
   Widget _statusBar(AppLocalizations l10n) {
-    final difficultyLabel = widget.difficulty == 'easy'
-        ? l10n.crosswordEasy
-        : widget.difficulty == 'hard'
-            ? l10n.crosswordHard
-            : l10n.crosswordMedium;
+    final difficultyLabel =
+        widget.difficulty == 'hard' ? l10n.crosswordHard : l10n.crosswordEasy;
     return Container(
       height: 48,
       decoration: BoxDecoration(border: Border.all(color: AppTheme.grey2)),
@@ -454,16 +451,15 @@ class _CrosswordScreenState extends State<CrosswordScreen> {
   Widget _buildCell(CrosswordPuzzle puzzle, CrosswordPos pos, Cell cell,
       double cellSize, ActiveCell? active, Set<CrosswordPos> activeCells) {
     if (cell.isEmpty) {
+      // Ticket #85: Rand-/Füllzellen schlicht leer (kein "+"). Tippen schaltet
+      // weiterhin zum nächsten ungelösten Wort.
       return GestureDetector(
         onTap: _activateNextUnsolved,
         child: Container(
           decoration: BoxDecoration(
             color: AppTheme.grey2,
-            border: Border.all(color: AppTheme.colorPrimary, width: 0.8),
+            border: Border.all(color: AppTheme.grey3, width: 0.3),
           ),
-          alignment: Alignment.center,
-          child: const Text('+',
-              style: TextStyle(fontSize: 14, color: AppTheme.colorPrimary)),
         ),
       );
     }
