@@ -254,10 +254,14 @@ void main() {
 
   group('discoverLanguageDicts – Laufzeit-Discovery (dynamische Sprachen)', () {
     test('findet nur Kandidaten-Sprachen, deren Dicts vorhanden sind', () async {
-      // Dicts für de (Seed) und es (später hinzugefügt) + Fremdordner.
-      await writeFile('language_dict/de/de_to_be.json', '{}');
-      await writeFile('language_dict/es/es_to_go.json', '{}');
-      await writeFile('language_dict/fremd/daten.json', '{}');
+      // Struktur seit Ticket #87: language_dict/<code>/<code>_verbs/
+      // <code>_verbs_a1/<code>_<verb>.json
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
+      await writeFile(
+          'language_dict/es/es_verbs/es_verbs_a1/es_to_go.json', '{}');
+      await writeFile(
+          'language_dict/fremd/fremd_verbs/fremd_verbs_a1/x.json', '{}');
 
       final found = await fs.discoverLanguageDicts();
 
@@ -269,6 +273,92 @@ void main() {
 
     test('leeres/fehlendes Verzeichnis liefert {}', () async {
       expect(await fs.discoverLanguageDicts(), isEmpty);
+    });
+
+    test('Sprache mit ausschliesslich leeren Ordnern zählt nicht', () async {
+      await Directory(abs('language_dict/de/de_verbs/de_verbs_a1'))
+          .create(recursive: true);
+
+      expect(await fs.discoverLanguageDicts(), isEmpty);
+    });
+  });
+
+  group('loadLanguageDictFromDir – Kategorie-/Level-Struktur (Ticket #87)', () {
+    test('liest alle Level-Ordner einer Kategorie zusammen', () async {
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{"a":1}');
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a2/de_to_go.json', '{"b":2}');
+      // Fremdsprachige Datei im selben Ordner wird ignoriert.
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a1/en_to_be.json', '{"x":9}');
+
+      final dict = await fs.loadLanguageDictFromDir('de');
+
+      expect(dict.keys, containsAll(['to_be', 'to_go']));
+      expect(dict['to_be'], {'a': 1});
+      expect(dict['to_go'], {'b': 2});
+    });
+
+    test('category wählt den Ordner (z. B. adjectives)', () async {
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
+      await writeFile(
+          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json', '{}');
+
+      final adjectives =
+          await fs.loadLanguageDictFromDir('de', category: 'adjectives');
+
+      expect(adjectives.keys, ['big']);
+    });
+
+    test('fehlende Sprache/Kategorie liefert {}', () async {
+      expect(await fs.loadLanguageDictFromDir('de'), isEmpty);
+      expect(
+          await fs.loadLanguageDictFromDir('de', category: 'adjectives'),
+          isEmpty);
+    });
+  });
+
+  group('Migration der flachen Dict-Ablage (Ticket #87)', () {
+    test('verschiebt flache Sprachdateien in die Kategorie-/Level-Struktur',
+        () async {
+      await writeFile('language_dict/de/de_to_be.json', '{"v":1}');
+      await writeFile('language_dict/de/de_to_go.json', '{"v":2}');
+      // Adjektiv-Unterordner (neue Struktur) bleibt unangetastet.
+      await writeFile(
+          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json', '{}');
+
+      await fs.initialize();
+
+      expect(await File(abs('language_dict/de/de_to_be.json')).exists(),
+          isFalse);
+      expect(
+          await File(
+                  abs('language_dict/de/de_verbs/de_verbs_a1/de_to_be.json'))
+              .exists(),
+          isTrue);
+      expect(
+          await File(abs(
+                  'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json'))
+              .exists(),
+          isTrue);
+      final dict = await fs.loadLanguageDictFromDir('de');
+      expect(dict.keys, containsAll(['to_be', 'to_go']));
+    });
+
+    test('läuft nur einmal (Guard-Datei) und lässt Neues unberührt', () async {
+      await fs.initialize();
+      expect(await File(abs('.migrated_dict_layout_v87')).exists(), isTrue);
+
+      await writeFile(
+          'language_dict/es/es_verbs/es_verbs_a1/es_to_go.json', '{}');
+      await fs.initialize();
+
+      expect(
+          await File(abs('language_dict/es/es_verbs/es_verbs_a1/es_to_go.json'))
+              .exists(),
+          isTrue);
     });
   });
 

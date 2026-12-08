@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/language_registry.dart'
     show courseCandidateCodes;
 
+import 'pack_paths.dart';
 import 'storage_error_bus.dart';
 
 /// Kontrolliert signalisierter Persistenzfehler.
@@ -61,7 +62,10 @@ abstract class FileService {
   Future<void> saveJson(String relativePath, Map<String, dynamic> data);
 
   /// Ermittelt zur Laufzeit, für welche Sprachcodes im App-Datenverzeichnis
-  /// tatsächlich Wörterbücher (`language_dict/{code}/{code}_*.json`) existieren.
+  /// tatsächlich Wörterbücher existieren.
+  ///
+  /// Erwartete Struktur (Ticket #87):
+  /// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>/*.json`.
   ///
   /// Grundlage für das dynamische Anbieten von Kursen/Muttersprachen: Eine neue
   /// Sprache erscheint automatisch, sobald ihre Dicts vorhanden sind – ohne
@@ -76,7 +80,19 @@ abstract class FileService {
   Future<void> deleteFile(String relativePath);
 
   Future<Map<String, dynamic>> loadBundledJson(String assetPath);
-  Future<Map<String, dynamic>> loadLanguageDictFromDir(String langCode);
+
+  /// Lädt alle Wörterbuch-Einträge einer Sprache für [category] (Default
+  /// `verbs`) aus dem App-Datenverzeichnis.
+  ///
+  /// Gelesen werden ALLE Level-Ordner der Kategorie
+  /// (`language_dict/<code>/<code>_<category>/<code>_<category>_*`), weil der
+  /// Wortschatz sprachweit geteilt ist (A1–C2 nutzen dieselben Einträge).
+  /// Schlüssel des Ergebnisses ist der Dateiname ohne Sprachpräfix und ohne
+  /// `.json` (z. B. `to_be`).
+  Future<Map<String, dynamic>> loadLanguageDictFromDir(
+    String langCode, {
+    String category = 'verbs',
+  });
 }
 
 /// Concrete implementation backed by the app documents directory.
@@ -265,6 +281,11 @@ class FileServiceImpl implements FileService {
 
     if (firstRun) await flagFile.create();
 
+    // Einmalige Migration der flachen Wörterbuch-Ablage (Stand vor Ticket #87)
+    // in die Kategorie-/Level-Struktur. Hängt bewusst NICHT am First-Run-Flag,
+    // damit auch Bestandsinstallationen migriert werden.
+    await _migrateLegacyDictLayout();
+
     if (failedCopies.isNotEmpty) {
       StorageErrorBus.instance.report(StorageErrorKind.assetsCopyFailed);
     }
@@ -273,38 +294,105 @@ class FileServiceImpl implements FileService {
 
   @override
   Future<Set<String>> discoverLanguageDicts() async {
-    final String langDirPath;
+    final String langRootPath;
     try {
-      langDirPath = await _resolveAppPath('language_dict');
+      langRootPath = await _resolveAppPath(dictRoot);
     } on PathRejectedException catch (e) {
       log('discoverLanguageDicts: Pfad unzulässig ($e)');
       return {};
     }
-    final langDir = Directory(langDirPath);
-    if (!await langDir.exists()) return {};
+    final langRoot = Directory(langRootPath);
+    if (!await langRoot.exists()) return {};
 
     final result = <String>{};
-    await for (final entity in langDir.list(followLinks: false)) {
+    await for (final entity in langRoot.list(followLinks: false)) {
       if (entity is! Directory) continue;
-      final code = entity.path.split(RegExp(r'[/\\]')).last;
+      final code = _lastSegment(entity.path);
       // Nur bekannte Kandidaten – verhindert, dass Fremdordner als Sprache
       // auftauchen.
       if (!courseCandidateCodes.contains(code)) continue;
-      final prefix = '${code}_';
-      var hasDict = false;
-      await for (final f in entity.list(followLinks: false)) {
-        if (f is File && f.path.endsWith('.json')) {
-          final fname = f.path.split(RegExp(r'[/\\]')).last;
-          if (fname.startsWith(prefix)) {
-            hasDict = true;
-            break;
-          }
-        }
-      }
-      if (hasDict) result.add(code);
+      if (await _hasCategoryDicts(entity, code)) result.add(code);
     }
     return result;
   }
+
+  /// true, wenn `language_dict/<code>/` mindestens einen Kategorie-Ordner mit
+  /// mindestens einer Wörterbuch-Datei enthält (Struktur Ticket #87:
+  /// `<code>_<category>/<code>_<category>_<level>/<code>_*.json`).
+  Future<bool> _hasCategoryDicts(Directory languageDir, String code) async {
+    final prefix = dictFilePrefix(code);
+    await for (final category in languageDir.list(followLinks: false)) {
+      if (category is! Directory) continue;
+      if (!_lastSegment(category.path).startsWith(prefix)) continue;
+      await for (final level in category.list(followLinks: false)) {
+        if (level is! Directory) continue;
+        await for (final entry in level.list(followLinks: false)) {
+          if (entry is! File || !entry.path.endsWith('.json')) continue;
+          if (_lastSegment(entry.path).startsWith(prefix)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Migriert die flache Wörterbuch-Ablage früherer Versionen (Dateien direkt
+  /// unter `language_dict/<lang>/`) einmalig nach
+  /// `language_dict/<lang>/<lang>_verbs/<lang>_verbs_a1/`.
+  ///
+  /// Der Loader kennt seit Ticket #87 ausschließlich die neue Struktur, damit
+  /// keine dauerhafte Altpfad-Logik entsteht; diese Migration ist das
+  /// Sicherheitsnetz für Bestandsinstallationen. Benutzerdaten bleiben
+  /// unberührt. Bei Fehlern wird geloggt und beim nächsten Start erneut
+  /// versucht (Guard-Datei erst bei vollständigem Erfolg).
+  Future<void> _migrateLegacyDictLayout() async {
+    final dir = await appDir;
+    final guard = File('$dir/.migrated_dict_layout_v87');
+    if (await guard.exists()) return;
+
+    var failed = false;
+    final root = Directory('$dir/$dictRoot');
+    if (await root.exists()) {
+      await for (final languageEntry in root.list(followLinks: false)) {
+        if (languageEntry is! Directory) continue;
+        final code = _lastSegment(languageEntry.path);
+        if (!courseCandidateCodes.contains(code)) continue;
+
+        // Nur flach liegende Dateien der Sprache (`<code>_*.json`) – Kategorie-
+        // und Level-Ordner (z. B. Adjektive) bleiben unangetastet.
+        final legacyFiles = <File>[];
+        await for (final entry in languageEntry.list(followLinks: false)) {
+          if (entry is! File || !entry.path.endsWith('.json')) continue;
+          if (_lastSegment(entry.path).startsWith(dictFilePrefix(code))) {
+            legacyFiles.add(entry);
+          }
+        }
+        if (legacyFiles.isEmpty) continue;
+
+        final target = Directory('$dir/${levelDir(code, 'verbs', 'a1')}');
+        try {
+          await target.create(recursive: true);
+          for (final file in legacyFiles) {
+            await file.rename('${target.path}/${_lastSegment(file.path)}');
+          }
+          log('initialize: ${legacyFiles.length} Wörterbuch-Datei(en) für'
+              ' "$code" in die Kategorie-/Level-Struktur migriert');
+        } catch (e) {
+          failed = true;
+          log('initialize: Migration der Wörterbuch-Struktur für "$code" '
+              'fehlgeschlagen: $e');
+        }
+      }
+    }
+
+    if (failed) return;
+    try {
+      await guard.create();
+    } catch (e) {
+      log('initialize: Migrations-Guard nicht schreibbar: $e');
+    }
+  }
+
+  static String _lastSegment(String path) => path.split(_pathSeparators).last;
 
   @override
   Future<Map<String, dynamic>> loadJson(String relativePath) async {
@@ -448,32 +536,40 @@ class FileServiceImpl implements FileService {
 
   @override
   Future<Map<String, dynamic>> loadLanguageDictFromDir(
-      String langCode) async {
-    final String langDirPath;
+    String langCode, {
+    String category = 'verbs',
+  }) async {
+    final String categoryPath;
     try {
-      langDirPath = await _resolveAppPath('language_dict/$langCode');
+      categoryPath = await _resolveAppPath(categoryDir(langCode, category));
     } on PathRejectedException catch (e) {
       // Unsicherer Sprachcode → kein Zugriff ausserhalb des App-Verzeichnisses;
       // `{}` ist der best-effort-Fallback (read-only, wie bei fehlendem Ordner).
       log('loadLanguageDictFromDir: unsicherer Sprachcode "$langCode" ($e)');
       return {};
     }
-    final langDir = Directory(langDirPath);
-    if (!await langDir.exists()) return {};
+    final categoryRoot = Directory(categoryPath);
+    if (!await categoryRoot.exists()) return {};
 
     final result = <String, dynamic>{};
-    final prefix = '${langCode}_';
-    await for (final entity in langDir.list()) {
-      if (entity is File && entity.path.endsWith('.json')) {
-        final fname = entity.uri.pathSegments.last;
-        if (fname.startsWith(prefix)) {
-          final key = fname.substring(prefix.length, fname.length - 5);
-          try {
-            final content = await entity.readAsString();
-            result[key] = json.decode(content);
-          } catch (e) {
-            log('loadLanguageDictFromDir: $fname konnte nicht gelesen werden: $e');
-          }
+    final prefix = dictFilePrefix(langCode);
+    final levelPrefix = levelDirPrefix(langCode, category);
+
+    // Alle Level-Ordner der Kategorie einlesen – der Wortschatz ist sprachweit
+    // geteilt (A1–C2 nutzen dieselben Einträge), daher ein gemeinsames Ergebnis.
+    await for (final levelEntry in categoryRoot.list(followLinks: false)) {
+      if (levelEntry is! Directory) continue;
+      if (!_lastSegment(levelEntry.path).startsWith(levelPrefix)) continue;
+      await for (final entity in levelEntry.list(followLinks: false)) {
+        if (entity is! File || !entity.path.endsWith('.json')) continue;
+        final fname = _lastSegment(entity.path);
+        if (!fname.startsWith(prefix)) continue;
+        final key = fname.substring(prefix.length, fname.length - 5);
+        try {
+          final content = await entity.readAsString();
+          result[key] = json.decode(content);
+        } catch (e) {
+          log('loadLanguageDictFromDir: $fname konnte nicht gelesen werden: $e');
         }
       }
     }

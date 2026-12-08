@@ -33,26 +33,37 @@ class AudioService {
 
   final FileService _fileService;
   final Random _random = Random();
-  final Map<String, Map<String, dynamic>> _verbCache = {};
+
+  /// Wörterbuch-Cache pro Sprache (Kategorie `verbs`, alle Level).
+  ///
+  /// Es wird bewusst KEIN Dateipfad gebildet: der Loader kennt die Kategorie-/
+  /// Level-Struktur (Ticket #87: `<lang>/<lang>_verbs/<lang>_verbs_a1/…`) und
+  /// liefert alle Verb-Einträge einer Sprache in einem Aufruf. Damit bleibt
+  /// diese Klasse frei von Pfadlogik – auch für künftige Level und Kategorien.
+  final Map<String, Map<String, dynamic>> _dictCache = {};
   AudioPlayer? _player;
 
   AudioService({required FileService fileService})
       : _fileService = fileService;
 
   Future<Map<String, dynamic>> _loadVerb(String lang, String verbKey) async {
-    final cacheKey = '$lang/$verbKey';
-    final cached = _verbCache[cacheKey];
+    final dict = await _dictFor(lang);
+    final data = dict[verbKey];
+    return data is Map<String, dynamic> ? data : const {};
+  }
+
+  Future<Map<String, dynamic>> _dictFor(String lang) async {
+    final cached = _dictCache[lang];
     if (cached != null) return cached;
-    Map<String, dynamic> data;
+    Map<String, dynamic> dict;
     try {
-      data = await _fileService
-          .loadJson('language_dict/$lang/${lang}_$verbKey.json');
+      dict = await _fileService.loadLanguageDictFromDir(lang);
     } catch (e) {
       // Nicht installiertes Paket/korrupte Datei -> Stille statt Fehler.
-      data = const {};
+      dict = const {};
     }
-    _verbCache[cacheKey] = data;
-    return data;
+    _dictCache[lang] = dict;
+    return dict;
   }
 
   String _at(dynamic audio, int voice, int person) {
@@ -125,6 +136,6 @@ class AudioService {
 
   Future<void> dispose() async {
     if (_player != null) await _player!.dispose();
-    _verbCache.clear();
+    _dictCache.clear();
   }
 }

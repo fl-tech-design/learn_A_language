@@ -1,5 +1,7 @@
 import 'dart:developer' show log;
 
+import '../services/pack_paths.dart' show dictFile;
+
 import 'app_models.dart' show LanguageCourse;
 
 /// Zentraler, datengetriebener Sprachkatalog (Ticket #52).
@@ -265,11 +267,19 @@ Map<String, LanguageCourse> buildAvailableCourses([Set<String>? codes]) {
 /// still übersprungen (bereits vorhandene Try/Catch-Toleranz in `initialize`),
 /// sodass neue Sprachen KEINEN Eintrag hier benötigen – nur die Dateien im
 /// Bundle plus (unvermeidbar) deren `pubspec.yaml`-Asset-Deklaration.
+/// Die erwartete Dict-Dateiliste – Produkt aus [courseCandidateCodes] ×
+/// [verbKeys] in der Struktur aus Ticket #87
+/// (`language_dict/<code>/<code>_verbs/<code>_verbs_a1/<code>_<verb>.json`).
+///
+/// Dient als eine Stelle, an der die erwarteten Wörterbuch-Pfade pro Sprache
+/// ablesbar sind (u. a. für Tests). Die Dateien selbst kommen ausschließlich
+/// über die nachinstallierbaren Sprachpakete ([FileService.initialize] kopiert
+/// seit Ticket #68 keine Wörterbücher mehr).
 List<String> buildCourseDictFiles() {
   final result = <String>[];
   for (final code in courseCandidateCodes) {
     for (final verb in verbKeys) {
-      result.add('language_dict/$code/${code}_$verb.json');
+      result.add(dictFile(code, 'verbs', verb));
     }
   }
   return result;

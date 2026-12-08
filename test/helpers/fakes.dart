@@ -107,7 +107,9 @@ class FakeFileService implements FileService {
 
   @override
   Future<Map<String, dynamic>> loadLanguageDictFromDir(
-      String langCode) async {
+    String langCode, {
+    String category = 'verbs',
+  }) async {
     return languageDicts[langCode] ?? {};
   }
 

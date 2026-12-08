@@ -67,9 +67,9 @@ void main() {
       // Copy-Liste enthält die neue Sprache (Akzeptanzkriterium 1) und nur die
       // in der Config gelisteten Kurs-Kandidaten (hier de + xx).
       final files = buildCourseDictFiles();
-      expect(files, contains('language_dict/xx/xx_to_go.json'));
-      expect(files, contains('language_dict/de/de_to_go.json'));
-      expect(files, isNot(contains('language_dict/it/it_to_go.json')));
+      expect(files, contains('language_dict/xx/xx_verbs/xx_verbs_a1/xx_to_go.json'));
+      expect(files, contains('language_dict/de/de_verbs/de_verbs_a1/de_to_go.json'));
+      expect(files, isNot(contains('language_dict/it/it_verbs/it_verbs_a1/it_to_go.json')));
     });
 
     test('ungültige Config wird verworfen – Defaults bleiben aktiv', () async {

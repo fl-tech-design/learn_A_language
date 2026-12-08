@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'file_service.dart';
+import 'pack_paths.dart';
 
 /// Zentrale Manifest-URL der Sprachpakete (raw.githubusercontent.com, main).
 ///
@@ -154,7 +155,8 @@ class PackInstallation {
 /// (Download → Größenprüfung → SHA-256-Prüfung → Entpacken) und
 /// deinstallieren.
 ///
-/// Installierte Pakete liegen unter `language_dict/<lang>/`, `audio/<lang>/`
+/// Installierte Pakete liegen unter `language_dict/<lang>/` (ein Hauptordner
+/// pro Sprache, darin die Kategorie-/Level-Ordner – Ticket #87), `audio/<lang>/`
 /// und `grammar/grammar_<lang>/` im App-Datenverzeichnis – identisch zu den
 /// Pfaden, die der Rest der App erwartet. Der Installationsstatus wird über
 /// Marker-Dateien unter `.pack_marker/<lang>.json` geführt (robust auch bei
@@ -464,7 +466,10 @@ class PackManagerImpl implements PackManager {
     final appDir = await _fileService.appDir;
     try {
       await _deleteIfExists(await _markerFile(langCode));
-      await _deleteDirIfExists('$appDir/language_dict/$langCode');
+      // Ein Hauptordner pro Sprache (Ticket #87): `language_dict/<lang>/`
+      // enthält alle Kategorie-/Level-Ordner und deckt beim Löschen auch die
+      // flache Ablage älterer Versionen mit ab.
+      await _deleteDirIfExists('$appDir/$dictRoot/$langCode');
       await _deleteDirIfExists('$appDir/audio/$langCode');
       await _deleteDirIfExists('$appDir/grammar/grammar_$langCode');
     } catch (e) {

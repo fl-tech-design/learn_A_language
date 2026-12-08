@@ -55,7 +55,7 @@ Map<String, dynamic> buildManifest(
 /// Gültiges ZIP für Sprache `lang` mit Dict + Audio + pack.json.
 List<int> validZip(String lang) => buildZip({
       'pack.json': utf8.encode(jsonEncode(packJson(lang))),
-      'language_dict/$lang/${lang}_to_be.json':
+      'language_dict/$lang/${lang}_verbs/${lang}_verbs_a1/${lang}_to_be.json':
           utf8.encode('{"infinitive":"sein"}'),
       'audio/$lang/verbs/${lang}_audio_to_be/audio_ich_bin_m.mp3':
           utf8.encode('fake-audio'),
@@ -179,12 +179,12 @@ void main() {
 
       expect(result.entry.id, 'de');
       expect(result.extractedFiles,
-          contains('language_dict/de/de_to_be.json'));
+          contains('language_dict/de/de_verbs/de_verbs_a1/de_to_be.json'));
       expect(result.extractedFiles,
           contains('audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3'));
 
       expect(
-          await File('${tempDir.path}/language_dict/de/de_to_be.json')
+          await File('${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isTrue);
       expect(
@@ -273,7 +273,7 @@ void main() {
       );
 
       expect(
-          await File('${tempDir.path}/language_dict/de/de_to_be.json')
+          await File('${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
       expect(await manager.installStatus('de'), PackInstallStatus.notInstalled);
@@ -302,7 +302,7 @@ void main() {
       );
 
       expect(
-          await File('${tempDir.path}/language_dict/de/de_to_be.json')
+          await File('${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
       expect(await manager.installStatus('de'), PackInstallStatus.notInstalled);
@@ -313,7 +313,7 @@ void main() {
       // pack.json sagt "en", installiert wird aber "de".
       final zip = buildZip({
         'pack.json': utf8.encode(jsonEncode(packJson('en'))),
-        'language_dict/de/de_to_be.json': utf8.encode('{}'),
+        'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json': utf8.encode('{}'),
       });
       final manager = PackManagerImpl(
         fileService: fileService,
@@ -371,7 +371,7 @@ void main() {
       expect(await manager.installStatus('de'), PackInstallStatus.notInstalled);
       expect(await manager.installedPacks(), isEmpty);
       expect(
-          await File('${tempDir.path}/language_dict/de/de_to_be.json')
+          await File('${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
       expect(

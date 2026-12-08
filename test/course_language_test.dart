@@ -89,10 +89,15 @@ void main() {
     test('Audio folgt der Kurssprache (de vs. en)', () async {
       // Audiopfade liegen seit der Sprachpaket-Auslagerung (Ticket #68) in der
       // installierten Wörterbuch-JSON im App-Speicher (Pfad relativ zum
-      // App-Verzeichnis), nicht mehr im Bundle.
-      final fake = FakeFileService(store: {
-        'language_dict/de/de_to_go.json':
-            _verb(infinitive: 'gehen', trans0: 'ich gehe', audioPath: 'audio/de/verbs/de_audio_to_go/audio_ich_gehe'),
+      // App-Verzeichnis), nicht mehr im Bundle. Der AudioService liest die
+      // Einträge über den kategorie-/level-fähigen Loader (Ticket #87).
+      final fake = FakeFileService(languageDicts: {
+        'de': {
+          'to_go': _verb(
+              infinitive: 'gehen',
+              trans0: 'ich gehe',
+              audioPath: 'audio/de/verbs/de_audio_to_go/audio_ich_gehe'),
+        },
       });
       final audio = AudioService(fileService: fake);
 
