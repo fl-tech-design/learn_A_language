@@ -39,6 +39,7 @@ Widget _app({
         // Zielrouten der Sammlungs-Buttons (im Test nicht angetippt).
         '/progress_group': (_) => const _DummyPage(),
         '/collection': (_) => const _DummyPage(),
+        '/top_category': (_) => const _DummyPage(),
       },
       home: const ProgressScreen(),
     ),
@@ -72,42 +73,50 @@ void main() {
     });
   });
 
-  group('ProgressScreen – Ueberkategorie „Verben“ (T7/D14/D16)', () {
-    testWidgets('de: „Verben“ mit beiden Verb-Sammlungen', (tester) async {
+  group('ProgressScreen – Ueberkategorien als Buttons (T7/D14/D16, #91)', () {
+    testWidgets('de: Buttons „Verben“ und „Adjektive“', (tester) async {
       await tester.pumpWidget(
           _app(navState: NavigationState(), userState: _userState()));
 
-      expect(find.text('Verben'), findsOneWidget);
-      expect(find.text('Erste Verben'), findsOneWidget);
-      expect(find.text('Weitere Verben'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Verben'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Adjektive'), findsOneWidget);
+      // Ticket #91: die Sammlungen liegen hinter der Zwischenliste.
+      expect(find.text('Erste Verben'), findsNothing);
+      expect(find.text('Weitere Verben'), findsNothing);
     });
 
-    testWidgets('en: „Verbs“ mit beiden Verb-Sammlungen (App-Locale)',
-        (tester) async {
+    testWidgets('en: „Verbs“ und „Adjectives“ (App-Locale)', (tester) async {
       await tester.pumpWidget(_app(
         navState: NavigationState(),
         userState: _userState(),
         locale: const Locale('en'),
       ));
 
-      expect(find.text('Verbs'), findsOneWidget);
-      expect(find.text('First Verbs'), findsOneWidget);
-      expect(find.text('More Verbs'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Verbs'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Adjectives'), findsOneWidget);
+      expect(find.text('First Verbs'), findsNothing);
     });
 
-    test('courseTopCategories-Struktur: Dach-Ebene mit beiden Sammlungen',
-        () {
+    test('courseTopCategories-Struktur: zwei Dach-Gruppen (#91)', () {
       final tops = courseTopCategories.toList()
         ..sort((a, b) => a.order.compareTo(b.order));
-      expect(tops, hasLength(1));
-      final verbs = tops.single;
+      expect(tops, hasLength(2));
+
+      final verbs = tops.first;
       expect(verbs.id, 'verbs');
       expect(verbs.titleKey, 'catVerbs');
       expect(verbs.collectionIds, ['erste_verben', 'weitere_verben']);
       expect(verbs.collections.map((c) => c.id).toList(),
           ['erste_verben', 'weitere_verben']);
-      // Adjektive docken spaeter auf gleicher Ebene an: mehrere Dach-Gruppen
-      // sind strukturell erlaubt (order + id je Gruppe).
+
+      final adjectives = tops.last;
+      expect(adjectives.id, 'adjectives');
+      expect(adjectives.titleKey, 'catAdjectives');
+      expect(adjectives.collectionIds, ['adjectives']);
+      final collection = adjectives.collections.single;
+      expect(collection.titleKey, 'catAdjectives');
+      expect(collection.categories.map((c) => c.adjectiveGroup).toList(),
+          ['size', 'quality', 'state', 'senses', 'feelings']);
     });
   });
 

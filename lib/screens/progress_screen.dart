@@ -25,6 +25,16 @@ String wordCategoryTitle(AppLocalizations l10n, WordCategory category) {
       return l10n.catGrpWork;
     case 'catGrpEnjoy':
       return l10n.catGrpEnjoy;
+    case 'catGrpSize':
+      return l10n.catGrpSize;
+    case 'catGrpQuality':
+      return l10n.catGrpQuality;
+    case 'catGrpState':
+      return l10n.catGrpState;
+    case 'catGrpSenses':
+      return l10n.catGrpSenses;
+    case 'catGrpFeelings':
+      return l10n.catGrpFeelings;
     default:
       return category.id;
   }
@@ -37,6 +47,8 @@ String wordCollectionTitle(AppLocalizations l10n, WordCollection collection) {
       return l10n.catFirstVerbs;
     case 'catMoreVerbs':
       return l10n.catMoreVerbs;
+    case 'catAdjectives':
+      return l10n.catAdjectives;
     default:
       return collection.id;
   }
@@ -47,6 +59,8 @@ String wordTopCategoryTitle(AppLocalizations l10n, CourseTopCategory top) {
   switch (top.titleKey) {
     case 'catVerbs':
       return l10n.catVerbs;
+    case 'catAdjectives':
+      return l10n.catAdjectives;
     default:
       return top.id;
   }
@@ -109,48 +123,27 @@ class ProgressScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(AppTheme.contentPadding),
                 child: Column(
                   children: [
-                    for (final top in topCategories) ...[
+                    for (final top in topCategories)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          wordTopCategoryTitle(l10n, top),
-                          style: const TextStyle(
-                              fontSize: AppTheme.lblFontSize,
-                              color: AppTheme.colorPrimary,
-                              fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      for (final collection in top.collections)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                              bottom: AppTheme.contentSpacing),
-                          child: SizedBox(
-                            height: 50,
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                if (collection.categories.length == 1) {
-                                  Navigator.of(context).pushNamed(
-                                      AppRoutes.progressGroup,
-                                      arguments: collection.categoryIds.first);
-                                } else {
-                                  Navigator.of(context).pushNamed(
-                                      AppRoutes.collection,
-                                      arguments: CollectionScreenArgs(
-                                          collectionId: collection.id,
-                                          mode: 'progress'));
-                                }
-                              },
-                              child: Text(
-                                wordCollectionTitle(l10n, collection),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontSize: AppTheme.btnFontSize),
-                              ),
+                        padding: const EdgeInsets.only(
+                            bottom: AppTheme.contentSpacing),
+                        child: SizedBox(
+                          height: 50,
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pushNamed(
+                                AppRoutes.topCategory,
+                                arguments: TopCategoryScreenArgs(
+                                    topCategoryId: top.id, mode: 'progress')),
+                            child: Text(
+                              wordTopCategoryTitle(l10n, top),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: AppTheme.btnFontSize),
                             ),
                           ),
                         ),
-                    ],
+                      ),
                   ],
                 ),
               ),

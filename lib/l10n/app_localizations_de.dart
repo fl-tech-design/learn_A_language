@@ -429,6 +429,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get catGrpEnjoy => 'Genuss & Hilfe';
 
   @override
+  String get catAdjectives => 'Adjektive';
+
+  @override
+  String get catGrpSize => 'Grösse';
+
+  @override
+  String get catGrpQuality => 'Qualität';
+
+  @override
+  String get catGrpState => 'Zustand';
+
+  @override
+  String get catGrpSenses => 'Sinne';
+
+  @override
+  String get catGrpFeelings => 'Gefühle';
+
+  @override
   String get tensePast => 'Vergangenheit';
 
   @override

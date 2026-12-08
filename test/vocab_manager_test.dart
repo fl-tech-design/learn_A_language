@@ -60,18 +60,44 @@ void main() {
       );
     });
 
-    test('Adjektiv-Eintraege werden zu adj_-Keys ohne Uebersetzung',
+    test('Adjektiv ohne id: Lemma-Fallback als Key, Kurssprach-Form als Uebersetzung',
         () async {
       final dict =
           await vm.loadLanguageDictFromDir('de', category: 'adjectives');
       final words = vm.extractAllWordsFromLanguageDict(dict);
 
       expect(words, hasLength(1));
+      // Ticket #91: ohne `id` bleibt das Lemma der Key (abwärtskompatibel zu #90).
       expect(words.single.key, 'adj_groß');
       expect(words.single.word, 'groß');
-      // Adjektivdaten fuehren keine Uebersetzung (Ticket #90).
-      expect(words.single.translation, isEmpty);
+      // Ticket #91: `translation` ist die Kurssprach-Form – vorher '' (leere
+      // Karten, und '' == '' galt als richtige Antwort).
+      expect(words.single.translation, 'groß');
       expect(words.single.examples, hasLength(2));
+    });
+
+    test('Adjektiv mit id: sprachunabhaengiger Key adj_<group>_<nr>', () async {
+      final vm2 = VocabManagerImpl(
+        FakeUserManager(),
+        FakeFileService(dictsByCategory: {
+          'de/adjectives': {
+            'groß': {
+              'word': 'groß',
+              'id': 'size_01',
+              'group': 'size',
+              'examples': ['Das Haus ist groß.'],
+            },
+          },
+        }),
+      );
+      final dict =
+          await vm2.loadLanguageDictFromDir('de', category: 'adjectives');
+      final words = vm2.extractAllWordsFromLanguageDict(dict);
+
+      expect(words, hasLength(1));
+      expect(words.single.key, 'adj_size_01');
+      expect(words.single.word, 'groß');
+      expect(words.single.translation, 'groß');
     });
 
     test('Verb-Schema bleibt unveraendert (keine adj_-Keys)', () {

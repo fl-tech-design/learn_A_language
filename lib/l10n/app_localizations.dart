@@ -920,6 +920,42 @@ abstract class AppLocalizations {
   /// **'Enjoyment & Help'**
   String get catGrpEnjoy;
 
+  /// No description provided for @catAdjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjectives'**
+  String get catAdjectives;
+
+  /// No description provided for @catGrpSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get catGrpSize;
+
+  /// No description provided for @catGrpQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get catGrpQuality;
+
+  /// No description provided for @catGrpState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get catGrpState;
+
+  /// No description provided for @catGrpSenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Senses'**
+  String get catGrpSenses;
+
+  /// No description provided for @catGrpFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Feelings'**
+  String get catGrpFeelings;
+
   /// No description provided for @tensePast.
   ///
   /// In en, this message translates to:

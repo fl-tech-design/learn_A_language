@@ -114,6 +114,38 @@ class _ProgressGroupScreenState extends State<ProgressGroupScreen> {
         entries.where((e) => VocabManager.isInProgress(e.level)).length;
     final newCount = entries.where((e) => VocabManager.isNew(e.level)).length;
 
+    // Ticket #91: Adjektive haben weder Zeitformen noch Personen. Sie werden
+    // deshalb als flache Liste gezeigt (Sortierung nach ID-Nummer liefert
+    // getGroupWords), ohne Verb-Aufklappen und Zeiten-Überschriften.
+    if (category.isAdjectiveCategory) {
+      return ListView(
+        padding: const EdgeInsets.all(AppTheme.contentPadding),
+        children: [
+          _summaryRow(l10n, learned, inProgress, newCount),
+          const SizedBox(height: AppTheme.contentSpacing),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.colWord,
+                      style: const TextStyle(
+                          fontSize: AppTheme.smallFontSize,
+                          color: AppTheme.grey4)),
+                ),
+                Text(l10n.colLevel,
+                    style: const TextStyle(
+                        fontSize: AppTheme.smallFontSize,
+                        color: AppTheme.grey4)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final e in entries) _wordRow(e),
+        ],
+      );
+    }
+
     final byVerb = <String, Map<String, List<VocabEntry>>>{};
     for (final e in entries) {
       final verb = vocabVerbKey(e.key);

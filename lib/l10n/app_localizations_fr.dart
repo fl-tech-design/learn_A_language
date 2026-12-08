@@ -428,6 +428,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get catGrpEnjoy => 'Plaisir et aide';
 
   @override
+  String get catAdjectives => 'Adjectifs';
+
+  @override
+  String get catGrpSize => 'Taille';
+
+  @override
+  String get catGrpQuality => 'Qualité';
+
+  @override
+  String get catGrpState => 'État';
+
+  @override
+  String get catGrpSenses => 'Sens';
+
+  @override
+  String get catGrpFeelings => 'Sentiments';
+
+  @override
   String get tensePast => 'Passé';
 
   @override

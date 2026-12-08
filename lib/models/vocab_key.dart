@@ -52,3 +52,33 @@ bool isAdjectiveKey(String entryKey) =>
 String? adjLemma(String entryKey) => isAdjectiveKey(entryKey)
     ? entryKey.substring(adjectiveKeyPrefix.length)
     : null;
+
+// ── Adjektiv-IDs (Ticket #91) ─────────────────────────────────────────
+//
+// Adjektive werden über eine SPRACHUNABHÄNGIGE ID adressiert, nicht über das
+// Lemma: `adj_<group>_<nr>` (z. B. `adj_size_01`). Kurs- und Muttersprach-
+// Datei enthalten damit denselben Key, und `initVocabForUser` kann die
+// Übersetzung zuordnen (vorher blieb `translation` leer, weil `adj_groß`
+// und `adj_big` nie zusammenfanden).
+//
+// Alt-Keys im Lemma-Schema (`adj_<lemma>`, Ticket #90) bleiben lesbar; sie
+// werden in `VocabManager.migrateVocabForUser` auf die ID umgezogen.
+
+/// Vocab-Key eines Adjektivs aus seiner sprachunabhängigen ID,
+/// z. B. `adjVocabKeyById('size_01')` -> `adj_size_01`.
+String adjVocabKeyById(String id) => '$adjectiveKeyPrefix$id';
+
+/// Gruppe eines Adjektiv-Keys (`size`, `quality`, `state`, `senses`,
+/// `feelings`) – `null` für Nicht-Adjektive und für Alt-Keys im
+/// Lemma-Schema ohne Gruppen-ID.
+String? adjGroupOf(String entryKey) {
+  final lemma = adjLemma(entryKey);
+  if (lemma == null) return null;
+  final parts = lemma.split('_');
+  if (parts.length < 2) return null;
+  return parts.sublist(0, parts.length - 1).join('_');
+}
+
+/// Laufende Nummer eines Adjektiv-Keys `adj_<group>_<nr>` (0, wenn keine –
+/// z. B. bei Alt-Keys). Dient der stabilen Sortierung innerhalb der Gruppe.
+int adjNumber(String entryKey) => int.tryParse(entryKey.split('_').last) ?? 0;

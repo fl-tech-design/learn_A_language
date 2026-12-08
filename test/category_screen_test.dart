@@ -10,6 +10,7 @@ import 'package:learn_a_language/managers/navigation_state.dart';
 import 'package:learn_a_language/managers/user_state.dart';
 import 'package:learn_a_language/managers/vocab_queries.dart';
 import 'package:learn_a_language/models/app_models.dart';
+import 'package:learn_a_language/models/vocab_key.dart';
 import 'package:learn_a_language/screens/category_screen.dart';
 
 import 'helpers/fakes.dart';
@@ -38,11 +39,14 @@ UserData _userData(String username, List<VocabEntry> words) => UserData(
       vocab: {for (final w in words) w.key: w},
     );
 
-/// Ein Wort der Kategorie [cat] (erster Verb-Key, eine Person-Position).
+/// Ein Wort der Kategorie [cat]: bei Verben der erste Verb-Key (Person 0),
+/// bei Adjektiv-Kategorien (Ticket #91) die erste ID ihrer Gruppe.
 VocabEntry _categoryWord(WordCategory cat, {int level = 0}) {
-  final verb = cat.verbKeys.first;
+  final key = cat.isAdjectiveCategory
+      ? adjVocabKeyById('${cat.adjectiveGroup}_01')
+      : '${cat.verbKeys.first}_present_0';
   return VocabEntry(
-    key: '${verb}_present_0',
+    key: key,
     word: 'beispiel',
     translation: 'translation',
     examples: const [],

@@ -348,8 +348,12 @@ class VocabQueriesImpl implements VocabQueries {
   }
 
   /// Sortiert nach Verb (Reihenfolge in der Kategorie), dann Zeitform, dann
-  /// Person.
+  /// Person. Adjektiv-Kategorien (Ticket #91) sortieren nach ID-Nummer, weil
+  /// sie weder Zeitform noch Person besitzen.
   int _compareEntries(WordCategory category, VocabEntry a, VocabEntry b) {
+    if (category.isAdjectiveCategory) {
+      return adjNumber(a.key).compareTo(adjNumber(b.key));
+    }
     final aVerb = vocabVerbKey(a.key);
     final bVerb = vocabVerbKey(b.key);
     if (aVerb != bVerb) {

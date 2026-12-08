@@ -434,14 +434,27 @@ class WordCategory {
   final String titleKey;
 
   /// Verb dict keys belonging to this category.
+  ///
+  /// Leer bei Adjektiv-Kategorien (dort greift [adjectiveGroup], Ticket #91).
   final List<String> verbKeys;
+
+  /// Gruppe der Adjektive (`size`, `quality`, `state`, `senses`, `feelings`,
+  /// Ticket #91). `null` = Verb-Kategorie.
+  ///
+  /// Adjektive haben weder Zeitform noch Person; die Zugehörigkeit wird
+  /// deshalb über die Gruppen-ID im Vocab-Key (`adj_<group>_<nr>`) bestimmt.
+  final String? adjectiveGroup;
 
   const WordCategory({
     required this.id,
     required this.order,
     required this.titleKey,
-    required this.verbKeys,
+    this.verbKeys = const [],
+    this.adjectiveGroup,
   });
+
+  /// true für Adjektiv-Kategorien (ohne Zeitformen/Personen, Ticket #91).
+  bool get isAdjectiveCategory => adjectiveGroup != null;
 
   /// Whether a vocab entry key (e.g. 'to_be_present_0') belongs to this
   /// category.
@@ -451,8 +464,14 @@ class WordCategory {
   /// [vocabVerbKey] extrahierte Verb-Schlüssel exakt einem Element von
   /// [verbKeys] gleicht. Dadurch fällt z. B. 'to_be_allowed_to_present_0'
   /// nicht mehr fälschlich unter 'to_be'.
-  bool containsEntryKey(String entryKey) =>
-      verbKeys.any((vk) => entryKey == vk || vocabVerbKey(entryKey) == vk);
+  ///
+  /// Adjektiv-Kategorien (Ticket #91) matchen stattdessen über die Gruppe im
+  /// Key (`adj_size_01` -> `size`).
+  bool containsEntryKey(String entryKey) {
+    final group = adjectiveGroup;
+    if (group != null) return adjGroupOf(entryKey) == group;
+    return verbKeys.any((vk) => entryKey == vk || vocabVerbKey(entryKey) == vk);
+  }
 }
 
 /// Liefert die [WordCategory] zur Id oder null.
@@ -517,11 +536,28 @@ class CollectionScreenArgs {
   });
 }
 
+/// Navigations-Argumente für die Zwischenliste „Sammlungen“ einer
+/// Dach-Kategorie ([TopCategoryScreen], Ticket #91).
+class TopCategoryScreenArgs {
+  final String topCategoryId;
+  final String mode; // 'learn' | 'progress'
+
+  const TopCategoryScreenArgs({
+    required this.topCategoryId,
+    required this.mode,
+  });
+}
+
 /// The six vocabulary categories covering all 30 A1 verbs.
 ///
 /// "Erste Verben" enthält die 5 Modalverben (können, wollen, sollen, dürfen,
 /// müssen); die übrigen 25 Verben sind in 5 Gruppen à 5 Verben unter
 /// "Weitere Verben" gesammelt.
+///
+/// Ticket #91: Dazu kommen fünf Adjektiv-Kategorien – je eine pro Gruppe aus
+/// dem Datenfeld `group` der Adjektivdateien (`size`, `quality`, `state`,
+/// `senses`, `feelings`, Reihenfolge = Datenreihenfolge). Sie haben weder
+/// Zeitformen noch Personen und matchen über [WordCategory.adjectiveGroup].
 const List<WordCategory> courseWordCategories = [
   WordCategory(
     id: 'erste_verben',
@@ -559,6 +595,37 @@ const List<WordCategory> courseWordCategories = [
     titleKey: 'catGrpEnjoy',
     verbKeys: ['to_open', 'to_close', 'to_eat', 'to_drink', 'to_help'],
   ),
+  // ── Adjektive (Ticket #91) – Reihenfolge = Reihenfolge in den Daten ──
+  WordCategory(
+    id: 'adj_size',
+    order: 7,
+    titleKey: 'catGrpSize',
+    adjectiveGroup: 'size',
+  ),
+  WordCategory(
+    id: 'adj_quality',
+    order: 8,
+    titleKey: 'catGrpQuality',
+    adjectiveGroup: 'quality',
+  ),
+  WordCategory(
+    id: 'adj_state',
+    order: 9,
+    titleKey: 'catGrpState',
+    adjectiveGroup: 'state',
+  ),
+  WordCategory(
+    id: 'adj_senses',
+    order: 10,
+    titleKey: 'catGrpSenses',
+    adjectiveGroup: 'senses',
+  ),
+  WordCategory(
+    id: 'adj_feelings',
+    order: 11,
+    titleKey: 'catGrpFeelings',
+    adjectiveGroup: 'feelings',
+  ),
 ];
 
 /// Die Lern-Sammlungen des "Lernen"-Screens: "Erste Verben" (direkt lernbar)
@@ -580,6 +647,20 @@ const List<WordCollection> courseWordCollections = [
       'grp_lernen',
       'grp_arbeit',
       'grp_genuss',
+    ],
+  ),
+  // Ticket #91: die Adjektiv-Gruppen als eine Sammlung unter der
+  // Dach-Kategorie „Adjektive“.
+  WordCollection(
+    id: 'adjectives',
+    order: 3,
+    titleKey: 'catAdjectives',
+    categoryIds: [
+      'adj_size',
+      'adj_quality',
+      'adj_state',
+      'adj_senses',
+      'adj_feelings',
     ],
   ),
 ];
@@ -615,8 +696,8 @@ class CourseTopCategory {
   }
 }
 
-/// Die Ueberkategorien des Kurses. Aktuell nur „Verben\"; Adjektive kommen
-/// spaeter als gleichgeordnete Ueberkategorie hinzu.
+/// Die Ueberkategorien des Kurses: „Verben“ (zwei Sammlungen) und
+/// „Adjektive“ (eine Sammlung mit fünf Gruppen, Ticket #91).
 const List<CourseTopCategory> courseTopCategories = [
   CourseTopCategory(
     id: 'verbs',
@@ -624,7 +705,22 @@ const List<CourseTopCategory> courseTopCategories = [
     titleKey: 'catVerbs',
     collectionIds: ['erste_verben', 'weitere_verben'],
   ),
+  CourseTopCategory(
+    id: 'adjectives',
+    order: 2,
+    titleKey: 'catAdjectives',
+    collectionIds: ['adjectives'],
+  ),
 ];
+
+/// Liefert die [CourseTopCategory] zur Id oder null.
+CourseTopCategory? topCategoryById(String? id) {
+  if (id == null) return null;
+  for (final t in courseTopCategories) {
+    if (t.id == id) return t;
+  }
+  return null;
+}
 
 /// Aggregierte Fortschritts-Zahlen einer Word-Kategorie.
 class CategoryCounts {

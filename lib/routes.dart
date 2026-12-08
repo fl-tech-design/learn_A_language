@@ -26,6 +26,7 @@ import 'screens/progress_group_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
+import 'screens/top_category_screen.dart';
 import 'screens/turbo_lv_select_screen.dart';
 import 'screens/word_screen.dart';
 import 'screens/word_search_lv_select_screen.dart';
@@ -58,6 +59,9 @@ abstract final class AppRoutes {
   static const String grammardetail = '/grammardetail';
   static const String progress = '/progress';
   static const String progressGroup = '/progress_group';
+
+  /// Zwischenliste „Sammlungen“ einer Dach-Kategorie (Ticket #91).
+  static const String topCategory = '/top_category';
 }
 
 /// Routing-Tabelle für [MaterialApp]. Neue Screens hier registrieren.
@@ -85,4 +89,5 @@ final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.grammardetail: (context) => const GrammarDetailScreen(),
   AppRoutes.progress: (context) => const ProgressScreen(),
   AppRoutes.progressGroup: (context) => const ProgressGroupScreen(),
+  AppRoutes.topCategory: (context) => const TopCategoryScreen(),
 };

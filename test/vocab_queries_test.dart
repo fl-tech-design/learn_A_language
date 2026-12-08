@@ -448,9 +448,11 @@ void main() {
       expect(counts.values.where((n) => n == 1).length, 30);
     });
 
-    test('courseWordCollections: Erste Verben + Weitere Verben mit 5 Gruppen',
+    test('courseWordCollections: Verben (2) + Adjektive (1) mit 5 Gruppen',
         () {
-      expect(courseWordCollections.length, 2);
+      // Ticket #91: dritte Sammlung „Adjektive“ – die 30 Verb-Keys bleiben
+      // unverändert über die beiden Verb-Sammlungen verteilt.
+      expect(courseWordCollections.length, 3);
 
       final erste = courseWordCollections
           .firstWhere((c) => c.id == 'erste_verben');
@@ -464,9 +466,9 @@ void main() {
           .firstWhere((c) => c.id == 'weitere_verben');
       expect(weitere.categories.length, 5);
 
-      // Alle 30 Verben genau einmal über beide Sammlungen, 5 Gruppen à 5.
+      // Alle 30 Verben genau einmal über beide Verb-Sammlungen, 5 Gruppen à 5.
       final all = <String>[];
-      for (final col in courseWordCollections) {
+      for (final col in courseWordCollections.where((c) => c.id != 'adjectives')) {
         for (final c in col.categories) {
           expect(c.verbKeys.length, 5);
           all.addAll(c.verbKeys);
@@ -474,6 +476,14 @@ void main() {
       }
       expect(all.length, 30);
       expect(all.toSet().length, 30);
+
+      // Die Adjektiv-Sammlung enthält die fünf Gruppen in Datenreihenfolge.
+      final adj = courseWordCollections.firstWhere((c) => c.id == 'adjectives');
+      expect(adj.titleKey, 'catAdjectives');
+      expect(adj.categories.map((c) => c.adjectiveGroup).toList(),
+          ['size', 'quality', 'state', 'senses', 'feelings']);
+      expect(adj.categories.every((c) => c.isAdjectiveCategory), isTrue);
+      expect(adj.categories.every((c) => c.verbKeys.isEmpty), isTrue);
     });
 
     test('containsEntryKey + Key-Helfer', () {

@@ -11,7 +11,7 @@ import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../l10n/app_localizations.dart';
 import 'progress_screen.dart'
-    show categoryCountLabel, wordCollectionTitle, wordTopCategoryTitle;
+    show categoryCountLabel, wordTopCategoryTitle;
 
 /// Learning category selection screen.
 ///
@@ -90,17 +90,32 @@ class _LearningScreenState extends State<LearningScreen> with RouteAware {
     );
   }
 
-  /// Öffnet eine Sammlung: "Erste Verben" direkt als Kategorie, "Weitere
-  /// Verben" als Unterkategorien-Liste.
-  void _openCollection(WordCollection collection) {
-    if (collection.categories.length == 1) {
-      Navigator.of(context).pushNamed(AppRoutes.category,
-          arguments: collection.categoryIds.first);
-    } else {
-      Navigator.of(context).pushNamed(AppRoutes.collection,
-          arguments:
-              CollectionScreenArgs(collectionId: collection.id, mode: 'learn'));
+  /// Öffnet die Zwischenliste „Sammlungen“ einer Dach-Kategorie (Ticket #91):
+  /// „Verben“ -> Erste/Weitere Verben, „Adjektive“ -> ihre fünf Gruppen.
+  void _openTopCategory(CourseTopCategory top) {
+    Navigator.of(context).pushNamed(AppRoutes.topCategory,
+        arguments: TopCategoryScreenArgs(topCategoryId: top.id, mode: 'learn'));
+  }
+
+  /// Zähler über alle Sammlungen einer Dach-Kategorie (für den Top-Button).
+  CategoryCounts _topCounts(CourseTopCategory top) {
+    var total = 0;
+    var n = 0;
+    var d = 0;
+    var l = 0;
+    for (final collection in top.collections) {
+      final c = _sumCounts(collection);
+      total += c.total;
+      n += c.newCount;
+      d += c.dueCount;
+      l += c.learnedCount;
     }
+    return CategoryCounts(
+      total: total,
+      newCount: n,
+      dueCount: d,
+      learnedCount: l,
+    );
   }
 
   /// Anzahl aller fertig gelernten Wörter (maxLevel) über alle Kategorien.
@@ -159,54 +174,42 @@ class _LearningScreenState extends State<LearningScreen> with RouteAware {
                           style:
                               const TextStyle(fontSize: AppTheme.lblFontSize)),
                       const SizedBox(height: AppTheme.contentSpacing),
-                      for (final top in topCategories) ...[
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Text(
-                            wordTopCategoryTitle(l10n, top),
-                            style: const TextStyle(
-                                fontSize: AppTheme.lblFontSize,
-                                color: AppTheme.colorPrimary,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        for (final collection in top.collections)
+                      for (final top in topCategories)
+                        if (_topCounts(top).hasWords)
                           Padding(
-                              padding: const EdgeInsets.only(
-                                  bottom: AppTheme.contentSpacing),
-                              child: SizedBox(
-                                  height: 50,
-                                  width: double.infinity,
-                                  child: OutlinedButton(
-                                      onPressed: () =>
-                                          _openCollection(collection),
-                                      child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 12),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                    wordCollectionTitle(
-                                                        l10n, collection),
-                                                    textAlign: TextAlign.center,
-                                                    style: const TextStyle(
-                                                        fontSize: AppTheme
-                                                            .btnFontSize)),
-                                              ),
-                                              Text(
-                                                _sumCounts(collection).hasWords
-                                                    ? categoryCountLabel(l10n,
-                                                        _sumCounts(collection))
-                                                    : '',
-                                                style: const TextStyle(
-                                                    fontSize:
-                                                        AppTheme.smallFontSize,
-                                                    color: AppTheme.grey4),
-                                              ),
-                                            ],
-                                          ))))),
-                      ],
+                            padding: const EdgeInsets.only(
+                                bottom: AppTheme.contentSpacing),
+                            child: SizedBox(
+                              height: 50,
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                onPressed: () => _openTopCategory(top),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          wordTopCategoryTitle(l10n, top),
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                              fontSize: AppTheme.btnFontSize),
+                                        ),
+                                      ),
+                                      Text(
+                                        categoryCountLabel(
+                                            l10n, _topCounts(top)),
+                                        style: const TextStyle(
+                                            fontSize: AppTheme.smallFontSize,
+                                            color: AppTheme.grey4),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                       const SizedBox(height: AppTheme.contentSpacing),
                       _learnedWordsButton(),
                     ])))),

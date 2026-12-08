@@ -428,6 +428,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catGrpEnjoy => 'Удовольствие и помощь';
 
   @override
+  String get catAdjectives => 'Прилагательные';
+
+  @override
+  String get catGrpSize => 'Размер';
+
+  @override
+  String get catGrpQuality => 'Качество';
+
+  @override
+  String get catGrpState => 'Состояние';
+
+  @override
+  String get catGrpSenses => 'Ощущения';
+
+  @override
+  String get catGrpFeelings => 'Чувства';
+
+  @override
   String get tensePast => 'Прошедшее';
 
   @override

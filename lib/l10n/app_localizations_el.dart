@@ -427,6 +427,24 @@ class AppLocalizationsEl extends AppLocalizations {
   String get catGrpEnjoy => 'Απόλαυση & βοήθεια';
 
   @override
+  String get catAdjectives => 'Επίθετα';
+
+  @override
+  String get catGrpSize => 'Μέγεθος';
+
+  @override
+  String get catGrpQuality => 'Ποιότητα';
+
+  @override
+  String get catGrpState => 'Κατάσταση';
+
+  @override
+  String get catGrpSenses => 'Αισθήσεις';
+
+  @override
+  String get catGrpFeelings => 'Συναισθήματα';
+
+  @override
   String get tensePast => 'Παρελθόν';
 
   @override

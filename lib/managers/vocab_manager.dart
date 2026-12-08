@@ -137,18 +137,26 @@ class VocabManagerImpl implements VocabManager {
 
     void recurse(dynamic data, String currentKey) {
       if (data is Map<String, dynamic>) {
-        // Adjektiv-Schema (Ticket #90): `word` + adjektivtypische Felder.
-        // Key = `adj_<lemma>` (ohne Zeitform/Person). Die Adjektivdaten führen
-        // keine Übersetzung – das Feld bleibt leer.
+        // Adjektiv-Schema (Ticket #90/#91): `word` + adjektivtypische Felder.
+        // Key = `adj_<id>` (ohne Zeitform/Person); `id` ist die
+        // sprachunabhängige Kennung aus den Daten (`size_01`). Fehlt sie
+        // (Altbestand), dient das Lemma als ID – der Key bleibt dann
+        // `adj_<lemma>` wie bisher (abwärtskompatibel).
         if (_isAdjectiveEntry(data)) {
           final rawWord = data['word']?.toString().trim() ?? '';
           final lemma = rawWord.isNotEmpty
               ? rawWord
               : currentKey.split('/').last;
+          final rawId = data['id']?.toString().trim() ?? '';
+          final id = rawId.isNotEmpty ? rawId : lemma;
           words.add(LangDictWord(
-            key: adjVocabKey(lemma),
+            key: adjVocabKeyById(id),
             word: lemma,
-            translation: '',
+            // Kurssprach-Form. `initVocabForUser` übernimmt sie als `word`
+            // und bezieht `translation` aus der Muttersprach-Datei mit
+            // derselben ID. Vorher stand hier '' – dadurch waren Wort und
+            // Übersetzung leer und eine leere Eingabe galt als richtig.
+            translation: lemma,
             examples: _examplesOf(data['examples']),
           ));
           return;
@@ -305,6 +313,34 @@ class VocabManagerImpl implements VocabManager {
       for (final nw in await _allWords(nativeLang)) {
         nativeWords[nw.key] = nw.translation;
         nativeWordsMap[nw.key] = nw;
+      }
+    }
+
+    // Pass 0a: Adjektiv-Keys vom Lemma-Schema (`adj_<lemma>`, Ticket #90) auf
+    // das ID-Schema (`adj_<group>_<nr>`, Ticket #91) umziehen. Ohne diesen
+    // Schritt blieben die Alt-Einträge als unsichtbare „neue Wörter“ in den
+    // Userdaten (Level/Status gingen verloren, Adjektive würden doppelt
+    // angelegt). Zuordnung über das Lemma; Level/Status/Fälligkeit bleiben.
+    final adjLemmaToKey = <String, String>{};
+    for (final e in targetWordObjects.entries) {
+      if (!isAdjectiveKey(e.key)) continue;
+      adjLemmaToKey[e.value.word] = e.key;
+    }
+    if (adjLemmaToKey.isNotEmpty) {
+      for (final oldKey in vocabMap.keys.toList()) {
+        if (!isAdjectiveKey(oldKey) || adjGroupOf(oldKey) != null) continue;
+        final lemma = adjLemma(oldKey);
+        final newKey = lemma == null ? null : adjLemmaToKey[lemma];
+        if (newKey == null) continue;
+        final ve = vocabMap.remove(oldKey)!;
+        if (!vocabMap.containsKey(newKey)) {
+          vocabMap[newKey] = ve.copyWith(
+            key: newKey,
+            word: targetWordsMap[newKey] ?? ve.word,
+            translation: nativeWords[newKey] ?? ve.translation,
+          );
+        }
+        changed = true;
       }
     }
 
