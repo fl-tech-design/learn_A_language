@@ -344,4 +344,27 @@ void main() {
       expect(puzzle.words.where((w) => w.word == 'KAUFEN'), isNotEmpty);
     });
   });
+
+  group('Adjektive (Ticket #90)', () {
+    test('adj_-Eintraege gelangen nicht ins Gitter', () {
+      final entries = [
+        ..._verbs([
+          ('to_go', 'gehen', 'we go'),
+          ('to_come', 'kommen', 'we come'),
+          ('to_read', 'lesen', 'we read'),
+          ('to_work', 'arbeiten', 'we work'),
+          ('to_find', 'finden', 'we find'),
+        ]),
+        _seen('adj_gross', 'groß', ''),
+        _seen('adj_klein', 'klein', ''),
+      ];
+
+      final puzzle = generatePuzzle(entries, 'easy');
+      final words = puzzle.words.map((w) => w.word).toList();
+
+      expect(words, isNot(contains('GROSS')));
+      expect(words, isNot(contains('KLEIN')));
+    });
+  });
+
 }

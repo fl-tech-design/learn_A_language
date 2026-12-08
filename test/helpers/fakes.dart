@@ -15,6 +15,12 @@ import 'package:learn_a_language/services/storage_error_bus.dart';
 class FakeFileService implements FileService {
   final Map<String, Map<String, dynamic>> store;
   final Map<String, Map<String, dynamic>> languageDicts;
+
+  /// Kategorie-spezifische Rückgaben für [loadLanguageDictFromDir], Schlüssel
+  /// `'<lang>/<category>'` (z. B. `'de/adjectives'`). Hat Vorrang vor
+  /// [languageDicts]; ohne Eintrag fällt der Fake auf [languageDicts] zurück
+  /// (bestehende Tests bleiben damit unverändert).
+  final Map<String, Map<String, dynamic>> dictsByCategory;
   final String appDirValue;
   final bool appDirThrows;
 
@@ -39,6 +45,7 @@ class FakeFileService implements FileService {
   FakeFileService({
     Map<String, Map<String, dynamic>>? store,
     Map<String, Map<String, dynamic>>? languageDicts,
+    Map<String, Map<String, dynamic>>? dictsByCategory,
     this.bundled = const {},
     this.appDirValue = '',
     this.appDirThrows = false,
@@ -46,7 +53,8 @@ class FakeFileService implements FileService {
     this.failSavePaths = const {},
     this.failedCopyPaths = const {},
   })  : store = store ?? {},
-        languageDicts = languageDicts ?? {};
+        languageDicts = languageDicts ?? {},
+        dictsByCategory = dictsByCategory ?? {};
 
   @override
   Future<String> get appDir async {
@@ -109,7 +117,10 @@ class FakeFileService implements FileService {
   Future<Map<String, dynamic>> loadLanguageDictFromDir(
     String langCode, {
     String category = 'verbs',
+    DictLayout layout = DictLayout.auto,
   }) async {
+    final byCategory = dictsByCategory['$langCode/$category'];
+    if (byCategory != null) return byCategory;
     return languageDicts[langCode] ?? {};
   }
 
@@ -263,7 +274,8 @@ class FakeVocabManager implements VocabManager {
   });
 
   @override
-  Future<Map<String, dynamic>> loadLanguageDictFromDir(String langCode) async {
+  Future<Map<String, dynamic>> loadLanguageDictFromDir(String langCode,
+      {String category = 'verbs'}) async {
     loadDictCount++;
     return languageDicts[langCode] ?? {};
   }

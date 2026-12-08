@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_a_language/managers/vocab_manager.dart';
 import 'package:learn_a_language/managers/vocab_queries.dart';
 
+import 'helpers/fakes.dart';
+
 void main() {
   group('Level-System (Ticket #51)', () {
     test('maxLevel definiert die Gelernt-Grenze', () {
@@ -35,5 +37,62 @@ void main() {
   test('fmt schreibt Datumsangaben als YYYY-MM-DD', () {
     expect(fmt(DateTime(2026, 11, 11, 22, 51)), '2026-11-11');
     expect(fmt(DateTime(2026, 1, 5)), '2026-01-05');
+  });
+
+  group('Adjektive (Ticket #90)', () {
+    late VocabManagerImpl vm;
+
+    setUp(() {
+      vm = VocabManagerImpl(
+        FakeUserManager(),
+        FakeFileService(dictsByCategory: {
+          'de/adjectives': {
+            'groß': {
+              'word': 'groß',
+              'group': 'size',
+              'examples': ['Das Haus ist groß.', 'Mein Bruder ist sehr groß.'],
+              'opposite': 'klein',
+              'comparative': 'größer',
+              'superlative': 'am größten',
+            },
+          },
+        }),
+      );
+    });
+
+    test('Adjektiv-Eintraege werden zu adj_-Keys ohne Uebersetzung',
+        () async {
+      final dict =
+          await vm.loadLanguageDictFromDir('de', category: 'adjectives');
+      final words = vm.extractAllWordsFromLanguageDict(dict);
+
+      expect(words, hasLength(1));
+      expect(words.single.key, 'adj_groß');
+      expect(words.single.word, 'groß');
+      // Adjektivdaten fuehren keine Uebersetzung (Ticket #90).
+      expect(words.single.translation, isEmpty);
+      expect(words.single.examples, hasLength(2));
+    });
+
+    test('Verb-Schema bleibt unveraendert (keine adj_-Keys)', () {
+      final dict = {
+        'to_be': {
+          'infinitive': 'sein',
+          'present': {
+            'translations': ['ich bin', 'du bist'],
+            'examples': [
+              ['Ich bin müde.', '', ''],
+              ['Du bist freundlich.', '', ''],
+            ],
+          },
+        },
+      };
+
+      final words = vm.extractAllWordsFromLanguageDict(dict);
+
+      expect(words.map((w) => w.key), ['to_be_present_0', 'to_be_present_1']);
+      expect(words.first.word, 'sein');
+      expect(words.first.translation, 'ich bin');
+    });
   });
 }

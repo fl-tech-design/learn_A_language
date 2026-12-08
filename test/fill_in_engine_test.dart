@@ -210,4 +210,20 @@ void main() {
       expect(solutions.length, 5); // keine Wiederholung
     });
   });
+
+  group('Adjektive (Ticket #90)', () {
+    test('adj_-Eintraege werden ignoriert', () {
+      final round = createRound([
+        _seen('to_go_present_3', 'wir gehen', 'we go'),
+        _seen('adj_gross', 'groß', ''),
+        _seen('adj_klein', 'klein', ''),
+      ], 'easy');
+
+      final solutions = round.items.map((i) => i.solution).toList();
+      expect(solutions, contains('gehen'));
+      expect(solutions, isNot(contains('groß')));
+      expect(solutions, isNot(contains('klein')));
+    });
+  });
+
 }

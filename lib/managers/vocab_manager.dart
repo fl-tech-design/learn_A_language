@@ -1,7 +1,9 @@
 import 'dart:developer' show log;
 
 import '../models/app_models.dart';
+import '../models/vocab_key.dart';
 import '../services/file_service.dart';
+import '../services/pack_paths.dart' show dictCategories;
 import '../services/storage_error_bus.dart';
 import 'user_manager.dart';
 
@@ -30,7 +32,12 @@ abstract class VocabManager {
     return level; // linear 1..(maxLevel-1)
   }
 
-  Future<Map<String, dynamic>> loadLanguageDictFromDir(String langCode);
+  /// Lädt die Wörterbuch-Einträge einer Kategorie (Default `verbs`).
+  ///
+  /// Kategorien mit anderer Ablage (z. B. `adjectives` als Sammeldatei) werden
+  /// vom [FileService] erkannt – hier wird nur die Kategorie durchgereicht.
+  Future<Map<String, dynamic>> loadLanguageDictFromDir(String langCode,
+      {String category = 'verbs'});
   List<LangDictWord> extractAllWordsFromLanguageDict(
       Map<String, dynamic> languageDict);
   /// Füllt den Wortschatz von [username] für die Zielsprache [langCode] mit
@@ -81,8 +88,46 @@ class VocabManagerImpl implements VocabManager {
 
   @override
   Future<Map<String, dynamic>> loadLanguageDictFromDir(
-      String langCode) async {
-    return _fileService.loadLanguageDictFromDir(langCode);
+      String langCode, {String category = 'verbs'}) async {
+    return _fileService.loadLanguageDictFromDir(langCode, category: category);
+  }
+
+  /// Lädt die Wörter ALLER [dictCategories] einer Sprache (Verben + Adjektive).
+  ///
+  /// Eine fehlende Kategorie ist der Normalfall (z. B. Packs ohne Adjektivdatei)
+  /// und liefert keine Wörter – kein Fehler.
+  Future<List<LangDictWord>> _allWords(String langCode) async {
+    final words = <LangDictWord>[];
+    for (final category in dictCategories) {
+      final dict = await loadLanguageDictFromDir(langCode, category: category);
+      if (dict.isEmpty) continue;
+      words.addAll(extractAllWordsFromLanguageDict(dict));
+    }
+    return words;
+  }
+
+  /// true, wenn [data] ein Adjektiv-Eintrag ist (Ticket #90).
+  ///
+  /// Adjektive haben `word` plus adjektivtypische Felder; Verb-Einträge nutzen
+  /// `infinitive` + Zeitformen bzw. (Legacy) `translation`. Die Prüfung hält
+  /// beide Schemata getrennt, ohne die Kategorie kennen zu müssen.
+  static bool _isAdjectiveEntry(Map<String, dynamic> data) =>
+      data.containsKey('word') &&
+      (data.containsKey('group') ||
+          data.containsKey('opposite') ||
+          data.containsKey('comparative') ||
+          data.containsKey('superlative'));
+
+  /// Beispielsätze eines Adjektiv-Eintrags; `['']` = keine Beispiele.
+  static List<String> _examplesOf(dynamic value) {
+    if (value is List) {
+      final list = value
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      if (list.isNotEmpty) return list;
+    }
+    return [''];
   }
 
   @override
@@ -92,6 +137,23 @@ class VocabManagerImpl implements VocabManager {
 
     void recurse(dynamic data, String currentKey) {
       if (data is Map<String, dynamic>) {
+        // Adjektiv-Schema (Ticket #90): `word` + adjektivtypische Felder.
+        // Key = `adj_<lemma>` (ohne Zeitform/Person). Die Adjektivdaten führen
+        // keine Übersetzung – das Feld bleibt leer.
+        if (_isAdjectiveEntry(data)) {
+          final rawWord = data['word']?.toString().trim() ?? '';
+          final lemma = rawWord.isNotEmpty
+              ? rawWord
+              : currentKey.split('/').last;
+          words.add(LangDictWord(
+            key: adjVocabKey(lemma),
+            word: lemma,
+            translation: '',
+            examples: _examplesOf(data['examples']),
+          ));
+          return;
+        }
+
         // New list-based verb schema: tense level has 'translations' list
         if (!data.containsKey('translation') &&
             !data.containsKey('word') &&
@@ -170,23 +232,19 @@ class VocabManagerImpl implements VocabManager {
     final ud = await _loadSafe(username);
     if (ud == null || langCode.isEmpty) return;
 
-    final langDict = await loadLanguageDictFromDir(langCode);
-    if (langDict.isEmpty) return;
-
     // Zielsprache des Kurses (z. B. 'de', 'en', 'fr') – NICHT aus der
-    // Muttersprache abgeleitet.
-    final targetWords = extractAllWordsFromLanguageDict(langDict);
+    // Muttersprache abgeleitet. Geladen werden ALLE Kategorien (Verben +
+    // Adjektive, Ticket #90).
+    final targetWords = await _allWords(langCode);
+    if (targetWords.isEmpty) return;
 
     // Übersetzungsrichtung über die Muttersprache.
     final nativeWords = <String, String>{};
     final nativeExamples = <String, List<String>>{};
     if (nativeLang.isNotEmpty) {
-      final nativeDict = await loadLanguageDictFromDir(nativeLang);
-      if (nativeDict.isNotEmpty) {
-        for (final nw in extractAllWordsFromLanguageDict(nativeDict)) {
-          nativeWords[nw.key] = nw.translation;
-          nativeExamples[nw.key] = nw.examples;
-        }
+      for (final nw in await _allWords(nativeLang)) {
+        nativeWords[nw.key] = nw.translation;
+        nativeExamples[nw.key] = nw.examples;
       }
     }
 
@@ -235,23 +293,18 @@ class VocabManagerImpl implements VocabManager {
 
     final targetWordsMap = <String, String>{};
     final targetWordObjects = <String, LangDictWord>{};
-    final targetDict = await loadLanguageDictFromDir(langCode);
-    if (targetDict.isNotEmpty) {
-      for (final tw in extractAllWordsFromLanguageDict(targetDict)) {
-        targetWordsMap[tw.key] = tw.translation;
-        targetWordObjects[tw.key] = tw;
-      }
+    // ALLE Kategorien (Verben + Adjektive, Ticket #90).
+    for (final tw in await _allWords(langCode)) {
+      targetWordsMap[tw.key] = tw.translation;
+      targetWordObjects[tw.key] = tw;
     }
 
     final nativeWords = <String, String>{};
     final nativeWordsMap = <String, LangDictWord>{};
     if (nativeLang.isNotEmpty) {
-      final nativeDict = await loadLanguageDictFromDir(nativeLang);
-      if (nativeDict.isNotEmpty) {
-        for (final nw in extractAllWordsFromLanguageDict(nativeDict)) {
-          nativeWords[nw.key] = nw.translation;
-          nativeWordsMap[nw.key] = nw;
-        }
+      for (final nw in await _allWords(nativeLang)) {
+        nativeWords[nw.key] = nw.translation;
+        nativeWordsMap[nw.key] = nw;
       }
     }
 

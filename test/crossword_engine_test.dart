@@ -342,5 +342,23 @@ void main() {
           reason: 'gleicher Infinitiv nur einmal');
       expect(puzzle.words.where((w) => w.word == 'GEHE'), isEmpty);
     });
+
+  group('Adjektive (Ticket #90)', () {
+    test('adj_-Eintraege gelangen nicht ins Raetsel', () {
+      final entries = [
+        ..._verbPool(),
+        _seen('adj_gross', 'groß', ''),
+        _seen('adj_klein', 'klein', ''),
+      ];
+
+      final puzzle = generatePuzzle(entries, 'easy');
+      final words = puzzle.words.map((w) => w.word).toList();
+
+      expect(words, isNotEmpty);
+      expect(words, isNot(contains('GROSS')));
+      expect(words, isNot(contains('KLEIN')));
+    });
+  });
+
   });
 }

@@ -113,7 +113,9 @@ const int _placementRounds = 5;
 /// Ticket #61 ist der Filter identisch zum Turbo-Spiel: jedes gelesene Wort
 /// ist spielbar.
 List<VocabEntry> _usableEntries(List<VocabEntry> entries) =>
-    entries.where((e) => e.status == 'seen').toList();
+    entries
+        .where((e) => e.status == 'seen' && !isAdjectiveKey(e.key))
+        .toList();
 
 List<String> _tokens(String word) =>
     word.trim().split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();

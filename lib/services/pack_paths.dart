@@ -6,13 +6,20 @@
 /// Level-Ordner:
 ///
 /// ```
-/// language_dict/de/de_verbs/de_verbs_a1/de_to_be.json
-/// language_dict/de/de_adjectives/de_adjectives_a1/de_big.json
+/// language_dict/de/de_verbs/de_verbs_a1/de_to_be.json          // Einzeldatei
+/// language_dict/de/de_adjectives/de_adjectives_a1.json         // Sammeldatei
 /// ```
 ///
 /// Die Helfer sind kategorie- und level-agnostisch: `verbs`/`a1` sind nur
 /// Parameter. Neue Kategorien (z. B. `sentences`) benötigen deshalb KEINEN
 /// neuen Pfad-Code – nur einen passenden `category`-Parameter beim Aufruf.
+///
+/// Die Ablage der Dateien innerhalb einer Kategorie ist NICHT festgelegt:
+/// `FileService.loadLanguageDictFromDir` kennt mehrere Layouts (Einzeldateien
+/// im Level-Ordner, Sammeldatei im Level-Ordner, Sammeldatei im
+/// Kategorie-Ordner) und erkennt sie selbst – siehe `DictLayout` in
+/// `file_service.dart`. Sprachdaten müssen daher NICHT umgebaut werden, wenn
+/// sich ein Format ändert.
 library;
 
 /// Wurzel aller Sprachdaten im App-Datenverzeichnis.
@@ -45,3 +52,16 @@ String levelDirPrefix(String langCode, String category) =>
 
 /// Kategorie-Ordner-Präfix einer Sprache (`<code>_`).
 String categoryDirPrefix(String langCode) => '${langCode}_';
+
+/// Level-Token, die im Dateinamen einer Sammeldatei vorkommen können
+/// (`<code>_<category>_<level>.json`, z. B. `de_adjectives_a1.json`).
+///
+/// Dient der Format-Erkennung: Eine `.json`-Datei direkt im Kategorie-Ordner
+/// gilt nur dann als Sammeldatei, wenn ihr Stem mit einem dieser Token endet.
+const List<String> dictLevelTokens = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+
+/// Kategorien, aus denen der Wortschatz einer Sprache aufgebaut wird.
+///
+/// Reihenfolge = Ladereihenfolge. Fehlende Kategorien (z. B. Packs ohne
+/// Adjektivdatei) sind der Normalfall und liefern keine Wörter.
+const List<String> dictCategories = ['verbs', 'adjectives'];

@@ -281,6 +281,14 @@ void main() {
 
       expect(await fs.discoverLanguageDicts(), isEmpty);
     });
+
+    test('Sammeldatei im Kategorie-Ordner zählt als Nachweis (Ticket #90)',
+        () async {
+      await writeFile('language_dict/de/de_adjectives/de_adjectives_a1.json',
+          '{"groß": {"word": "groß"}}');
+
+      expect(await fs.discoverLanguageDicts(), contains('de'));
+    });
   });
 
   group('loadLanguageDictFromDir – Kategorie-/Level-Struktur (Ticket #87)', () {
@@ -310,6 +318,78 @@ void main() {
           await fs.loadLanguageDictFromDir('de', category: 'adjectives');
 
       expect(adjectives.keys, ['big']);
+    });
+
+    test('Sammeldatei im Kategorie-Ordner (categoryFile, Ticket #90)',
+        () async {
+      // Reale Adjektiv-Ablage der Sprachpakete: EINE Datei direkt im
+      // Kategorie-Ordner mit `{lemma: eintrag}` – ohne Level-Ordner.
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
+      await writeFile(
+        'language_dict/de/de_adjectives/de_adjectives_a1.json',
+        '{"groß": {"word": "groß"}, "klein": {"word": "klein"}}',
+      );
+
+      final adjectives =
+          await fs.loadLanguageDictFromDir('de', category: 'adjectives');
+
+      expect(adjectives.keys, containsAll(['groß', 'klein']));
+      expect(adjectives['groß'], {'word': 'groß'});
+      // Verben bleiben unberührt (Adjektivdatei liegt in anderer Kategorie).
+      expect((await fs.loadLanguageDictFromDir('de')).keys, ['to_be']);
+    });
+
+    test('Sammeldatei im Level-Ordner (bundle) wird entpackt', () async {
+      await writeFile(
+        'language_dict/de/de_adjectives/de_adjectives_a1/de_adjectives_a1.json',
+        '{"big": {"word": "big"}}',
+      );
+
+      final adjectives =
+          await fs.loadLanguageDictFromDir('de', category: 'adjectives');
+
+      expect(adjectives.keys, ['big']);
+    });
+
+    test('layout grenzt die Formate ab (library vs. categoryFile)', () async {
+      await writeFile(
+          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json', '{}');
+      await writeFile('language_dict/de/de_adjectives/de_adjectives_a1.json',
+          '{"groß": {"word": "groß"}}');
+
+      final onlyFiles = await fs.loadLanguageDictFromDir('de',
+          category: 'adjectives', layout: DictLayout.library);
+      final onlyBundle = await fs.loadLanguageDictFromDir('de',
+          category: 'adjectives', layout: DictLayout.categoryFile);
+
+      expect(onlyFiles.keys, ['big']);
+      expect(onlyBundle.keys, ['groß']);
+    });
+
+    test('Einzeldatei hat Vorrang vor gleichnamigem Sammeldatei-Eintrag',
+        () async {
+      await writeFile(
+          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json',
+          '{"source": "file"}');
+      await writeFile('language_dict/de/de_adjectives/de_adjectives_a1.json',
+          '{"big": {"source": "bundle"}}');
+
+      final dict =
+          await fs.loadLanguageDictFromDir('de', category: 'adjectives');
+
+      expect(dict['big'], {'source': 'file'});
+    });
+
+    test('Datei ohne Level-Token im Kategorie-Ordner wird ignoriert',
+        () async {
+      await writeFile('language_dict/de/de_adjectives/de_adjectives.json',
+          '{"groß": {"word": "groß"}}');
+
+      expect(
+        await fs.loadLanguageDictFromDir('de', category: 'adjectives'),
+        isEmpty,
+      );
     });
 
     test('fehlende Sprache/Kategorie liefert {}', () async {

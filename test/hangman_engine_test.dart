@@ -183,5 +183,20 @@ void main() {
       expect(createRound(_verbs([('to_go', 'gehen', 'we go')]), 'hard').lives,
           5);
     });
+
+  group('Adjektive (Ticket #90)', () {
+    test('adj_-Eintraege werden ignoriert', () {
+      final round = createRound([
+        ..._verbs([('to_go', 'gehen', 'we go')]),
+        _seen('adj_gross', 'groß', ''),
+        _seen('adj_klein', 'klein', ''),
+      ], 'easy');
+
+      expect(round.entries.where((w) => w.target == 'GEHEN').length, 1);
+      expect(round.entries.where((w) => w.target == 'GROSS'), isEmpty);
+      expect(round.entries.where((w) => w.target == 'KLEIN'), isEmpty);
+    });
+  });
+
   });
 }

@@ -26,3 +26,29 @@ int vocabPersonIndex(String entryKey) =>
 /// Sortierreihenfolge der Zeitformen (past -> present -> future).
 int vocabTenseOrder(String tense) =>
     switch (tense) { 'past' => 0, 'present' => 1, _ => 2 };
+
+// ── Adjektive (Ticket #90) ────────────────────────────────────────────
+//
+// Adjektive haben – anders als Verben – KEINE Zeitform und KEINE Person.
+// Ihr Key besteht deshalb nur aus Präfix + Lemma (z. B. 'adj_groß').
+//
+// Das Präfix hält die Namensräume getrennt: Verben beginnen mit 'to_',
+// Adjektive mit 'adj_' – eine Kollision ist ausgeschlossen.
+//
+// Zentrale Stelle: Wird das Schema später geändert (z. B. sprachübergreifende
+// IDs, damit Übersetzungen zuordenbar werden), ändert sich NUR diese Datei.
+
+/// Präfix aller Adjektiv-Vocab-Keys.
+const String adjectiveKeyPrefix = 'adj_';
+
+/// Vocab-Key eines Adjektivs: `<prefix><lemma>` (z. B. `adj_groß`).
+String adjVocabKey(String lemma) => '$adjectiveKeyPrefix$lemma';
+
+/// true, wenn [entryKey] ein Adjektiv-Key (`adj_<lemma>`) ist.
+bool isAdjectiveKey(String entryKey) =>
+    entryKey.startsWith(adjectiveKeyPrefix);
+
+/// Lemma eines Adjektiv-Keys ohne Präfix; `null` für Nicht-Adjektiv-Keys.
+String? adjLemma(String entryKey) => isAdjectiveKey(entryKey)
+    ? entryKey.substring(adjectiveKeyPrefix.length)
+    : null;

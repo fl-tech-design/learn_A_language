@@ -4,14 +4,20 @@ import 'package:audioplayers/audioplayers.dart';
 
 import 'file_service.dart';
 
-/// Spielt Verb-Konjugations-Audio (Aussprache von Wort/Übersetzung) ab.
+/// Spielt Audio (Aussprache von Wort/Übersetzung) ab.
 ///
-/// Die Audiodateien liegen pro Verb/Zeitform in der jeweiligen language_dict-JSON
-/// unter dem Schlüssel `audio`: ein Array aus ZWEI parallel gefüllten Listen
-/// (Index 0 = Stimme m, Index 1 = Stimme f), je 6 Einträge in
+/// **Verben:** Die Audiodateien liegen pro Verb/Zeitform in der jeweiligen
+/// language_dict-JSON unter dem Schlüssel `audio`: ein Array aus ZWEI parallel
+/// gefüllten Listen (Index 0 = Stimme m, Index 1 = Stimme f), je 6 Einträge in
 /// Konjugationsreihenfolge – identisch zur `translations`-Liste. Die Pfade sind
 /// relativ zum App-Datenverzeichnis (z. B. `audio/de/verbs/de_audio_to_work/audio_ich_arbeite_m.mp3`)
 /// und werden über [DeviceFileSource] direkt vom App-Speicher abgespielt.
+///
+/// **Adjektive (Ticket #90):** Einträge führen `audio` als Map
+/// `{male, female}` (je ein Pfad, keine Personen/Zeitformen). Dafür gibt es
+/// [playAdjective]/[hasAdjectiveAudio] – eigener Ladepfad (Kategorie
+/// `adjectives`), gleiche Zufalls-/Fallback-Logik wie bei Verben.
+///
 /// Die Wörterbücher werden ebenfalls aus dem App-Speicher geladen
 /// (installierte Sprachpakete, Ticket #68).
 ///
@@ -34,12 +40,13 @@ class AudioService {
   final FileService _fileService;
   final Random _random = Random();
 
-  /// Wörterbuch-Cache pro Sprache (Kategorie `verbs`, alle Level).
+  /// Wörterbuch-Cache je Sprache UND Kategorie (Ticket #90: `verbs` +
+  /// `adjectives`).
   ///
-  /// Es wird bewusst KEIN Dateipfad gebildet: der Loader kennt die Kategorie-/
-  /// Level-Struktur (Ticket #87: `<lang>/<lang>_verbs/<lang>_verbs_a1/…`) und
-  /// liefert alle Verb-Einträge einer Sprache in einem Aufruf. Damit bleibt
-  /// diese Klasse frei von Pfadlogik – auch für künftige Level und Kategorien.
+  /// Es wird bewusst KEIN Dateipfad gebildet: der Loader kennt die Ablage
+  /// (Einzeldateien oder Sammeldatei, Ticket #87/#90) und liefert alle Einträge
+  /// einer Kategorie in einem Aufruf. Damit bleibt diese Klasse frei von
+  /// Pfadlogik – auch für künftige Level, Kategorien und Formate.
   final Map<String, Map<String, dynamic>> _dictCache = {};
   AudioPlayer? _player;
 
@@ -52,17 +59,21 @@ class AudioService {
     return data is Map<String, dynamic> ? data : const {};
   }
 
-  Future<Map<String, dynamic>> _dictFor(String lang) async {
-    final cached = _dictCache[lang];
+  /// Wörterbuch einer Kategorie (Default `verbs`), pro Sprache gecacht.
+  Future<Map<String, dynamic>> _dictFor(String lang,
+      [String category = 'verbs']) async {
+    final cacheKey = '$lang/$category';
+    final cached = _dictCache[cacheKey];
     if (cached != null) return cached;
     Map<String, dynamic> dict;
     try {
-      dict = await _fileService.loadLanguageDictFromDir(lang);
+      dict =
+          await _fileService.loadLanguageDictFromDir(lang, category: category);
     } catch (e) {
       // Nicht installiertes Paket/korrupte Datei -> Stille statt Fehler.
       dict = const {};
     }
-    _dictCache[lang] = dict;
+    _dictCache[cacheKey] = dict;
     return dict;
   }
 
@@ -111,6 +122,44 @@ class AudioService {
       double tempo = normalTempo}) async {
     if (verbKey.isEmpty) return;
     final (m, f) = await _bothPaths(langCode, verbKey, tense, person);
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// True, wenn für das Adjektiv [lemma] in [langCode] mindestens ein Audio existiert.
+  Future<bool> hasAdjectiveAudio(
+      {required String langCode, required String lemma}) async {
+    final (m, f) = await _adjectivePaths(langCode, lemma);
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt die Aussprache eines Adjektivs ab (Stimme zufällig m/f, mit Fallback).
+  Future<void> playAdjective(
+      {required String langCode,
+      required String lemma,
+      double tempo = normalTempo}) async {
+    final (m, f) = await _adjectivePaths(langCode, lemma);
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// Liefert die app-verzeichnis-relativen Audio-Pfade beider Stimmen eines
+  /// Adjektivs (Ticket #90: `audio: {male, female}`); '' = keine Datei.
+  Future<(String, String)> _adjectivePaths(String lang, String lemma) async {
+    if (lemma.isEmpty) return ('', '');
+    final dict = await _dictFor(lang, 'adjectives');
+    final entry = dict[lemma];
+    if (entry is! Map) return ('', '');
+    final audio = entry['audio'];
+    if (audio is! Map) return ('', '');
+    String path(String voice) {
+      final p = audio[voice];
+      return p is String ? p : '';
+    }
+
+    return (path('male'), path('female'));
+  }
+
+  /// Spielt eine der beiden Stimmen ab (Zufall + Fallback, Stille statt Fehler).
+  Future<void> _playOneOf(String m, String f, double tempo) async {
     final voice = _random.nextInt(2);
     var path = voice == 0 ? m : f;
     if (path.isEmpty) path = voice == 0 ? f : m;

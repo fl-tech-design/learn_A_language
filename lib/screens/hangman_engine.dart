@@ -74,7 +74,9 @@ int livesFor(String difficulty) => switch (difficulty) {
 /// Kategorie 0 (status 'new') in die Runde gelangen. Seit Ticket #61 ist
 /// der Filter identisch zum Turbo-Spiel: jedes gelesene Wort ist spielbar.
 List<VocabEntry> _usableEntries(List<VocabEntry> entries) =>
-    entries.where((e) => e.status == 'seen').toList();
+    entries
+        .where((e) => e.status == 'seen' && !isAdjectiveKey(e.key))
+        .toList();
 
 /// Letztes Wort-Token eines Eintrags (die konjugierte Infinitiv-Form,
 /// z. B. "gehen" aus "wir gehen", "gehe" aus "ich gehe").

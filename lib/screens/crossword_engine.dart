@@ -164,7 +164,9 @@ int _wordCountFor(String difficulty) => switch (difficulty) {
 /// Kategorie 0 (status 'new') ins Raetsel gelangen. Seit Ticket #61 ist
 /// der Filter identisch zum Turbo-Spiel: jedes gelesene Wort ist spielbar.
 List<VocabEntry> _usableEntries(List<VocabEntry> entries) =>
-    entries.where((e) => e.status == 'seen').toList();
+    entries
+        .where((e) => e.status == 'seen' && !isAdjectiveKey(e.key))
+        .toList();
 
 /// Baut die Kandidaten-Woerter fuer das Raetsel.
 ///

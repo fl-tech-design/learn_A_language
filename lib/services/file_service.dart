@@ -43,6 +43,34 @@ class PathRejectedException extends PersistenceException {
   String toString() => 'PathRejectedException($path, cause: $cause)';
 }
 
+/// Ablage-Layout der Wörterbuch-Dateien einer Kategorie (Ticket #90).
+///
+/// Die Formate unterscheiden sich AUSSCHLIESSLICH in der Ablage – der Aufbau
+/// der Einträge im JSON ist Sache der Modelle. Dadurch bleiben bestehende
+/// Sprachdaten unverändert und ein neues Format ist ein zusätzlicher
+/// Enum-Wert plus ein Zweig in
+/// [FileServiceImpl.loadLanguageDictFromDir] – aufrufender Code muss nicht
+/// angepasst werden (Default [auto]).
+enum DictLayout {
+  /// Erkennt [library], [bundle] und [categoryFile] in einem Durchlauf.
+  auto,
+
+  /// Eine Datei pro Eintrag im Level-Ordner:
+  /// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>/<code>_<entry>.json`
+  /// (Verben).
+  library,
+
+  /// Eine Sammeldatei im Level-Ordner, deren Dateiname dem Ordnernamen
+  /// entspricht: `…/<code>_<category>_<level>/<code>_<category>_<level>.json`
+  /// mit `{entryKey: eintrag}`.
+  bundle,
+
+  /// Eine Sammeldatei direkt im Kategorie-Ordner:
+  /// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>.json`
+  /// mit `{entryKey: eintrag}` (Adjektive).
+  categoryFile,
+}
+
 /// Provides JSON file read/write with automatic first-launch asset copy.
 /// Interface extracted from the former static FileService class as part of
 /// the static-manager decoupling (point2, Commit A).
@@ -84,14 +112,16 @@ abstract class FileService {
   /// Lädt alle Wörterbuch-Einträge einer Sprache für [category] (Default
   /// `verbs`) aus dem App-Datenverzeichnis.
   ///
-  /// Gelesen werden ALLE Level-Ordner der Kategorie
-  /// (`language_dict/<code>/<code>_<category>/<code>_<category>_*`), weil der
-  /// Wortschatz sprachweit geteilt ist (A1–C2 nutzen dieselben Einträge).
-  /// Schlüssel des Ergebnisses ist der Dateiname ohne Sprachpräfix und ohne
-  /// `.json` (z. B. `to_be`).
+  /// Der Loader ist format-agnostisch: Gelesen werden ALLE Level-Ordner der
+  /// Kategorie (`language_dict/<code>/<code>_<category>/<code>_<category>_*`)
+  /// UND Sammeldateien direkt im Kategorie-Ordner – siehe [DictLayout].
+  /// Schlüssel des Ergebnisses ist der Eintrags-Schlüssel (bei Einzeldateien
+  /// der Dateiname ohne Sprachpräfix und ohne `.json`, z. B. `to_be`; bei
+  /// Sammeldateien der Objekt-Schlüssel, z. B. `groß`).
   Future<Map<String, dynamic>> loadLanguageDictFromDir(
     String langCode, {
     String category = 'verbs',
+    DictLayout layout = DictLayout.auto,
   });
 }
 
@@ -319,17 +349,30 @@ class FileServiceImpl implements FileService {
   /// true, wenn `language_dict/<code>/` mindestens einen Kategorie-Ordner mit
   /// mindestens einer Wörterbuch-Datei enthält (Struktur Ticket #87:
   /// `<code>_<category>/<code>_<category>_<level>/<code>_*.json`).
+  ///
+  /// Seit Ticket #90 zählt auch eine Sammeldatei direkt im Kategorie-Ordner
+  /// (`<code>_<category>/<code>_<category>_<level>.json`) als Nachweis – sonst
+  /// wäre eine Sprache, deren Daten nur als Sammeldatei vorliegen, unsichtbar.
   Future<bool> _hasCategoryDicts(Directory languageDir, String code) async {
     final prefix = dictFilePrefix(code);
     await for (final category in languageDir.list(followLinks: false)) {
       if (category is! Directory) continue;
-      if (!_lastSegment(category.path).startsWith(prefix)) continue;
-      await for (final level in category.list(followLinks: false)) {
-        if (level is! Directory) continue;
-        await for (final entry in level.list(followLinks: false)) {
-          if (entry is! File || !entry.path.endsWith('.json')) continue;
-          if (_lastSegment(entry.path).startsWith(prefix)) return true;
+      final categoryName = _lastSegment(category.path);
+      if (!categoryName.startsWith(prefix)) continue;
+      final categoryKey = categoryName.substring(prefix.length);
+      await for (final entry in category.list(followLinks: false)) {
+        final name = _lastSegment(entry.path);
+        if (entry is Directory) {
+          await for (final file in entry.list(followLinks: false)) {
+            if (file is! File || !file.path.endsWith('.json')) continue;
+            if (_lastSegment(file.path).startsWith(prefix)) return true;
+          }
+          continue;
         }
+        if (entry is! File || !name.endsWith('.json')) continue;
+        if (!name.startsWith(prefix)) continue;
+        final stem = name.substring(prefix.length, name.length - 5);
+        if (_isCategoryBundleStem(stem, categoryKey)) return true;
       }
     }
     return false;
@@ -538,6 +581,7 @@ class FileServiceImpl implements FileService {
   Future<Map<String, dynamic>> loadLanguageDictFromDir(
     String langCode, {
     String category = 'verbs',
+    DictLayout layout = DictLayout.auto,
   }) async {
     final String categoryPath;
     try {
@@ -554,25 +598,115 @@ class FileServiceImpl implements FileService {
     final result = <String, dynamic>{};
     final prefix = dictFilePrefix(langCode);
     final levelPrefix = levelDirPrefix(langCode, category);
+    final levelDirs = <Directory>[];
+    final categoryBundles = <File>[];
+
+    // Kategorie-Ordner einmal einlesen: Level-Ordner (library/bundle) und
+    // Sammeldateien direkt im Ordner (categoryFile) werden getrennt gesammelt.
+    await for (final entity in categoryRoot.list(followLinks: false)) {
+      final name = _lastSegment(entity.path);
+      if (entity is Directory) {
+        if (name.startsWith(levelPrefix)) levelDirs.add(entity);
+        continue;
+      }
+      if (entity is! File || !name.endsWith('.json')) continue;
+      if (!name.startsWith(prefix)) continue;
+      final stem = name.substring(prefix.length, name.length - 5);
+      if (!_isCategoryBundleStem(stem, category)) continue;
+      categoryBundles.add(entity);
+    }
+
+    final readLevels = layout == DictLayout.auto ||
+        layout == DictLayout.library ||
+        layout == DictLayout.bundle;
 
     // Alle Level-Ordner der Kategorie einlesen – der Wortschatz ist sprachweit
     // geteilt (A1–C2 nutzen dieselben Einträge), daher ein gemeinsames Ergebnis.
-    await for (final levelEntry in categoryRoot.list(followLinks: false)) {
-      if (levelEntry is! Directory) continue;
-      if (!_lastSegment(levelEntry.path).startsWith(levelPrefix)) continue;
-      await for (final entity in levelEntry.list(followLinks: false)) {
-        if (entity is! File || !entity.path.endsWith('.json')) continue;
-        final fname = _lastSegment(entity.path);
-        if (!fname.startsWith(prefix)) continue;
-        final key = fname.substring(prefix.length, fname.length - 5);
-        try {
-          final content = await entity.readAsString();
-          result[key] = json.decode(content);
-        } catch (e) {
-          log('loadLanguageDictFromDir: $fname konnte nicht gelesen werden: $e');
+    if (readLevels) {
+      for (final levelDir in levelDirs) {
+        final levelName = _lastSegment(levelDir.path);
+        await for (final entity in levelDir.list(followLinks: false)) {
+          if (entity is! File || !entity.path.endsWith('.json')) continue;
+          final fname = _lastSegment(entity.path);
+          if (!fname.startsWith(prefix)) continue;
+
+          // `bundle`: die Datei heisst wie ihr Level-Ordner und enthält ALLE
+          // Einträge des Levels (`{entryKey: eintrag}`).
+          final isBundleFile = fname == '$levelName.json';
+          if (layout == DictLayout.bundle) {
+            if (isBundleFile) await _mergeBundleFile(result, entity);
+            continue;
+          }
+          if (layout == DictLayout.auto && isBundleFile) {
+            await _mergeBundleFile(result, entity);
+            continue;
+          }
+
+          // `library`: eine Datei = ein Eintrag (bisheriges Verhalten).
+          final key = fname.substring(prefix.length, fname.length - 5);
+          await _mergeEntryFile(result, entity, key);
         }
       }
     }
+
+    // `categoryFile`: Sammeldatei(en) direkt im Kategorie-Ordner. Sie werden
+    // ZULETZT gelesen und füllen nur fehlende Schlüssel – Einzeldateien aus
+    // Level-Ordnern haben Vorrang (Verben bleiben dadurch unverändert).
+    if (layout == DictLayout.auto || layout == DictLayout.categoryFile) {
+      for (final file in categoryBundles) {
+        await _mergeBundleFile(result, file);
+      }
+    }
+
     return result;
+  }
+
+  /// true, wenn [stem] (Dateiname ohne Sprachpräfix und `.json`) die Form
+  /// `<category>_<level>` hat – die Namenskonvention einer Sammeldatei direkt
+  /// im Kategorie-Ordner (z. B. `adjectives_a1`).
+  ///
+  /// Bewusst OHNE Kategorie-Hardcodierung: Neue Kategorien und Level funktionieren
+  /// automatisch, weil ausschliesslich die übergebenen Parameter geprüft werden.
+  static bool _isCategoryBundleStem(String stem, String category) {
+    final catPrefix = '${category}_';
+    if (!stem.startsWith(catPrefix)) return false;
+    return dictLevelTokens.contains(stem.substring(catPrefix.length));
+  }
+
+  /// Übernimmt einen Einzeleintrag aus einer library-Datei.
+  Future<void> _mergeEntryFile(
+      Map<String, dynamic> target, File file, String key) async {
+    try {
+      target[key] = json.decode(await file.readAsString());
+    } catch (e) {
+      log('loadLanguageDictFromDir: ${_lastSegment(file.path)}'
+          ' konnte nicht gelesen werden: $e');
+    }
+  }
+
+  /// Übernimmt alle Einträge einer Sammeldatei (`{entryKey: eintrag}`).
+  ///
+  /// Bereits geladene Schlüssel bleiben unangetastet (Vorrang der
+  /// Einzeldateien). Ein unlesbares oder falsch geformtes JSON wird geloggt und
+  /// übersprungen – fehlende Daten sind kein Fehlerfall.
+  Future<void> _mergeBundleFile(
+      Map<String, dynamic> target, File file) async {
+    final Map<String, dynamic> content;
+    try {
+      final decoded = json.decode(await file.readAsString());
+      if (decoded is! Map<String, dynamic>) {
+        log('loadLanguageDictFromDir: ${_lastSegment(file.path)}'
+            ' ist keine Sammeldatei (kein JSON-Objekt)');
+        return;
+      }
+      content = decoded;
+    } catch (e) {
+      log('loadLanguageDictFromDir: ${_lastSegment(file.path)}'
+          ' konnte nicht gelesen werden: $e');
+      return;
+    }
+    content.forEach((key, value) {
+      target.putIfAbsent(key, () => value);
+    });
   }
 }
