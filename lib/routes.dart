@@ -23,7 +23,6 @@ import 'screens/hangman_screen.dart';
 import 'screens/learning_screen.dart';
 import 'screens/loading_screen.dart';
 import 'screens/progress_group_screen.dart';
-import 'screens/progress_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'screens/top_category_screen.dart';
@@ -57,7 +56,6 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String grammar = '/grammar';
   static const String grammardetail = '/grammardetail';
-  static const String progress = '/progress';
   static const String progressGroup = '/progress_group';
 
   /// Zwischenliste „Sammlungen“ einer Dach-Kategorie (Ticket #91).
@@ -87,7 +85,6 @@ final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.settings: (context) => const SettingsScreen(),
   AppRoutes.grammar: (context) => const GrammarScreen(),
   AppRoutes.grammardetail: (context) => const GrammarDetailScreen(),
-  AppRoutes.progress: (context) => const ProgressScreen(),
   AppRoutes.progressGroup: (context) => const ProgressGroupScreen(),
   AppRoutes.topCategory: (context) => const TopCategoryScreen(),
 };

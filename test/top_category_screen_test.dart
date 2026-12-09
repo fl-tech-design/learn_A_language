@@ -65,12 +65,10 @@ VocabEntry _adj(String id, {int level = 0}) => VocabEntry(
       reviewDue: level == 0 ? null : '2020-01-01',
     );
 
-
 /// Baut den [TopCategoryScreen] mit Fake-Providern auf und öffnet ihn.
 Future<void> _pumpTopCategory(
   WidgetTester tester,
-  String topCategoryId,
-  String mode, {
+  String topCategoryId, {
   Locale locale = const Locale('de'),
 }) async {
   final fakeFile = FakeFileService(store: {
@@ -111,12 +109,10 @@ Future<void> _pumpTopCategory(
           AppRoutes.topCategory: (context) => const TopCategoryScreen(),
           AppRoutes.collection: (context) => const CollectionScreen(),
           AppRoutes.category: (context) => const _DummyPage(),
-          AppRoutes.progressGroup: (context) => const _DummyPage(),
           AppRoutes.settings: (context) => const _DummyPage(),
         },
         home: _Launcher(
-            args:
-                TopCategoryScreenArgs(topCategoryId: topCategoryId, mode: mode)),
+            args: TopCategoryScreenArgs(topCategoryId: topCategoryId)),
       ),
     ),
   );
@@ -127,9 +123,9 @@ Future<void> _pumpTopCategory(
 
 void main() {
   group('TopCategoryScreen – Zwischenliste „Sammlungen“ (#91)', () {
-    testWidgets('learn/verbs: Titel „Verben“ + beide Verb-Sammlungen',
+    testWidgets('verbs: Titel „Verben“ + beide Verb-Sammlungen',
         (tester) async {
-      await _pumpTopCategory(tester, 'verbs', 'learn');
+      await _pumpTopCategory(tester, 'verbs');
 
       expect(find.text('Verben'), findsOneWidget);
       expect(
@@ -138,9 +134,9 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('learn/adjectives: Sammlung führt zu den fünf Gruppen',
+    testWidgets('adjectives: Sammlung führt zu den fünf Gruppen',
         (tester) async {
-      await _pumpTopCategory(tester, 'adjectives', 'learn');
+      await _pumpTopCategory(tester, 'adjectives');
 
       // Titel der Dach-Kategorie und Sammlungs-Button tragen beide den Text.
       expect(find.text('Adjektive'), findsNWidgets(2));
@@ -157,8 +153,7 @@ void main() {
 
     testWidgets('en: „Adjectives“ + Gruppe „Size“ (App-Locale)',
         (tester) async {
-      await _pumpTopCategory(tester, 'adjectives', 'learn',
-          locale: const Locale('en'));
+      await _pumpTopCategory(tester, 'adjectives', locale: const Locale('en'));
 
       await tester.tap(find.widgetWithText(OutlinedButton, 'Adjectives'));
       await tester.pumpAndSettle();
@@ -166,34 +161,11 @@ void main() {
       expect(find.widgetWithText(OutlinedButton, 'Size'), findsOneWidget);
     });
 
-    testWidgets('learn/verbs: „Erste Verben“ (1 Kategorie) springt direkt',
+    testWidgets('verbs: „Erste Verben“ (1 Kategorie) springt direkt',
         (tester) async {
-      await _pumpTopCategory(tester, 'verbs', 'learn');
+      await _pumpTopCategory(tester, 'verbs');
 
       await tester.tap(find.widgetWithText(OutlinedButton, 'Erste Verben'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('DUMMY'), findsOneWidget);
-    });
-
-    testWidgets('progress/verbs: „Weitere Verben“ öffnet die Gruppenliste',
-        (tester) async {
-      await _pumpTopCategory(tester, 'verbs', 'progress');
-
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Weitere Verben'));
-      await tester.pumpAndSettle();
-
-      expect(find.widgetWithText(OutlinedButton, 'Alltag & Bedürfnisse'),
-          findsOneWidget);
-    });
-
-    testWidgets('progress/adjectives: Gruppe springt in die Fortschritts-Gruppe',
-        (tester) async {
-      await _pumpTopCategory(tester, 'adjectives', 'progress');
-
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Adjektive'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Grösse'));
       await tester.pumpAndSettle();
 
       expect(find.text('DUMMY'), findsOneWidget);

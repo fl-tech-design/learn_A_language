@@ -872,12 +872,6 @@ abstract class AppLocalizations {
   /// **'Learning Progress'**
   String get btnProgress;
 
-  /// No description provided for @titPageProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Learning Progress'**
-  String get titPageProgress;
-
   /// No description provided for @infProgress.
   ///
   /// In en, this message translates to:

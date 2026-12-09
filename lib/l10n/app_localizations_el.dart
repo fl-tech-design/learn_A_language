@@ -402,9 +402,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get btnProgress => 'Πρόοδος μάθησης';
 
   @override
-  String get titPageProgress => 'Πρόοδος μάθησης';
-
-  @override
   String get infProgress =>
       'Επιλέξτε μια κατηγορία για να δείτε την πρόοδο των λέξεών της.';
 

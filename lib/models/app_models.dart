@@ -528,24 +528,16 @@ WordCollection? wordCollectionById(String? id) {
 /// Navigations-Argumente für den Sammlungs-Screen ([CollectionScreen]).
 class CollectionScreenArgs {
   final String collectionId;
-  final String mode; // 'learn' | 'progress'
 
-  const CollectionScreenArgs({
-    required this.collectionId,
-    required this.mode,
-  });
+  const CollectionScreenArgs({required this.collectionId});
 }
 
 /// Navigations-Argumente für die Zwischenliste „Sammlungen“ einer
 /// Dach-Kategorie ([TopCategoryScreen], Ticket #91).
 class TopCategoryScreenArgs {
   final String topCategoryId;
-  final String mode; // 'learn' | 'progress'
 
-  const TopCategoryScreenArgs({
-    required this.topCategoryId,
-    required this.mode,
-  });
+  const TopCategoryScreenArgs({required this.topCategoryId});
 }
 
 /// The six vocabulary categories covering all 30 A1 verbs.

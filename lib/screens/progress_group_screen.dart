@@ -12,7 +12,7 @@ import '../models/vocab_key.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../l10n/app_localizations.dart';
-import 'progress_screen.dart' show wordCategoryTitle;
+import 'word_labels.dart' show wordCategoryTitle;
 
 /// Read-only Wortliste einer Word-Kategorie mit den aktuellen Levels.
 ///

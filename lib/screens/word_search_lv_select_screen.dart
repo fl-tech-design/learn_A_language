@@ -5,7 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../models/app_models.dart';
-import 'progress_screen.dart' show wordCategoryTitle;
+import 'word_labels.dart' show wordCategoryTitle;
 import 'word_search_screen.dart';
 
 /// Wortsuche level select screen – 1:1-Muster von

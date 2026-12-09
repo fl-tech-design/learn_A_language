@@ -10,14 +10,13 @@ import '../models/app_models.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../l10n/app_localizations.dart';
-import 'progress_screen.dart'
+import 'word_labels.dart'
     show categoryCountLabel, wordCollectionTitle, wordCategoryTitle;
 
 /// Sammlungs-Screen.
 ///
 /// Listet die Unterkategorien einer [WordCollection] auf (z. B. "Weitere
-/// Verben"). Im Modus 'learn' öffnet eine Kategorie den [CategoryScreen], im
-/// Modus 'progress' die read-only Fortschritts-Gruppe.
+/// Verben"). Eine Kategorie öffnet den [CategoryScreen].
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
 
@@ -27,7 +26,6 @@ class CollectionScreen extends StatefulWidget {
 
 class _CollectionScreenState extends State<CollectionScreen> with RouteAware {
   WordCollection? _collection;
-  String _mode = 'learn';
   Map<String, CategoryCounts> _counts = {};
   bool _subscribed = false;
 
@@ -37,7 +35,6 @@ class _CollectionScreenState extends State<CollectionScreen> with RouteAware {
     final args = ModalRoute.of(context)?.settings.arguments;
     if (args is CollectionScreenArgs && _collection == null) {
       _collection = wordCollectionById(args.collectionId);
-      _mode = args.mode;
     }
     _refreshCounts();
     if (!_subscribed) {
@@ -75,12 +72,7 @@ class _CollectionScreenState extends State<CollectionScreen> with RouteAware {
   }
 
   void _open(WordCategory cat) {
-    if (_mode == 'progress') {
-      Navigator.of(context)
-          .pushNamed(AppRoutes.progressGroup, arguments: cat.id);
-    } else {
-      Navigator.of(context).pushNamed(AppRoutes.category, arguments: cat.id);
-    }
+    Navigator.of(context).pushNamed(AppRoutes.category, arguments: cat.id);
   }
 
   @override

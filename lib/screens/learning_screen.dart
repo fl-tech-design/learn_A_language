@@ -10,7 +10,7 @@ import '../models/app_models.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../l10n/app_localizations.dart';
-import 'progress_screen.dart'
+import 'word_labels.dart'
     show categoryCountLabel, wordTopCategoryTitle;
 
 /// Learning category selection screen.
@@ -94,7 +94,7 @@ class _LearningScreenState extends State<LearningScreen> with RouteAware {
   /// „Verben“ -> Erste/Weitere Verben, „Adjektive“ -> ihre fünf Gruppen.
   void _openTopCategory(CourseTopCategory top) {
     Navigator.of(context).pushNamed(AppRoutes.topCategory,
-        arguments: TopCategoryScreenArgs(topCategoryId: top.id, mode: 'learn'));
+        arguments: TopCategoryScreenArgs(topCategoryId: top.id));
   }
 
   /// Zähler über alle Sammlungen einer Dach-Kategorie (für den Top-Button).

@@ -10,16 +10,15 @@ import '../models/app_models.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../l10n/app_localizations.dart';
-import 'progress_screen.dart'
+import 'word_labels.dart'
     show categoryCountLabel, wordCollectionTitle, wordTopCategoryTitle;
 
 /// Zwischenliste „Sammlungen“ einer Dach-Kategorie (Ticket #91).
 ///
-/// Wird geöffnet, wenn im Lernen- bzw. Fortschritt-Screen eine Top-Kategorie
-/// als Button angetippt wird: „Verben“ führt zu „Erste Verben“/„Weitere
-/// Verben“, „Adjektive“ zu ihrer Sammlung mit den fünf Gruppen. Im Modus
-/// 'learn' öffnet eine Sammlung den Kategorie- bzw. Sammlungs-Screen, im
-/// Modus 'progress' die read-only Fortschritts-Gruppe.
+/// Wird geöffnet, wenn im Lernen-Screen eine Top-Kategorie als Button
+/// angetippt wird: „Verben“ führt zu „Erste Verben“/„Weitere Verben“,
+/// „Adjektive“ zu ihrer Sammlung mit den fünf Gruppen. Eine Sammlung öffnet
+/// den Kategorie- bzw. Sammlungs-Screen.
 class TopCategoryScreen extends StatefulWidget {
   const TopCategoryScreen({super.key});
 
@@ -29,7 +28,6 @@ class TopCategoryScreen extends StatefulWidget {
 
 class _TopCategoryScreenState extends State<TopCategoryScreen> with RouteAware {
   CourseTopCategory? _top;
-  String _mode = 'learn';
   Map<String, CategoryCounts> _counts = {};
   bool _subscribed = false;
 
@@ -39,7 +37,6 @@ class _TopCategoryScreenState extends State<TopCategoryScreen> with RouteAware {
     final args = ModalRoute.of(context)?.settings.arguments;
     if (args is TopCategoryScreenArgs && _top == null) {
       _top = topCategoryById(args.topCategoryId);
-      _mode = args.mode;
     }
     _refreshCounts();
     if (!_subscribed) {
@@ -102,13 +99,11 @@ class _TopCategoryScreenState extends State<TopCategoryScreen> with RouteAware {
   /// Fortschritt), sonst die Unterkategorien-Liste.
   void _open(WordCollection collection) {
     if (collection.categories.length == 1) {
-      Navigator.of(context).pushNamed(
-          _mode == 'progress' ? AppRoutes.progressGroup : AppRoutes.category,
+      Navigator.of(context).pushNamed(AppRoutes.category,
           arguments: collection.categoryIds.first);
     } else {
       Navigator.of(context).pushNamed(AppRoutes.collection,
-          arguments:
-              CollectionScreenArgs(collectionId: collection.id, mode: _mode));
+          arguments: CollectionScreenArgs(collectionId: collection.id));
     }
   }
 
@@ -122,10 +117,8 @@ class _TopCategoryScreenState extends State<TopCategoryScreen> with RouteAware {
       body: Column(children: [
         BoxTitle(
             title: top != null ? wordTopCategoryTitle(l10n, top) : '',
-            onInfo: () => showInfoDialog(
-                context,
-                _mode == 'progress' ? l10n.infProgress : l10n.infLearning,
-                l10n.information)),
+            onInfo: () =>
+                showInfoDialog(context, l10n.infLearning, l10n.information)),
         const AppNavBar(),
         Expanded(
           child: SingleChildScrollView(

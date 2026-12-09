@@ -403,9 +403,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get btnProgress => 'Прогресс обучения';
 
   @override
-  String get titPageProgress => 'Прогресс обучения';
-
-  @override
   String get infProgress =>
       'Выберите категорию, чтобы просмотреть прогресс её слов.';
 

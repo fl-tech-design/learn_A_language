@@ -403,9 +403,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get btnProgress => 'Progresso de aprendizagem';
 
   @override
-  String get titPageProgress => 'Progresso de aprendizagem';
-
-  @override
   String get infProgress =>
       'Escolha uma categoria para ver o progresso das suas palavras.';
 

@@ -10,7 +10,7 @@ import '../models/app_models.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../l10n/app_localizations.dart';
-import 'progress_screen.dart' show wordCategoryTitle;
+import 'word_labels.dart' show wordCategoryTitle;
 
 /// Unterkategorie-Screen.
 ///

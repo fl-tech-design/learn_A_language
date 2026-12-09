@@ -59,7 +59,6 @@ class SessionManager {
     '/gamechoose',
     '/grammar',
     '/grammardetail',
-    '/progress',
     '/progress_group',
     '/settings',
   };
@@ -179,7 +178,6 @@ class SessionManager {
       return {
         'type': 'collection_args',
         'collectionId': args.collectionId,
-        'mode': args.mode,
       };
     }
     if (args is GrammarBlock) {
@@ -219,9 +217,10 @@ class SessionManager {
           break;
         case 'collection_args':
           final id = argsRaw['collectionId']?.toString();
-          final mode = argsRaw['mode']?.toString() ?? 'learn';
           if (id == null || wordCollectionById(id) == null) return null;
-          args = CollectionScreenArgs(collectionId: id, mode: mode);
+          // Ältere Snapshots enthielten zusätzlich `mode`; das Feld wird
+          // ignoriert (Abwärtskompatibilität).
+          args = CollectionScreenArgs(collectionId: id);
           break;
         case 'grammar_block':
           final id = argsRaw['id']?.toString();

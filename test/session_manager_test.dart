@@ -27,8 +27,7 @@ void main() {
           SessionRoute(name: '/category', arguments: 'grp_alltag'),
           SessionRoute(
               name: '/collection',
-              arguments:
-                  CollectionScreenArgs(collectionId: 'weitere_verben', mode: 'learn')),
+              arguments: CollectionScreenArgs(collectionId: 'weitere_verben')),
         ],
       );
 
@@ -46,7 +45,6 @@ void main() {
       expect(collectionArgs, isA<CollectionScreenArgs>());
       expect((collectionArgs! as CollectionScreenArgs).collectionId,
           'weitere_verben');
-      expect((collectionArgs as CollectionScreenArgs).mode, 'learn');
     });
 
     test('E3: Session-Restore /category → /progress_group mit Kategorie-Id '

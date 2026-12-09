@@ -617,10 +617,6 @@ class _UserInfoBoxState extends State<_UserInfoBox> with RouteAware {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _actionOutlined(l10n.btnProgress, () {
-          Navigator.of(context).pushNamed(AppRoutes.progress);
-        }),
-        const SizedBox(height: 8),
         _actionOutlined(l10n.btnChangeUser, () {
           final st = context.findAncestorStateOfType<_StartScreenState>();
           st?._showLogin();
