@@ -563,6 +563,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packInstall => 'Установить';
 
   @override
+  String get packUpdate => 'Обновить';
+
+  @override
   String get packUninstall => 'Удалить';
 
   @override

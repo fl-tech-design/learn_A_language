@@ -205,6 +205,7 @@
   "portuguese": "Portugais",
   "motherTongueHint": "Définit la direction de traduction (mot et traduction) pour toutes les langues de cours sélectionnées.",
   "packInstall": "Installer",
+  "packUpdate": "Mettre à jour",
   "packUninstall": "Désinstaller",
   "packInstallHint": "Installez d'abord un pack de langue pour commencer à apprendre.",
   "packStepDownloading": "Téléchargement des données...",

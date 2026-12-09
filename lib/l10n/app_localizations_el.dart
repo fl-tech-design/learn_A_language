@@ -562,6 +562,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get packInstall => 'Εγκατάσταση';
 
   @override
+  String get packUpdate => 'Ενημέρωση';
+
+  @override
   String get packUninstall => 'Απεγκατάσταση';
 
   @override

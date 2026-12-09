@@ -563,6 +563,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get packInstall => 'Installer';
 
   @override
+  String get packUpdate => 'Mettre à jour';
+
+  @override
   String get packUninstall => 'Désinstaller';
 
   @override

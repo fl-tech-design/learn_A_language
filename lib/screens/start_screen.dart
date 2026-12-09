@@ -33,6 +33,12 @@ class _StartScreenState extends State<StartScreen> {
   Set<String> _installedPacks = {};
   bool _packsLoaded = false;
 
+  /// Installierte Sprachen, für die im Manifest eine neuere Pack-Version
+  /// vorliegt (Update-Button im Sprach-Header). Wird einmal pro Sitzung im
+  /// Hintergrund ermittelt; Fehler führen zu keinem Hinweis.
+  Set<String> _updatablePacks = {};
+  bool _updateCheckStarted = false;
+
   /// Sprache, deren Paket gerade installiert/deinstalliert wird (Spinner).
   String? _busyPackCode;
 
@@ -53,6 +59,10 @@ class _StartScreenState extends State<StartScreen> {
       _packsLoaded = true;
       _loadInstalledPacks();
     }
+    if (!_updateCheckStarted) {
+      _updateCheckStarted = true;
+      _checkPackUpdates();
+    }
     // Muttersprache des eingeloggten Users (falls vorhanden) automatisch
     // installieren – nur wenn deren Sprachpaket noch fehlt, im Hintergrund.
     _autoInstallMotherTongue();
@@ -63,6 +73,16 @@ class _StartScreenState extends State<StartScreen> {
     final packs = await context.read<PackManager>().installedPacks();
     if (!mounted) return;
     setState(() => _installedPacks = packs);
+  }
+
+  /// Prüft einmal pro Sitzung im Hintergrund, für welche installierten Packs
+  /// eine neuere Version im Manifest vorliegt. Offline- oder Manifestfehler
+  /// liefern ein leeres Set – die Startseite verhält sich dann wie bisher.
+  Future<void> _checkPackUpdates() async {
+    final packManager = context.read<PackManager>();
+    final updates = await packManager.packsWithUpdates();
+    if (!mounted) return;
+    setState(() => _updatablePacks = updates);
   }
 
   /// Installiert die Muttersprache des eingeloggten Users automatisch, wenn ihr
@@ -128,6 +148,8 @@ class _StartScreenState extends State<StartScreen> {
         if (mounted) setState(() => _packInstallSteps[code] = step);
       });
       await _loadInstalledPacks();
+      // Nach erfolgreichem Install/Update ist kein Update-Hinweis mehr nötig.
+      if (mounted) setState(() => _updatablePacks.remove(code));
       await dataState.refreshLanguages();
       // Ticket #74: Wortschatz der installierten Sprache für einen
       // eingeloggten Nutzer sofort sicherstellen (init + Migration). Ohne
@@ -389,6 +411,7 @@ class _StartScreenState extends State<StartScreen> {
                               courses: newCourses,
                               allLangCodes: allLangCodes,
                               installedCodes: _installedPacks,
+                              updatableCodes: _updatablePacks,
                               busyCode: _busyPackCode,
                               installSteps: _packInstallSteps,
                               expandedLanguages: _expandedNewLanguages,
@@ -444,6 +467,7 @@ class _StartScreenState extends State<StartScreen> {
                                     courses: newCourses,
                                     allLangCodes: allLangCodes,
                                     installedCodes: _installedPacks,
+                                    updatableCodes: _updatablePacks,
                                     busyCode: _busyPackCode,
                                     installSteps: _packInstallSteps,
                                     expandedLanguages: _expandedNewLanguages,
@@ -897,6 +921,10 @@ class _NewLanguagesSection extends StatelessWidget {
   final List<LanguageCourse> courses;
   final List<String> allLangCodes;
   final Set<String> installedCodes;
+
+  /// Installierte Sprachen, für die eine neuere Pack-Version vorliegt.
+  final Set<String> updatableCodes;
+
   final String? busyCode;
 
   /// Aktuelle Installations-Phase pro Sprachcode (für die Schritt-Anzeige).
@@ -912,6 +940,7 @@ class _NewLanguagesSection extends StatelessWidget {
     required this.courses,
     required this.allLangCodes,
     required this.installedCodes,
+    required this.updatableCodes,
     this.busyCode,
     required this.installSteps,
     required this.expandedLanguages,
@@ -1053,7 +1082,25 @@ class _NewLanguagesSection extends StatelessWidget {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2))
-              ] else
+              ] else ...[
+                // Update-Hinweis: neuere Pack-Version im Manifest vorhanden.
+                // Nutzt denselben Install-/Fortschritts-Flow wie der
+                // Install-Button (Download → SHA-256 → Entpacken).
+                if (updatableCodes.contains(code))
+                  OutlinedButton(
+                    onPressed: () => onInstall(code),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 2),
+                      minimumSize: const Size(0, 28),
+                      side: const BorderSide(color: AppTheme.colorPrimary),
+                      foregroundColor: AppTheme.colorPrimary,
+                    ),
+                    child: Text(l10n.packUpdate,
+                        style:
+                            const TextStyle(fontSize: AppTheme.smallFontSize)),
+                  ),
+                if (updatableCodes.contains(code)) const SizedBox(width: 6),
                 IconButton(
                   onPressed: () => onUninstall(code),
                   icon: const Icon(Icons.delete_outline,
@@ -1063,6 +1110,7 @@ class _NewLanguagesSection extends StatelessWidget {
                       const BoxConstraints(minWidth: 28, minHeight: 28),
                   tooltip: l10n.packUninstall,
                 ),
+              ],
               if (expanded)
                 const Icon(Icons.expand_more, color: AppTheme.grey4, size: 20),
               if (!expanded)

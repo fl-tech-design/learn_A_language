@@ -1178,6 +1178,12 @@ abstract class AppLocalizations {
   /// **'Install'**
   String get packInstall;
 
+  /// No description provided for @packUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get packUpdate;
+
   /// No description provided for @packUninstall.
   ///
   /// In en, this message translates to:

@@ -336,4 +336,52 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(pack.installCalls, hasLength(1));
   });
+
+  testWidgets('Update-Button nur für veraltete Packs, nach Update entfernt',
+      (tester) async {
+    _useLandscapeSize(tester);
+    // Der vorherige Test filtert den globalen Kurskatalog über
+    // refreshAvailableCourses (Fake-Dicts leer) – hier zurücksetzen, damit
+    // die installierten Sprachen als Sprachgruppen sichtbar sind.
+    refreshAvailableCourses(
+        const {'de', 'en', 'fr', 'es', 'ru', 'el', 'it', 'pt'});
+    final um = FakeUserManager();
+    _seedAlice(um);
+    final dataState = DataState(FakeFileService(store: _appDataStore()));
+    await dataState.loadAppData();
+    final navState = NavigationState();
+    final pack = FakePackManager(
+      installed: const {'de', 'en'},
+      installedVersions: const {'de': '1.0.0', 'en': '1.1.0'},
+      updatable: const {'de'},
+    );
+
+    await tester.pumpWidget(_app(
+      userManager: um,
+      vocabManager: FakeVocabManager(),
+      dataState: dataState,
+      navState: navState,
+      packManager: pack,
+    ));
+    await tester.pumpAndSettle();
+
+    // Nur die veraltete Sprache (de) zeigt den Update-Button; die Gruppe ist
+    // sichtbar (deutsche Sprachbezeichnung im Header).
+    expect(find.text('Deutsch'), findsWidgets);
+    expect(find.text('Aktualisieren'), findsOneWidget);
+
+    await tester.tap(find.text('Aktualisieren'));
+    await tester.pumpAndSettle();
+
+    expect(pack.installCount, 1);
+    // Der Fake entfernt beim Install die betroffene Sprache aus `updatable` –
+    // damit ist belegt, dass genau "de" aktualisiert wurde.
+    expect(pack.updatable, isEmpty);
+    // Nach dem Update ist der Hinweis weg.
+    expect(find.text('Aktualisieren'), findsNothing);
+
+    // SnackBar-Timer abwarten, damit am Testende kein Timer offen ist.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
 }

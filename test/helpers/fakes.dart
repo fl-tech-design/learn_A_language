@@ -306,6 +306,12 @@ class FakePackManager implements PackManager {
   /// Sprachcodes, die aktuell als installiert gelten.
   final Set<String> installed;
 
+  /// Installierte Pack-Version je Sprachcode (Inhalt der Marker-Datei).
+  final Map<String, String> installedVersions;
+
+  /// Sprachcodes, für die ein Update angeboten wird (Manifest neuer).
+  final Set<String> updatable;
+
   int installCount = 0;
   int uninstallCount = 0;
   int manifestLoadCount = 0;
@@ -313,8 +319,13 @@ class FakePackManager implements PackManager {
   /// Optionaler Fehler, den die nächste [install] wirft (für Fehlerpfad-Tests).
   Object? nextInstallError;
 
-  FakePackManager({Set<String> installed = const {}})
-      : installed = Set<String>.of(installed);
+  FakePackManager({
+    Set<String> installed = const {},
+    Map<String, String> installedVersions = const {},
+    Set<String> updatable = const {},
+  })  : installed = Set<String>.of(installed),
+        installedVersions = Map<String, String>.of(installedVersions),
+        updatable = Set<String>.of(updatable);
 
   @override
   Future<PackManifest> loadManifest() async {
@@ -336,6 +347,19 @@ class FakePackManager implements PackManager {
   Future<Set<String>> installedPacks() async => Set<String>.of(installed);
 
   @override
+  Future<Map<String, String>> installedPackVersions() async {
+    final result = <String, String>{};
+    for (final code in installed) {
+      final version = installedVersions[code];
+      if (version != null) result[code] = version;
+    }
+    return result;
+  }
+
+  @override
+  Future<Set<String>> packsWithUpdates() async => Set<String>.of(updatable);
+
+  @override
   Future<String> appVersion() async => '1.13.0';
 
   @override
@@ -349,6 +373,8 @@ class FakePackManager implements PackManager {
     onProgress?.call(PackInstallStep.extracting);
     installCount++;
     installed.add(langCode);
+    // Nach dem Install/Update ist kein Update-Hinweis mehr nötig.
+    updatable.remove(langCode);
     return PackInstallation(
       entry: PackEntry(
         id: langCode,

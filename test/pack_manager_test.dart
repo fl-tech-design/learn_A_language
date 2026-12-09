@@ -35,14 +35,15 @@ Map<String, dynamic> buildManifest(
   String lang, {
   required String sha256,
   required int size,
+  String version = '1.0.0',
 }) =>
     {
       'schema_version': 1,
-      'version': '1.0.0',
+      'version': version,
       'packs': [
         {
           'id': lang,
-          'version': '1.0.0',
+          'version': version,
           'url': 'https://example.com/lal-pack-$lang-1.0.0.zip',
           'size_bytes': size,
           'sha256': sha256,
@@ -391,6 +392,173 @@ void main() {
       await manager.uninstall('de');
 
       expect(await manager.installStatus('de'), PackInstallStatus.notInstalled);
+    });
+  });
+
+  group('installedPackVersions / packsWithUpdates (Ticket #89)', () {
+    /// Schreibt einen Installations-Marker mit beliebigem Inhalt.
+    Future<void> writeMarker(String lang, Map<String, dynamic> data) async {
+      final marker = File('${tempDir.path}/.pack_marker/$lang.json');
+      await marker.parent.create(recursive: true);
+      await marker.writeAsString(jsonEncode(data));
+    }
+
+    test('liest installierte Versionen aus den Marker-Dateien', () async {
+      await writeMarker('de', {'id': 'de', 'version': '1.2.0'});
+      // Marker ohne version (z. B. manuell angelegt) wird ausgelassen.
+      await writeMarker('en', {'id': 'en'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: validZip('de')),
+      );
+
+      expect(await manager.installedPackVersions(), {'de': '1.2.0'});
+    });
+
+    test('bietet Update an, wenn die Manifest-Version neuer ist', () async {
+      final zip = validZip('de');
+      await writeMarker('de', {'id': 'de', 'version': '1.0.0'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zip,
+          manifest: buildManifest('de',
+              sha256: sha256Hex(zip), size: zip.length, version: '1.1.0'),
+        ),
+      );
+
+      expect(await manager.packsWithUpdates(), {'de'});
+    });
+
+    test('kein Update bei gleicher Version', () async {
+      final zip = validZip('de');
+      await writeMarker('de', {'id': 'de', 'version': '1.1.0'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zip,
+          manifest: buildManifest('de',
+              sha256: sha256Hex(zip), size: zip.length, version: '1.1.0'),
+        ),
+      );
+
+      expect(await manager.packsWithUpdates(), isEmpty);
+    });
+
+    test('kein Update, wenn die installierte Version neuer ist', () async {
+      final zip = validZip('de');
+      await writeMarker('de', {'id': 'de', 'version': '2.0.0'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zip,
+          manifest: buildManifest('de',
+              sha256: sha256Hex(zip), size: zip.length, version: '1.1.0'),
+        ),
+      );
+
+      expect(await manager.packsWithUpdates(), isEmpty);
+    });
+
+    test('Marker ohne Version gilt als veraltet', () async {
+      final zip = validZip('de');
+      await writeMarker('de', {'id': 'de'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: zip),
+      );
+
+      expect(await manager.packsWithUpdates(), {'de'});
+    });
+
+    test('ignoriert installierte Sprachen ohne Manifest-Eintrag', () async {
+      final zip = validZip('de');
+      await writeMarker('de', {'id': 'de', 'version': '1.0.0'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zip,
+          // Manifest kennt nur "en" – für "de" gibt es kein Update-Angebot.
+          manifest: buildManifest('en',
+              sha256: sha256Hex(zip), size: zip.length, version: '1.1.0'),
+        ),
+      );
+
+      expect(await manager.packsWithUpdates(), isEmpty);
+    });
+
+    test('Netzwerkfehler führt zu leerem Set statt Exception', () async {
+      await writeMarker('de', {'id': 'de', 'version': '1.0.0'});
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient:
+            httpClientFor(zipBytes: validZip('de'), manifestStatus: 500),
+      );
+
+      expect(await manager.packsWithUpdates(), isEmpty);
+    });
+
+    test('Update entfernt Altdateien der Sprache, Benutzerdaten bleiben',
+        () async {
+      // Altlast aus einer früheren Pack-Version.
+      final stale = File(
+          '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_old.json');
+      await stale.parent.create(recursive: true);
+      await stale.writeAsString('{}');
+      // Benutzerdaten liegen ausserhalb der Pack-Ordner.
+      final userFile =
+          File('${tempDir.path}/data_app/files_user/data_alice.json');
+      await userFile.parent.create(recursive: true);
+      await userFile.writeAsString('{}');
+
+      final zip = validZip('de');
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zip,
+          manifest: buildManifest('de',
+              sha256: sha256Hex(zip), size: zip.length, version: '1.1.0'),
+        ),
+      );
+
+      await manager.install('de');
+
+      expect(await stale.exists(), isFalse);
+      expect(await userFile.exists(), isTrue);
+      expect(await manager.installedPackVersions(), {'de': '1.1.0'});
+      expect(
+          await File(
+                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+              .exists(),
+          isTrue);
+    });
+
+    test('fehlerhaftes ZIP lässt das installierte Paket unangetastet',
+        () async {
+      final existing = File(
+          '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json');
+      await existing.parent.create(recursive: true);
+      await existing.writeAsString('{"infinitive":"sein"}');
+      await writeMarker('de', {'id': 'de', 'version': '1.0.0'});
+
+      // pack.json sagt "en", installiert werden soll "de".
+      final zip = buildZip({
+        'pack.json': utf8.encode(jsonEncode(packJson('en'))),
+        'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json': utf8.encode('{}'),
+      });
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: zip),
+      );
+
+      expect(
+        () => manager.install('de'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.invalidPack)),
+      );
+      // Bestehende Dateien und Marker-Version bleiben erhalten.
+      expect(await existing.exists(), isTrue);
+      expect(await manager.installedPackVersions(), {'de': '1.0.0'});
     });
   });
 }

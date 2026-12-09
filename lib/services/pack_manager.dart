@@ -208,6 +208,20 @@ abstract class PackManager {
   /// Alle Sprachcodes mit gesetztem Installations-Marker.
   Future<Set<String>> installedPacks();
 
+  /// Installierte Pack-Version je Sprachcode aus den Marker-Dateien
+  /// (`.pack_marker/<lang>.json`, ohne Netzwerkzugriff).
+  ///
+  /// Sprachen, deren Marker keine lesbare `version` enthält, fehlen in der
+  /// Map – der Aufrufer behandelt sie als veraltet.
+  Future<Map<String, String>> installedPackVersions();
+
+  /// Sprachcodes installierter Packs, für die im Manifest eine neuere Version
+  /// angeboten wird (Grundlage für den Update-Button auf der Startseite).
+  ///
+  /// Netzwerk- und Manifestfehler führen zu einem LEEREN Set – die Startseite
+  /// zeigt dann einfach keinen Update-Hinweis (kein Fehlerdialog beim Start).
+  Future<Set<String>> packsWithUpdates();
+
   /// Installiert das Paket für [langCode]: Manifest laden, ZIP von der
   /// unveränderlichen URL laden, Dateigröße und SHA-256 gegen das Manifest
   /// prüfen, in das App-Datenverzeichnis entpacken, Marker setzen.
@@ -294,6 +308,68 @@ class PackManagerImpl implements PackManager {
       }
     }
     return result;
+  }
+
+  @override
+  Future<Map<String, String>> installedPackVersions() async {
+    final appDir = await _fileService.appDir;
+    final markerDir = Directory('$appDir/$_markerDirName');
+    if (!await markerDir.exists()) return {};
+    final result = <String, String>{};
+    await for (final entity in markerDir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      final name = entity.uri.pathSegments.last;
+      if (!name.endsWith('.json')) continue;
+      final version = await _readMarkerVersion(entity);
+      if (version != null && version.isNotEmpty) {
+        result[name.substring(0, name.length - 5)] = version;
+      }
+    }
+    return result;
+  }
+
+  @override
+  Future<Set<String>> packsWithUpdates() async {
+    final installed = await installedPacks();
+    if (installed.isEmpty) return {};
+
+    final PackManifest manifest;
+    try {
+      manifest = await loadManifest();
+    } on PackException catch (e) {
+      // Offline/kaputtes Manifest: kein Update-Hinweis, kein UI-Fehler.
+      log('pack_manager: Update-Prüfung übersprungen ($e)');
+      return {};
+    }
+
+    final versions = await installedPackVersions();
+    final result = <String>{};
+    for (final code in installed) {
+      final entry = manifest.entryFor(code);
+      if (entry == null) continue; // Sprache nicht mehr im Manifest
+      final current = versions[code];
+      // Ohne lesbare Version gilt das installierte Paket als veraltet.
+      if (current == null ||
+          !PackManager.isVersionAtLeast(current, entry.version)) {
+        result.add(code);
+      }
+    }
+    return result;
+  }
+
+  /// Liest `version` aus einem Installations-Marker; `null` bei fehlender oder
+  /// unlesbarer Datei (Aufrufer wertet das als „veraltet“).
+  Future<String?> _readMarkerVersion(File marker) async {
+    try {
+      final decoded = json.decode(await marker.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        final version = decoded['version'];
+        if (version is String) return version;
+      }
+    } catch (e) {
+      log('pack_manager: Marker ${marker.path} unlesbar ($e)');
+    }
+    return null;
   }
 
   @override
@@ -401,18 +477,55 @@ class PackManagerImpl implements PackManager {
       throw PackException(PackErrorKind.corruptZip, langCode, e);
     }
 
-    final extracted = <String>[];
+    // 4) pack.json VOR jedem Schreiben validieren: die id muss zum Sprachcode
+    //    passen. Erst danach werden bestehende Pack-Dateien entfernt – ein
+    //    fehlerhaftes ZIP kann ein installiertes Paket also nie beschädigen.
     String? packJsonId;
     try {
       for (final f in archive) {
-        if (!f.isFile) continue; // Verzeichnisse werden implizit angelegt.
-        final rawName = f.name.replaceAll('\\', '/');
-        final name =
-            rawName.startsWith('./') ? rawName.substring(2) : rawName;
+        if (!f.isFile) continue;
+        final name = _zipEntryName(f.name);
         if (name == 'pack.json') {
-          // pack.json ist Paket-Metadaten und wird nicht in den App-Bereich
-          // geschrieben (kollidiert sonst über Sprachen hinweg); nur validiert.
           packJsonId = _parsePackJsonId(f.content as List<int>);
+          continue;
+        }
+        // Alle Pfade VOR dem Löschen bestehender Pack-Daten validieren, damit
+        // ein manipuliertes ZIP kein installiertes Paket entfernt.
+        _assertSafeRelativePath(name);
+      }
+    } on FormatException catch (e) {
+      await _cleanupTmp(tmpFile);
+      throw PackException(PackErrorKind.invalidPack, langCode, e);
+    }
+    if (packJsonId != langCode) {
+      await _cleanupTmp(tmpFile);
+      throw PackException(PackErrorKind.invalidPack, langCode,
+          'pack.json-id erwartet "$langCode", gefunden '
+          '"${packJsonId ?? 'kein pack.json im ZIP'}"');
+    }
+
+    // 5) Alte Pack-Daten der Sprache entfernen (Update ohne Altlasten).
+    //    `language_dict/`, `audio/` und `grammar/` enthalten ausschliesslich
+    //    Pack-Inhalte; Benutzerdaten liegen getrennt unter
+    //    `data_app/files_user/` und bleiben unberührt.
+    try {
+      await _deleteDirIfExists('$appDir/$dictRoot/$langCode');
+      await _deleteDirIfExists('$appDir/audio/$langCode');
+      await _deleteDirIfExists('$appDir/grammar/grammar_$langCode');
+    } catch (e) {
+      await _cleanupTmp(tmpFile);
+      throw PackException(PackErrorKind.ioError, langCode, e);
+    }
+
+    // 6) Entpacken mit Pfad-Sicherheit.
+    final extracted = <String>[];
+    try {
+      for (final f in archive) {
+        if (!f.isFile) continue; // Verzeichnisse werden implizit angelegt.
+        final name = _zipEntryName(f.name);
+        if (name == 'pack.json') {
+          // Pack-Metadaten: bereits validiert, werden NICHT in den App-Bereich
+          // geschrieben (kollidiert sonst über Sprachen hinweg).
           continue;
         }
         final safePath = _assertSafeRelativePath(name);
@@ -429,15 +542,7 @@ class PackManagerImpl implements PackManager {
       throw PackException(PackErrorKind.invalidPack, langCode, e);
     }
 
-    // 4) pack.json validieren: id muss zum Sprachcode passen.
-    if (packJsonId != langCode) {
-      await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.invalidPack, langCode,
-          'pack.json-id erwartet "$langCode", gefunden '
-          '"${packJsonId ?? 'kein pack.json im ZIP'}"');
-    }
-
-    // 5) Marker setzen (Installationsstatus).
+    // 7) Marker setzen (Installationsstatus inkl. installierter Version).
     try {
       final marker = await _markerFile(langCode);
       await marker.parent.create(recursive: true);
@@ -453,7 +558,7 @@ class PackManagerImpl implements PackManager {
       throw PackException(PackErrorKind.ioError, langCode, e);
     }
 
-    // 6) Temporäre Datei entfernen.
+    // 8) Temporäre Datei entfernen.
     await _cleanupTmp(tmpFile);
 
     log('pack_manager: Paket "$langCode" (${entry.version}) installiert '
@@ -516,6 +621,12 @@ class PackManagerImpl implements PackManager {
       // wird vom Aufrufer als invalidPack behandelt
     }
     return null;
+  }
+
+  /// Normalisierter ZIP-Eintragsname: Backslashes → Slash, führendes `./` weg.
+  static String _zipEntryName(String rawName) {
+    final name = rawName.replaceAll('\\', '/');
+    return name.startsWith('./') ? name.substring(2) : name;
   }
 
   /// Pfadprüfung analog zu `FileService._assertSafeRelativePath` (Ticket #43):
