@@ -311,11 +311,6 @@ class FileServiceImpl implements FileService {
 
     if (firstRun) await flagFile.create();
 
-    // Einmalige Migration der flachen Wörterbuch-Ablage (Stand vor Ticket #87)
-    // in die Kategorie-/Level-Struktur. Hängt bewusst NICHT am First-Run-Flag,
-    // damit auch Bestandsinstallationen migriert werden.
-    await _migrateLegacyDictLayout();
-
     if (failedCopies.isNotEmpty) {
       StorageErrorBus.instance.report(StorageErrorKind.assetsCopyFailed);
     }
@@ -376,63 +371,6 @@ class FileServiceImpl implements FileService {
       }
     }
     return false;
-  }
-
-  /// Migriert die flache Wörterbuch-Ablage früherer Versionen (Dateien direkt
-  /// unter `language_dict/<lang>/`) einmalig nach
-  /// `language_dict/<lang>/<lang>_verbs/<lang>_verbs_a1/`.
-  ///
-  /// Der Loader kennt seit Ticket #87 ausschließlich die neue Struktur, damit
-  /// keine dauerhafte Altpfad-Logik entsteht; diese Migration ist das
-  /// Sicherheitsnetz für Bestandsinstallationen. Benutzerdaten bleiben
-  /// unberührt. Bei Fehlern wird geloggt und beim nächsten Start erneut
-  /// versucht (Guard-Datei erst bei vollständigem Erfolg).
-  Future<void> _migrateLegacyDictLayout() async {
-    final dir = await appDir;
-    final guard = File('$dir/.migrated_dict_layout_v87');
-    if (await guard.exists()) return;
-
-    var failed = false;
-    final root = Directory('$dir/$dictRoot');
-    if (await root.exists()) {
-      await for (final languageEntry in root.list(followLinks: false)) {
-        if (languageEntry is! Directory) continue;
-        final code = _lastSegment(languageEntry.path);
-        if (!courseCandidateCodes.contains(code)) continue;
-
-        // Nur flach liegende Dateien der Sprache (`<code>_*.json`) – Kategorie-
-        // und Level-Ordner (z. B. Adjektive) bleiben unangetastet.
-        final legacyFiles = <File>[];
-        await for (final entry in languageEntry.list(followLinks: false)) {
-          if (entry is! File || !entry.path.endsWith('.json')) continue;
-          if (_lastSegment(entry.path).startsWith(dictFilePrefix(code))) {
-            legacyFiles.add(entry);
-          }
-        }
-        if (legacyFiles.isEmpty) continue;
-
-        final target = Directory('$dir/${levelDir(code, 'verbs', 'a1')}');
-        try {
-          await target.create(recursive: true);
-          for (final file in legacyFiles) {
-            await file.rename('${target.path}/${_lastSegment(file.path)}');
-          }
-          log('initialize: ${legacyFiles.length} Wörterbuch-Datei(en) für'
-              ' "$code" in die Kategorie-/Level-Struktur migriert');
-        } catch (e) {
-          failed = true;
-          log('initialize: Migration der Wörterbuch-Struktur für "$code" '
-              'fehlgeschlagen: $e');
-        }
-      }
-    }
-
-    if (failed) return;
-    try {
-      await guard.create();
-    } catch (e) {
-      log('initialize: Migrations-Guard nicht schreibbar: $e');
-    }
   }
 
   static String _lastSegment(String path) => path.split(_pathSeparators).last;

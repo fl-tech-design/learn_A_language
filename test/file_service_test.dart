@@ -400,48 +400,6 @@ void main() {
     });
   });
 
-  group('Migration der flachen Dict-Ablage (Ticket #87)', () {
-    test('verschiebt flache Sprachdateien in die Kategorie-/Level-Struktur',
-        () async {
-      await writeFile('language_dict/de/de_to_be.json', '{"v":1}');
-      await writeFile('language_dict/de/de_to_go.json', '{"v":2}');
-      // Adjektiv-Unterordner (neue Struktur) bleibt unangetastet.
-      await writeFile(
-          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json', '{}');
-
-      await fs.initialize();
-
-      expect(await File(abs('language_dict/de/de_to_be.json')).exists(),
-          isFalse);
-      expect(
-          await File(
-                  abs('language_dict/de/de_verbs/de_verbs_a1/de_to_be.json'))
-              .exists(),
-          isTrue);
-      expect(
-          await File(abs(
-                  'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json'))
-              .exists(),
-          isTrue);
-      final dict = await fs.loadLanguageDictFromDir('de');
-      expect(dict.keys, containsAll(['to_be', 'to_go']));
-    });
-
-    test('läuft nur einmal (Guard-Datei) und lässt Neues unberührt', () async {
-      await fs.initialize();
-      expect(await File(abs('.migrated_dict_layout_v87')).exists(), isTrue);
-
-      await writeFile(
-          'language_dict/es/es_verbs/es_verbs_a1/es_to_go.json', '{}');
-      await fs.initialize();
-
-      expect(
-          await File(abs('language_dict/es/es_verbs/es_verbs_a1/es_to_go.json'))
-              .exists(),
-          isTrue);
-    });
-  });
-
   group('initialize – Asset-Kopierfehler (Ticket #42)', () {
     setUp(StorageErrorBus.instance.clear);
 
