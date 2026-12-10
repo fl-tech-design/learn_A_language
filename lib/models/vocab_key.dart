@@ -160,3 +160,13 @@ String? funcGroupOf(String entryKey) {
   if (id == null || id.isEmpty) return null;
   return functionIdPrefixToGroup[id.split('_').first];
 }
+
+/// true für Keys ohne Verb-Konjugation (Adjektive, Nomen, Funktionswörter).
+///
+/// Die Spiele (Lückentext, Hangman, Kreuzwort, Wortsuche) gruppieren ihre
+/// Wörter nach Verb ([vocabVerbKey]) und leiten die Lösung aus einer
+/// Verbform ab. Nicht-Konjugations-Einträge würden dabei alle in einer
+/// Gruppe landen (`noun`, `func`, …) und die Runden verfälschen – sie werden
+/// deshalb wie Adjektive ausgeschlossen (Ticket #90/#98).
+bool isNonConjugationKey(String entryKey) =>
+    isAdjectiveKey(entryKey) || isNounKey(entryKey) || isFunctionKey(entryKey);

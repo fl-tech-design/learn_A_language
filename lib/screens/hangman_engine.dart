@@ -75,7 +75,7 @@ int livesFor(String difficulty) => switch (difficulty) {
 /// der Filter identisch zum Turbo-Spiel: jedes gelesene Wort ist spielbar.
 List<VocabEntry> _usableEntries(List<VocabEntry> entries) =>
     entries
-        .where((e) => e.status == 'seen' && !isAdjectiveKey(e.key))
+        .where((e) => e.status == 'seen' && !isNonConjugationKey(e.key))
         .toList();
 
 /// Letztes Wort-Token eines Eintrags (die konjugierte Infinitiv-Form,

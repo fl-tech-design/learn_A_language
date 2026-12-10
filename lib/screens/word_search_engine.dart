@@ -114,7 +114,7 @@ const int _placementRounds = 5;
 /// ist spielbar.
 List<VocabEntry> _usableEntries(List<VocabEntry> entries) =>
     entries
-        .where((e) => e.status == 'seen' && !isAdjectiveKey(e.key))
+        .where((e) => e.status == 'seen' && !isNonConjugationKey(e.key))
         .toList();
 
 List<String> _tokens(String word) =>
