@@ -211,26 +211,49 @@ class _WordScreenState extends State<WordScreen> {
       if (_hasAudioWord) setState(() => _hasAudioWord = false);
       return;
     }
-    final verbKey = vocabVerbKey(w.key);
-    final tense = vocabTenseKey(w.key);
-    final person = vocabPersonIndex(w.key);
-    final lang = _lang;
-
     _audioTimer = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
-      unawaited(audio.play(
-          langCode: lang, verbKey: verbKey, tense: tense, person: person));
+      _playWord(audio, w);
     });
 
-    audio
-        .hasAudio(
-            langCode: lang, verbKey: verbKey, tense: tense, person: person)
-        .then((has) {
+    _hasAudioFor(audio, w).then((has) {
       if (mounted && has != _hasAudioWord) {
         setState(() => _hasAudioWord = has);
       }
     });
   }
+
+  /// Spielt die Aussprache eines Eintrags (Adjektiv oder Verb).
+  ///
+  /// Adjektive (Ticket #105) haben keine Zeitform und keine Person: Ihr Lemma
+  /// steht in [VocabEntry.word] (Map-Schlüssel des Adjektiv-JSON) und wird
+  /// über [AudioService.playAdjective] abgespielt. Verben laufen unverändert
+  /// über das aus dem Vocab-Key abgeleitete Verb/Zeitform/Person-Tripel.
+  void _playWord(AudioService audio, VocabEntry word,
+      [double tempo = AudioService.normalTempo]) {
+    if (isAdjectiveKey(word.key)) {
+      unawaited(audio.playAdjective(
+          langCode: _lang, lemma: word.word, tempo: tempo));
+      return;
+    }
+    unawaited(audio.play(
+        langCode: _lang,
+        verbKey: vocabVerbKey(word.key),
+        tense: vocabTenseKey(word.key),
+        person: vocabPersonIndex(word.key),
+        tempo: tempo));
+  }
+
+  /// True, wenn für den Eintrag Audio existiert (Adjektiv: Lemma-Lookup,
+  /// Verb: Zeitform/Person des Vocab-Keys).
+  Future<bool> _hasAudioFor(AudioService audio, VocabEntry word) =>
+      isAdjectiveKey(word.key)
+          ? audio.hasAdjectiveAudio(langCode: _lang, lemma: word.word)
+          : audio.hasAudio(
+              langCode: _lang,
+              verbKey: vocabVerbKey(word.key),
+              tense: vocabTenseKey(word.key),
+              person: vocabPersonIndex(word.key));
 
   /// Wiederholt die Aussprache des aktuellen Wortes (Replay-Button).
   ///
@@ -240,12 +263,7 @@ class _WordScreenState extends State<WordScreen> {
     final audio = _audio;
     final w = _currentWord;
     if (audio == null || w == null) return;
-    unawaited(audio.play(
-        langCode: _lang,
-        verbKey: vocabVerbKey(w.key),
-        tense: vocabTenseKey(w.key),
-        person: vocabPersonIndex(w.key),
-        tempo: tempo));
+    _playWord(audio, w, tempo);
   }
 
   @override
