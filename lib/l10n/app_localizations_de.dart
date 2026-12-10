@@ -444,6 +444,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String get catGrpFeelings => 'Gefühle';
 
   @override
+  String get catNouns => 'Nomen';
+
+  @override
+  String get catFunctions => 'Funktionswörter';
+
+  @override
+  String get catGrpNounPeople => 'Menschen';
+
+  @override
+  String get catGrpNounHome => 'Zuhause';
+
+  @override
+  String get catGrpNounFood => 'Essen';
+
+  @override
+  String get catGrpNounWork => 'Arbeit';
+
+  @override
+  String get catGrpNounLeisure => 'Freizeit';
+
+  @override
+  String get catGrpFuncNumbers => 'Zahlen';
+
+  @override
+  String get catGrpFuncTime => 'Zeit';
+
+  @override
+  String get catGrpFuncDays => 'Wochentage';
+
+  @override
+  String get catGrpFuncMonths => 'Monate';
+
+  @override
+  String get catGrpFuncSeasons => 'Jahreszeiten';
+
+  @override
+  String get catGrpFuncColors => 'Farben';
+
+  @override
+  String get catGrpFuncPrepositions => 'Präpositionen';
+
+  @override
+  String get catGrpFuncQuestionWords => 'Fragewörter';
+
+  @override
+  String get catGrpFuncPossessives => 'Possessivbegleiter';
+
+  @override
   String get tensePast => 'Vergangenheit';
 
   @override

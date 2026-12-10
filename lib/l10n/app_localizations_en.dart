@@ -440,6 +440,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catGrpFeelings => 'Feelings';
 
   @override
+  String get catNouns => 'Nouns';
+
+  @override
+  String get catFunctions => 'Function words';
+
+  @override
+  String get catGrpNounPeople => 'People';
+
+  @override
+  String get catGrpNounHome => 'Home';
+
+  @override
+  String get catGrpNounFood => 'Food';
+
+  @override
+  String get catGrpNounWork => 'Work';
+
+  @override
+  String get catGrpNounLeisure => 'Leisure';
+
+  @override
+  String get catGrpFuncNumbers => 'Numbers';
+
+  @override
+  String get catGrpFuncTime => 'Time';
+
+  @override
+  String get catGrpFuncDays => 'Days';
+
+  @override
+  String get catGrpFuncMonths => 'Months';
+
+  @override
+  String get catGrpFuncSeasons => 'Seasons';
+
+  @override
+  String get catGrpFuncColors => 'Colors';
+
+  @override
+  String get catGrpFuncPrepositions => 'Prepositions';
+
+  @override
+  String get catGrpFuncQuestionWords => 'Question words';
+
+  @override
+  String get catGrpFuncPossessives => 'Possessives';
+
+  @override
   String get tensePast => 'Past';
 
   @override

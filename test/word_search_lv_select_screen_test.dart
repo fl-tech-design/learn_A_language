@@ -95,7 +95,8 @@ Future<void> _tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('rendert Alle-Kategorien, 6 Kategorien und 3 Schwierigkeiten',
+  testWidgets(
+      'rendert Alle-Kategorien, Verb-Kategorien und 3 Schwierigkeiten',
       (tester) async {
     await _pumpSelect(tester);
 

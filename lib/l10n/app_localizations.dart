@@ -950,6 +950,102 @@ abstract class AppLocalizations {
   /// **'Feelings'**
   String get catGrpFeelings;
 
+  /// No description provided for @catNouns.
+  ///
+  /// In en, this message translates to:
+  /// **'Nouns'**
+  String get catNouns;
+
+  /// No description provided for @catFunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Function words'**
+  String get catFunctions;
+
+  /// No description provided for @catGrpNounPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get catGrpNounPeople;
+
+  /// No description provided for @catGrpNounHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get catGrpNounHome;
+
+  /// No description provided for @catGrpNounFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get catGrpNounFood;
+
+  /// No description provided for @catGrpNounWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get catGrpNounWork;
+
+  /// No description provided for @catGrpNounLeisure.
+  ///
+  /// In en, this message translates to:
+  /// **'Leisure'**
+  String get catGrpNounLeisure;
+
+  /// No description provided for @catGrpFuncNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get catGrpFuncNumbers;
+
+  /// No description provided for @catGrpFuncTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get catGrpFuncTime;
+
+  /// No description provided for @catGrpFuncDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get catGrpFuncDays;
+
+  /// No description provided for @catGrpFuncMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get catGrpFuncMonths;
+
+  /// No description provided for @catGrpFuncSeasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons'**
+  String get catGrpFuncSeasons;
+
+  /// No description provided for @catGrpFuncColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get catGrpFuncColors;
+
+  /// No description provided for @catGrpFuncPrepositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepositions'**
+  String get catGrpFuncPrepositions;
+
+  /// No description provided for @catGrpFuncQuestionWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Question words'**
+  String get catGrpFuncQuestionWords;
+
+  /// No description provided for @catGrpFuncPossessives.
+  ///
+  /// In en, this message translates to:
+  /// **'Possessives'**
+  String get catGrpFuncPossessives;
+
   /// No description provided for @tensePast.
   ///
   /// In en, this message translates to:

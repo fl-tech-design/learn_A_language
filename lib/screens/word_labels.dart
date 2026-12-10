@@ -26,6 +26,36 @@ String wordCategoryTitle(AppLocalizations l10n, WordCategory category) {
       return l10n.catGrpSenses;
     case 'catGrpFeelings':
       return l10n.catGrpFeelings;
+    // Ticket #98: Nomen-Gruppen.
+    case 'catGrpNounPeople':
+      return l10n.catGrpNounPeople;
+    case 'catGrpNounHome':
+      return l10n.catGrpNounHome;
+    case 'catGrpNounFood':
+      return l10n.catGrpNounFood;
+    case 'catGrpNounWork':
+      return l10n.catGrpNounWork;
+    case 'catGrpNounLeisure':
+      return l10n.catGrpNounLeisure;
+    // Ticket #98: Funktionswort-Gruppen.
+    case 'catGrpFuncNumbers':
+      return l10n.catGrpFuncNumbers;
+    case 'catGrpFuncTime':
+      return l10n.catGrpFuncTime;
+    case 'catGrpFuncDays':
+      return l10n.catGrpFuncDays;
+    case 'catGrpFuncMonths':
+      return l10n.catGrpFuncMonths;
+    case 'catGrpFuncSeasons':
+      return l10n.catGrpFuncSeasons;
+    case 'catGrpFuncColors':
+      return l10n.catGrpFuncColors;
+    case 'catGrpFuncPrepositions':
+      return l10n.catGrpFuncPrepositions;
+    case 'catGrpFuncQuestionWords':
+      return l10n.catGrpFuncQuestionWords;
+    case 'catGrpFuncPossessives':
+      return l10n.catGrpFuncPossessives;
     default:
       return category.id;
   }
@@ -40,6 +70,11 @@ String wordCollectionTitle(AppLocalizations l10n, WordCollection collection) {
       return l10n.catMoreVerbs;
     case 'catAdjectives':
       return l10n.catAdjectives;
+    // Ticket #98: Sammlungen Nomen/Funktionswörter.
+    case 'catNouns':
+      return l10n.catNouns;
+    case 'catFunctions':
+      return l10n.catFunctions;
     default:
       return collection.id;
   }
@@ -52,6 +87,11 @@ String wordTopCategoryTitle(AppLocalizations l10n, CourseTopCategory top) {
       return l10n.catVerbs;
     case 'catAdjectives':
       return l10n.catAdjectives;
+    // Ticket #98: Dach-Kategorien Nomen/Funktionswörter.
+    case 'catNouns':
+      return l10n.catNouns;
+    case 'catFunctions':
+      return l10n.catFunctions;
     default:
       return top.id;
   }

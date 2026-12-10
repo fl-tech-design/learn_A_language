@@ -448,11 +448,11 @@ void main() {
       expect(counts.values.where((n) => n == 1).length, 30);
     });
 
-    test('courseWordCollections: Verben (2) + Adjektive (1) mit 5 Gruppen',
-        () {
-      // Ticket #91: dritte Sammlung „Adjektive“ – die 30 Verb-Keys bleiben
-      // unverändert über die beiden Verb-Sammlungen verteilt.
-      expect(courseWordCollections.length, 3);
+    test('courseWordCollections: Verben (2), Adjektive, Nomen, Functions', () {
+      // Ticket #91/#98: Adjektive, Nomen und Funktionswörter sind je eine
+      // eigene Sammlung – die 30 Verb-Keys bleiben unverändert über die beiden
+      // Verb-Sammlungen verteilt.
+      expect(courseWordCollections.length, 5);
 
       final erste = courseWordCollections
           .firstWhere((c) => c.id == 'erste_verben');
@@ -467,8 +467,10 @@ void main() {
       expect(weitere.categories.length, 5);
 
       // Alle 30 Verben genau einmal über beide Verb-Sammlungen, 5 Gruppen à 5.
+      final verbCollectionIds = {'erste_verben', 'weitere_verben'};
       final all = <String>[];
-      for (final col in courseWordCollections.where((c) => c.id != 'adjectives')) {
+      for (final col
+          in courseWordCollections.where((c) => verbCollectionIds.contains(c.id))) {
         for (final c in col.categories) {
           expect(c.verbKeys.length, 5);
           all.addAll(c.verbKeys);

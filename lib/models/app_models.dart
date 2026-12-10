@@ -485,16 +485,38 @@ class WordCategory {
   /// deshalb über die Gruppen-ID im Vocab-Key (`adj_<group>_<nr>`) bestimmt.
   final String? adjectiveGroup;
 
+  /// Gruppe der Nomen (`people`, `home`, `food`, `work`, `leisure`,
+  /// Ticket #98). `null` = andere Kategorie. Matching über `noun_<id>`.
+  final String? nounGroup;
+
+  /// Gruppe der Funktionswörter (`numbers`, `time`, `days`, `months`,
+  /// `seasons`, `colors`, `prepositions`, `question_words`, `possessives`,
+  /// Ticket #98). `null` = andere Kategorie. Matching über `func_<id>`.
+  final String? functionGroup;
+
   const WordCategory({
     required this.id,
     required this.order,
     required this.titleKey,
     this.verbKeys = const [],
     this.adjectiveGroup,
+    this.nounGroup,
+    this.functionGroup,
   });
 
   /// true für Adjektiv-Kategorien (ohne Zeitformen/Personen, Ticket #91).
   bool get isAdjectiveCategory => adjectiveGroup != null;
+
+  /// true für Nomen-Kategorien (Ticket #98).
+  bool get isNounCategory => nounGroup != null;
+
+  /// true für Funktionswort-Kategorien (Ticket #98).
+  bool get isFunctionCategory => functionGroup != null;
+
+  /// true für Kategorien ohne Zeitformen/Personen (Adjektive, Nomen,
+  /// Funktionswörter). Solche Kategorien werden als flache Liste angezeigt.
+  bool get isFlatCategory =>
+      isAdjectiveCategory || isNounCategory || isFunctionCategory;
 
   /// Whether a vocab entry key (e.g. 'to_be_present_0') belongs to this
   /// category.
@@ -508,8 +530,12 @@ class WordCategory {
   /// Adjektiv-Kategorien (Ticket #91) matchen stattdessen über die Gruppe im
   /// Key (`adj_size_01` -> `size`).
   bool containsEntryKey(String entryKey) {
-    final group = adjectiveGroup;
-    if (group != null) return adjGroupOf(entryKey) == group;
+    final adj = adjectiveGroup;
+    if (adj != null) return adjGroupOf(entryKey) == adj;
+    final noun = nounGroup;
+    if (noun != null) return nounGroupOf(entryKey) == noun;
+    final func = functionGroup;
+    if (func != null) return funcGroupOf(entryKey) == func;
     return verbKeys.any((vk) => entryKey == vk || vocabVerbKey(entryKey) == vk);
   }
 }
@@ -658,6 +684,92 @@ const List<WordCategory> courseWordCategories = [
     titleKey: 'catGrpFeelings',
     adjectiveGroup: 'feelings',
   ),
+  // ── Nomen (Ticket #98) – Reihenfolge = Reihenfolge in den Daten ──────
+  WordCategory(
+    id: 'noun_people',
+    order: 12,
+    titleKey: 'catGrpNounPeople',
+    nounGroup: 'people',
+  ),
+  WordCategory(
+    id: 'noun_home',
+    order: 13,
+    titleKey: 'catGrpNounHome',
+    nounGroup: 'home',
+  ),
+  WordCategory(
+    id: 'noun_food',
+    order: 14,
+    titleKey: 'catGrpNounFood',
+    nounGroup: 'food',
+  ),
+  WordCategory(
+    id: 'noun_work',
+    order: 15,
+    titleKey: 'catGrpNounWork',
+    nounGroup: 'work',
+  ),
+  WordCategory(
+    id: 'noun_leisure',
+    order: 16,
+    titleKey: 'catGrpNounLeisure',
+    nounGroup: 'leisure',
+  ),
+  // ── Funktionswörter (Ticket #98) – Reihenfolge = Reihenfolge in den Daten ──
+  WordCategory(
+    id: 'func_numbers',
+    order: 17,
+    titleKey: 'catGrpFuncNumbers',
+    functionGroup: 'numbers',
+  ),
+  WordCategory(
+    id: 'func_time',
+    order: 18,
+    titleKey: 'catGrpFuncTime',
+    functionGroup: 'time',
+  ),
+  WordCategory(
+    id: 'func_days',
+    order: 19,
+    titleKey: 'catGrpFuncDays',
+    functionGroup: 'days',
+  ),
+  WordCategory(
+    id: 'func_months',
+    order: 20,
+    titleKey: 'catGrpFuncMonths',
+    functionGroup: 'months',
+  ),
+  WordCategory(
+    id: 'func_seasons',
+    order: 21,
+    titleKey: 'catGrpFuncSeasons',
+    functionGroup: 'seasons',
+  ),
+  WordCategory(
+    id: 'func_colors',
+    order: 22,
+    titleKey: 'catGrpFuncColors',
+    functionGroup: 'colors',
+  ),
+  WordCategory(
+    id: 'func_prepositions',
+    order: 23,
+    titleKey: 'catGrpFuncPrepositions',
+    functionGroup: 'prepositions',
+  ),
+  WordCategory(
+    id: 'func_question_words',
+    order: 24,
+    titleKey: 'catGrpFuncQuestionWords',
+    functionGroup: 'question_words',
+  ),
+  WordCategory(
+    id: 'func_possessives',
+    order: 25,
+    titleKey: 'catGrpFuncPossessives',
+    functionGroup: 'possessives',
+  ),
 ];
 
 /// Die Lern-Sammlungen des "Lernen"-Screens: "Erste Verben" (direkt lernbar)
@@ -693,6 +805,36 @@ const List<WordCollection> courseWordCollections = [
       'adj_state',
       'adj_senses',
       'adj_feelings',
+    ],
+  ),
+  // Ticket #98: Nomen und Funktionswörter als je eine Sammlung unter ihrer
+  // Dach-Kategorie (Gruppen = Datenreihenfolge).
+  WordCollection(
+    id: 'nouns',
+    order: 4,
+    titleKey: 'catNouns',
+    categoryIds: [
+      'noun_people',
+      'noun_home',
+      'noun_food',
+      'noun_work',
+      'noun_leisure',
+    ],
+  ),
+  WordCollection(
+    id: 'functions',
+    order: 5,
+    titleKey: 'catFunctions',
+    categoryIds: [
+      'func_numbers',
+      'func_time',
+      'func_days',
+      'func_months',
+      'func_seasons',
+      'func_colors',
+      'func_prepositions',
+      'func_question_words',
+      'func_possessives',
     ],
   ),
 ];
@@ -742,6 +884,19 @@ const List<CourseTopCategory> courseTopCategories = [
     order: 2,
     titleKey: 'catAdjectives',
     collectionIds: ['adjectives'],
+  ),
+  // Ticket #98: Nomen und Funktionswörter als eigene Dach-Kategorien.
+  CourseTopCategory(
+    id: 'nouns',
+    order: 3,
+    titleKey: 'catNouns',
+    collectionIds: ['nouns'],
+  ),
+  CourseTopCategory(
+    id: 'functions',
+    order: 4,
+    titleKey: 'catFunctions',
+    collectionIds: ['functions'],
   ),
 ];
 

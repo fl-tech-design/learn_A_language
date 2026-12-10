@@ -442,6 +442,54 @@ class AppLocalizationsEl extends AppLocalizations {
   String get catGrpFeelings => 'Συναισθήματα';
 
   @override
+  String get catNouns => 'Ουσιαστικά';
+
+  @override
+  String get catFunctions => 'Λειτουργικές λέξεις';
+
+  @override
+  String get catGrpNounPeople => 'Άνθρωποι';
+
+  @override
+  String get catGrpNounHome => 'Σπίτι';
+
+  @override
+  String get catGrpNounFood => 'Φαγητό';
+
+  @override
+  String get catGrpNounWork => 'Εργασία';
+
+  @override
+  String get catGrpNounLeisure => 'Ελεύθερος χρόνος';
+
+  @override
+  String get catGrpFuncNumbers => 'Αριθμοί';
+
+  @override
+  String get catGrpFuncTime => 'Ώρα';
+
+  @override
+  String get catGrpFuncDays => 'Ημέρες';
+
+  @override
+  String get catGrpFuncMonths => 'Μήνες';
+
+  @override
+  String get catGrpFuncSeasons => 'Εποχές';
+
+  @override
+  String get catGrpFuncColors => 'Χρώματα';
+
+  @override
+  String get catGrpFuncPrepositions => 'Προθέσεις';
+
+  @override
+  String get catGrpFuncQuestionWords => 'Ερωτηματικές λέξεις';
+
+  @override
+  String get catGrpFuncPossessives => 'Κτητικές λέξεις';
+
+  @override
   String get tensePast => 'Παρελθόν';
 
   @override

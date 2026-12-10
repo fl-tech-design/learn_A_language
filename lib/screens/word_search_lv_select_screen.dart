@@ -13,7 +13,7 @@ import 'word_search_screen.dart';
 /// (Ticket #77).
 ///
 /// Der Bildschirm bietet den globalen Wortpool („alle Kategorien“) und die
-/// sechs datengetriebenen Kategorien aus [courseWordCategories] als Auswahl;
+/// alle datengetriebenen Kategorien aus [courseWordCategories] als Auswahl;
 /// darunter wählt man die Schwierigkeit (3/6/9 Wörter, Engine unverändert).
 class WordSearchLvSelectScreen extends StatefulWidget {
   const WordSearchLvSelectScreen({super.key});

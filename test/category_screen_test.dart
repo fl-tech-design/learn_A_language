@@ -42,9 +42,21 @@ UserData _userData(String username, List<VocabEntry> words) => UserData(
 /// Ein Wort der Kategorie [cat]: bei Verben der erste Verb-Key (Person 0),
 /// bei Adjektiv-Kategorien (Ticket #91) die erste ID ihrer Gruppe.
 VocabEntry _categoryWord(WordCategory cat, {int level = 0}) {
-  final key = cat.isAdjectiveCategory
-      ? adjVocabKeyById('${cat.adjectiveGroup}_01')
-      : '${cat.verbKeys.first}_present_0';
+  final String key;
+  if (cat.isAdjectiveCategory) {
+    key = adjVocabKeyById('${cat.adjectiveGroup}_01');
+  } else if (cat.isNounCategory) {
+    key = nounVocabKeyById('${cat.nounGroup}_01');
+  } else if (cat.isFunctionCategory) {
+    // Ticket #98: das ID-Präfix weicht bei Functions vom Gruppennamen ab
+    // (`colors` -> `color`), deshalb über die Mapping-Tabelle.
+    final prefix = functionIdPrefixToGroup.entries
+        .firstWhere((e) => e.value == cat.functionGroup)
+        .key;
+    key = funcVocabKeyById('${prefix}_01');
+  } else {
+    key = '${cat.verbKeys.first}_present_0';
+  }
   return VocabEntry(
     key: key,
     word: 'beispiel',

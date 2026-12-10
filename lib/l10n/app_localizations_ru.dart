@@ -443,6 +443,54 @@ class AppLocalizationsRu extends AppLocalizations {
   String get catGrpFeelings => 'Чувства';
 
   @override
+  String get catNouns => 'Существительные';
+
+  @override
+  String get catFunctions => 'Служебные слова';
+
+  @override
+  String get catGrpNounPeople => 'Люди';
+
+  @override
+  String get catGrpNounHome => 'Дом';
+
+  @override
+  String get catGrpNounFood => 'Еда';
+
+  @override
+  String get catGrpNounWork => 'Работа';
+
+  @override
+  String get catGrpNounLeisure => 'Досуг';
+
+  @override
+  String get catGrpFuncNumbers => 'Числа';
+
+  @override
+  String get catGrpFuncTime => 'Время';
+
+  @override
+  String get catGrpFuncDays => 'Дни';
+
+  @override
+  String get catGrpFuncMonths => 'Месяцы';
+
+  @override
+  String get catGrpFuncSeasons => 'Времена года';
+
+  @override
+  String get catGrpFuncColors => 'Цвета';
+
+  @override
+  String get catGrpFuncPrepositions => 'Предлоги';
+
+  @override
+  String get catGrpFuncQuestionWords => 'Вопросительные слова';
+
+  @override
+  String get catGrpFuncPossessives => 'Притяжательные местоимения';
+
+  @override
   String get tensePast => 'Прошедшее';
 
   @override

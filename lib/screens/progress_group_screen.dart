@@ -114,10 +114,11 @@ class _ProgressGroupScreenState extends State<ProgressGroupScreen> {
         entries.where((e) => VocabManager.isInProgress(e.level)).length;
     final newCount = entries.where((e) => VocabManager.isNew(e.level)).length;
 
-    // Ticket #91: Adjektive haben weder Zeitformen noch Personen. Sie werden
-    // deshalb als flache Liste gezeigt (Sortierung nach ID-Nummer liefert
-    // getGroupWords), ohne Verb-Aufklappen und Zeiten-Überschriften.
-    if (category.isAdjectiveCategory) {
+    // Ticket #91/#98: Adjektive, Nomen und Funktionswörter haben weder
+    // Zeitformen noch Personen. Sie werden deshalb als flache Liste gezeigt
+    // (Sortierung nach ID-Nummer liefert getGroupWords), ohne Verb-Aufklappen
+    // und Zeiten-Überschriften.
+    if (category.isFlatCategory) {
       return ListView(
         padding: const EdgeInsets.all(AppTheme.contentPadding),
         children: [
