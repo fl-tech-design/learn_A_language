@@ -13,6 +13,7 @@ import '../managers/user_state.dart';
 import '../managers/user_manager.dart';
 import '../managers/vocab_queries.dart';
 import '../models/app_models.dart';
+import '../models/vocab_key.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/game_over_dialog.dart';
 import '../l10n/app_localizations.dart';
@@ -89,7 +90,10 @@ class _GameScreenState extends State<GameScreen> {
     }
 
     final lang = navState.resolveActiveLang(userState.userData);
-    final allWords = await vq.getReadWords(uname, langCode: lang);
+    // Ticket #102: Plural-Karten sind SRS-Karten und kein Turbo-Stoff.
+    final allWords = (await vq.getReadWords(uname, langCode: lang))
+        .where((e) => !isNounPluralKey(e.key))
+        .toList();
     if (allWords.isEmpty) {
       if (!mounted) return;
       setState(() {

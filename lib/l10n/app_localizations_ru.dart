@@ -509,6 +509,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get labPlural => 'Множественное число';
 
   @override
+  String get labBaseForm => 'Начальная форма';
+
+  @override
   String get labNewShort => 'Новое';
 
   @override

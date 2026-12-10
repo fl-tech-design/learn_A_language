@@ -1082,6 +1082,12 @@ abstract class AppLocalizations {
   /// **'Plural'**
   String get labPlural;
 
+  /// No description provided for @labBaseForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Base form'**
+  String get labBaseForm;
+
   /// No description provided for @labNewShort.
   ///
   /// In en, this message translates to:

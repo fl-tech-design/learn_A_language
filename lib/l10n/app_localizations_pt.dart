@@ -509,6 +509,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get labPlural => 'Plural';
 
   @override
+  String get labBaseForm => 'Forma base';
+
+  @override
   String get labNewShort => 'Nova';
 
   @override

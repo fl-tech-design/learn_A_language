@@ -508,6 +508,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get labPlural => 'Πληθυντικός';
 
   @override
+  String get labBaseForm => 'Βασικός τύπος';
+
+  @override
   String get labNewShort => 'Νέα';
 
   @override

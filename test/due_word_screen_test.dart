@@ -117,6 +117,23 @@ Future<void> _typeLetters(WidgetTester tester, String letters) async {
   }
 }
 void main() {
+  testWidgets('Plural-Karte: Lemma als Vorderseite, Label "Grundform"',
+      (tester) async {
+    await _pumpDueWordScreen(tester, [
+      _dueWord('npl_home_01', 'die Wohnungen', 'die Wohnung'),
+    ]);
+
+    // Vorderseite/Hinweis ist das Lemma; die Übersetzung ist der Plural.
+    expect(find.text('die Wohnung'), findsOneWidget);
+    expect(find.text('Grundform'), findsOneWidget);
+    expect(find.text('Übersetzung'), findsNothing);
+
+    // Rueckseite = Plural (Buchstaben-Eingabe).
+    await _typeLetters(tester, 'die Wohnungen');
+    expect(_isChecked(tester), isTrue);
+    expect(_answerPlain(tester).trim(), 'die Wohnungen');
+  });
+
   testWidgets('Niveau wird in der Abfrage angezeigt', (tester) async {
     await _pumpDueWordScreen(tester, [
       _dueWord('can_present_3', 'he/she/it can', 'er/sie/es kann', level: 2),

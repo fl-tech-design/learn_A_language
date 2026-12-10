@@ -531,6 +531,34 @@ class VocabManagerImpl implements VocabManager {
       vocabMap[key] = ve;
     }
 
+    // Ticket #102: Plural-Karten für bereits gelesene Nomen anlegen
+    // (Vorderseite = Lemma, Rückseite = Plural). Bewusst NICHT für neue Nomen
+    // (level 0) – sonst entstünden beim ersten Start Dutzende fällige Karten.
+    // Die Karte zählt nicht in der Kategorie-Zählung (`nounGroupOf` matcht
+    // `npl_`-Keys nicht); sie lebt im SRS-Pool. Pass 2 berechnet danach das
+    // erste Wiederholungsintervall.
+    final todayIso = DateTime.now().toIso8601String();
+    for (final tw in targetWordObjects.values) {
+      final plural = tw.plural;
+      final id = nounId(tw.key);
+      if (plural == null || id == null) continue;
+      final base = vocabMap[tw.key];
+      if (base == null || VocabManager.isNew(base.level)) continue;
+      final pluralKey = nounPluralKeyById(id);
+      if (vocabMap.containsKey(pluralKey)) continue;
+      vocabMap[pluralKey] = VocabEntry(
+        key: pluralKey,
+        word: plural, // SRS-Lösung (Buchstaben-Eingabe)
+        translation: tw.word, // Vorderseite/Hinweis: das Lemma
+        examples: tw.examples,
+        examplesNative: const [''],
+        level: 1,
+        status: 'seen',
+        lastReviewed: todayIso,
+      );
+      changed = true;
+    }
+
     // Pass 2: recalculate review_due for seen words
     for (final key in vocabMap.keys.toList()) {
       final ve = vocabMap[key]!;

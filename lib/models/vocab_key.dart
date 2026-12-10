@@ -116,6 +116,34 @@ String? nounGroupOf(String entryKey) {
   return parts.sublist(0, parts.length - 1).join('_');
 }
 
+// ── Plural-Karten (Ticket #102) ───────────────────────────────────────
+//
+// Die Plural-Karte ist KEIN eigenes Vokabel, sondern ein SRS-Kartentyp zum
+// Nomen: Vorderseite = Lemma (`noun_<id>`), Rückseite = Plural. Sie hat einen
+// eigenen Key-Namensraum (`npl_<id>`), damit der Basis-Key unverändert bleibt
+// und beide Karten koexistieren.
+
+/// Präfix aller Plural-Karten-Keys.
+const String nounPluralKeyPrefix = 'npl_';
+
+/// Key der Plural-Karte zu einer Nomen-ID, z. B. `npl_home_01`.
+String nounPluralKeyById(String id) => '$nounPluralKeyPrefix$id';
+
+/// true, wenn [entryKey] eine Plural-Karte (`npl_<id>`) ist.
+bool isNounPluralKey(String entryKey) =>
+    entryKey.startsWith(nounPluralKeyPrefix);
+
+/// ID einer Plural-Karte ohne Präfix; `null` für andere Keys.
+String? nounPluralId(String entryKey) => isNounPluralKey(entryKey)
+    ? entryKey.substring(nounPluralKeyPrefix.length)
+    : null;
+
+/// Basis-Nomen-Key (`noun_<id>`) einer Plural-Karte; `null` sonst.
+String? nounPluralBaseKey(String entryKey) {
+  final id = nounPluralId(entryKey);
+  return id == null ? null : nounVocabKeyById(id);
+}
+
 // ── Funktionswörter (Ticket #98) ──────────────────────────────────────
 //
 // Funktionswörter (`numbers`, `time`, `days`, `months`, `seasons`, `colors`,
@@ -169,4 +197,7 @@ String? funcGroupOf(String entryKey) {
 /// Gruppe landen (`noun`, `func`, …) und die Runden verfälschen – sie werden
 /// deshalb wie Adjektive ausgeschlossen (Ticket #90/#98).
 bool isNonConjugationKey(String entryKey) =>
-    isAdjectiveKey(entryKey) || isNounKey(entryKey) || isFunctionKey(entryKey);
+    isAdjectiveKey(entryKey) ||
+    isNounKey(entryKey) ||
+    isFunctionKey(entryKey) ||
+    isNounPluralKey(entryKey);

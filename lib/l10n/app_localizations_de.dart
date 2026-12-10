@@ -510,6 +510,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get labPlural => 'Plural';
 
   @override
+  String get labBaseForm => 'Grundform';
+
+  @override
   String get labNewShort => 'Neu';
 
   @override

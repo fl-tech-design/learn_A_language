@@ -9,6 +9,7 @@ import '../managers/navigation_state.dart';
 import '../managers/user_state.dart';
 import '../managers/vocab_queries.dart';
 import '../models/app_models.dart';
+import '../models/vocab_key.dart';
 import '../widgets/app_widgets.dart';
 import '../l10n/app_localizations.dart';
 
@@ -375,7 +376,12 @@ class _DueWordScreenState extends State<DueWordScreen> {
                             fontSize: AppTheme.infFontSize,
                             color: Colors.white60)),
                     SizedBox(height: gapMedium),
-                    Text(l10n.translationLabel,
+                    // Ticket #102: Bei Plural-Karten ist das Lemma die
+                    // Vorderseite – dann „Grundform" statt „Übersetzung".
+                    Text(
+                        isNounPluralKey(word.key)
+                            ? l10n.labBaseForm
+                            : l10n.translationLabel,
                         style: const TextStyle(
                             fontSize: AppTheme.infFontSize,
                             color: Colors.white60)),
