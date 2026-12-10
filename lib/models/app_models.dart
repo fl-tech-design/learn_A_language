@@ -13,6 +13,13 @@ class VocabEntry {
   final String? lastReviewed; // ISO8601
   final String? reviewDue; // date string or null
 
+  /// Vollständige Pluralform inklusive Artikel (nur Nomen, Ticket #99).
+  /// `null` = kein Plural (z. B. „das Wasser").
+  final String? plural;
+
+  /// Hinweistext aus den Daten (z. B. „meist Singular", Ticket #99).
+  final String? note;
+
   VocabEntry({
     required this.key,
     required this.word,
@@ -23,6 +30,8 @@ class VocabEntry {
     this.status = 'new',
     this.lastReviewed,
     this.reviewDue,
+    this.plural,
+    this.note,
   });
 
   factory VocabEntry.fromJson(String key, Map<String, dynamic> json) {
@@ -36,6 +45,8 @@ class VocabEntry {
       status: json['status']?.toString() ?? 'new',
       lastReviewed: json['last_reviewed']?.toString(),
       reviewDue: json['review_due']?.toString(),
+      plural: json['plural']?.toString(),
+      note: json['note']?.toString(),
     );
   }
 
@@ -49,6 +60,8 @@ class VocabEntry {
       'status': status,
       'last_reviewed': lastReviewed,
       'review_due': reviewDue,
+      if (plural != null) 'plural': plural,
+      if (note != null) 'note': note,
     };
   }
 
@@ -62,8 +75,12 @@ class VocabEntry {
     String? status,
     String? lastReviewed,
     String? reviewDue,
+    String? plural,
+    String? note,
     bool clearLastReviewed = false,
     bool clearReviewDue = false,
+    bool clearPlural = false,
+    bool clearNote = false,
   }) {
     return VocabEntry(
       key: key ?? this.key,
@@ -76,6 +93,8 @@ class VocabEntry {
       lastReviewed:
           clearLastReviewed ? null : (lastReviewed ?? this.lastReviewed),
       reviewDue: clearReviewDue ? null : (reviewDue ?? this.reviewDue),
+      plural: clearPlural ? null : (plural ?? this.plural),
+      note: clearNote ? null : (note ?? this.note),
     );
   }
 }

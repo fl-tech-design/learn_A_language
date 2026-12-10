@@ -506,6 +506,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get colLevel => 'Уровень';
 
   @override
+  String get labPlural => 'Множественное число';
+
+  @override
   String get labNewShort => 'Новое';
 
   @override

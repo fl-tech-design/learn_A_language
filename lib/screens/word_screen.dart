@@ -10,6 +10,7 @@ import '../managers/navigation_state.dart';
 import '../managers/user_state.dart';
 import '../managers/vocab_queries.dart';
 import '../models/app_models.dart';
+import '../models/vocab_key.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
 import '../dialogs/limit_dialog.dart';
@@ -308,6 +309,16 @@ class _WordScreenState extends State<WordScreen> {
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontSize: AppTheme.lblFontSize, color: Colors.white70)),
+          // Nomen (Ticket #99): Pluralzeile direkt unter dem Lemma. `null`
+          // wird als „—" gezeigt, damit der Bereich nicht leer bleibt.
+          if (isNounKey(word.key))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${l10n.labPlural}: ${word.plural ?? '—'}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: AppTheme.infFontSize, color: Colors.white60)),
+            ),
           if (_hasAudioWord)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -335,6 +346,18 @@ class _WordScreenState extends State<WordScreen> {
                       style: const TextStyle(
                           fontSize: AppTheme.infFontSize,
                           color: Colors.white60))),
+          // Ticket #99: `note` als kleiner Hinweis unter den Beispielsätzen –
+          // nur bei vorhandenem Text (Adjektive/Verben haben meist keine).
+          if ((word.note ?? '').isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(word.note ?? '',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: AppTheme.infFontSize,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.white60)),
+            ),
           const SizedBox(height: 8),
           Text(l10n.labLevel(word.level),
               textAlign: TextAlign.center,

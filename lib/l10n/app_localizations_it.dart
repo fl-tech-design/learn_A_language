@@ -505,6 +505,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get colLevel => 'Livello';
 
   @override
+  String get labPlural => 'Plurale';
+
+  @override
   String get labNewShort => 'Nuova';
 
   @override

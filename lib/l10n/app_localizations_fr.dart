@@ -506,6 +506,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get colLevel => 'Niveau';
 
   @override
+  String get labPlural => 'Pluriel';
+
+  @override
   String get labNewShort => 'Nouveau';
 
   @override

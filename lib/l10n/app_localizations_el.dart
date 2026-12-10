@@ -505,6 +505,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get colLevel => 'Επίπεδο';
 
   @override
+  String get labPlural => 'Πληθυντικός';
+
+  @override
   String get labNewShort => 'Νέα';
 
   @override

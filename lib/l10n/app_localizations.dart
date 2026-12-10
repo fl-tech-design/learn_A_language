@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Level'**
   String get colLevel;
 
+  /// No description provided for @labPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'Plural'**
+  String get labPlural;
+
   /// No description provided for @labNewShort.
   ///
   /// In en, this message translates to:

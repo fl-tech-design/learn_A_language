@@ -188,6 +188,7 @@
   "tenseFuture": "Future",
   "colWord": "Word",
   "colLevel": "Level",
+  "labPlural": "Plural",
   "labNewShort": "New",
   "labDueShort": "Due",
   "labLearnedShort": "Learned",

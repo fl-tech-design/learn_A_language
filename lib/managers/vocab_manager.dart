@@ -333,6 +333,9 @@ class VocabManagerImpl implements VocabManager {
         translation: nativeWords[tw.key] ?? tw.translation,
         examples: tw.examples,
         examplesNative: nativeExamples[tw.key] ?? [''],
+        // Nomen (Ticket #99): Plural und Hinweis mit übernehmen.
+        plural: tw.plural,
+        note: tw.note,
       );
       changed = true;
     }
@@ -509,6 +512,20 @@ class VocabManagerImpl implements VocabManager {
             changed = true;
           }
         }
+      }
+
+      // plural/note sync from target dictionary (Ticket #99). Nomen-Packs
+      // tragen die Felder, Adjektive/Verben liefern `null` – dann werden
+      // vorhandene Altwerte entfernt (clear-Plural/clear-Note).
+      final tw = targetWordObjects[key];
+      if (tw != null && (ve.plural != tw.plural || ve.note != tw.note)) {
+        ve = ve.copyWith(
+          plural: tw.plural,
+          note: tw.note,
+          clearPlural: tw.plural == null,
+          clearNote: tw.note == null,
+        );
+        changed = true;
       }
 
       vocabMap[key] = ve;
