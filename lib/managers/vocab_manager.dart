@@ -92,7 +92,8 @@ class VocabManagerImpl implements VocabManager {
     return _fileService.loadLanguageDictFromDir(langCode, category: category);
   }
 
-  /// Lädt die Wörter ALLER [dictCategories] einer Sprache (Verben + Adjektive).
+  /// Lädt die Wörter ALLER [dictCategories] einer Sprache
+  /// (Verben + Adjektive + Nomen + Funktionswörter).
   ///
   /// Eine fehlende Kategorie ist der Normalfall (z. B. Packs ohne Adjektivdatei)
   /// und liefert keine Wörter – kein Fehler.
@@ -118,6 +119,12 @@ class VocabManagerImpl implements VocabManager {
           data.containsKey('comparative') ||
           data.containsKey('superlative'));
 
+  /// true, wenn [id] ein bekanntes Funktionswort-ID-Präfix trägt
+  /// (`num_01`, `weekday_01`, …) – Fallback, wenn die Kategorie-Metadaten der
+  /// Sammeldatei fehlen (Ticket #98).
+  static bool _isFunctionEntryId(dynamic id) =>
+      id is String && funcGroupOf(funcVocabKeyById(id)) != null;
+
   /// Beispielsätze eines Adjektiv-Eintrags; `['']` = keine Beispiele.
   static List<String> _examplesOf(dynamic value) {
     if (value is List) {
@@ -135,8 +142,60 @@ class VocabManagerImpl implements VocabManager {
       Map<String, dynamic> languageDict) {
     final words = <LangDictWord>[];
 
+    // Kategorie-Metadaten einer Sammeldatei (`{"category": "nouns", ...}`,
+    // Ticket #98). Adjektive (`{lemma: eintrag}`) und Verben (Einzeldateien)
+    // führen dieses Feld nicht.
+    final metaCategory = languageDict['category']?.toString();
+
     void recurse(dynamic data, String currentKey) {
       if (data is Map<String, dynamic>) {
+        // Nomen (Ticket #98): `entries[]` mit id/group/word/plural/note.
+        // Key = `noun_<id>` (sprachunabhängig, analog `adj_<id>`). Der Zweig
+        // MUSS vor `_isAdjectiveEntry` stehen – Nomen führen ebenfalls
+        // `word` + `group` und würden sonst als Adjektiv einsortiert.
+        // Fallback ohne Kategorie-Metadaten: das `plural`-Feld ist der
+        // zuverlässige Marker (immer vorhanden, ggf. `null`).
+        if (data.containsKey('word') &&
+            (metaCategory == 'nouns' || data.containsKey('plural'))) {
+          final rawWord = data['word']?.toString().trim() ?? '';
+          if (rawWord.isNotEmpty) {
+            final rawId = data['id']?.toString().trim() ?? '';
+            final id = rawId.isNotEmpty ? rawId : currentKey.split('/').last;
+            words.add(LangDictWord(
+              key: nounVocabKeyById(id),
+              word: rawWord,
+              // Kurssprach-Form wie bei Adjektiven (#91); die Übersetzung
+              // bezieht `initVocabForUser` aus der Muttersprach-Datei.
+              translation: rawWord,
+              examples: _examplesOf(data['examples']),
+              plural: data['plural']?.toString(),
+              note: data['note']?.toString(),
+            ));
+            return;
+          }
+        }
+
+        // Funktionswörter (Ticket #98): `entries[]` mit id/group/word/note
+        // (kein `plural`). Key = `func_<id>`; die Gruppe kommt aus der
+        // expliziten ID-Präfix-Tabelle (`color_01` -> `colors`).
+        // Fallback ohne Kategorie-Metadaten: bekanntes ID-Präfix.
+        if (data.containsKey('word') &&
+            (metaCategory == 'functions' || _isFunctionEntryId(data['id']))) {
+          final rawWord = data['word']?.toString().trim() ?? '';
+          if (rawWord.isNotEmpty) {
+            final rawId = data['id']?.toString().trim() ?? '';
+            final id = rawId.isNotEmpty ? rawId : currentKey.split('/').last;
+            words.add(LangDictWord(
+              key: funcVocabKeyById(id),
+              word: rawWord,
+              translation: rawWord,
+              examples: _examplesOf(data['examples']),
+              note: data['note']?.toString(),
+            ));
+            return;
+          }
+        }
+
         // Adjektiv-Schema (Ticket #90/#91): `word` + adjektivtypische Felder.
         // Key = `adj_<id>` (ohne Zeitform/Person); `id` ist die
         // sprachunabhängige Kennung aus den Daten (`size_01`). Fehlt sie
@@ -158,6 +217,10 @@ class VocabManagerImpl implements VocabManager {
             // Übersetzung leer und eine leere Eingabe galt als richtig.
             translation: lemma,
             examples: _examplesOf(data['examples']),
+            // Optional in den Daten (Ticket #98/#101): Adjektive führen sie
+            // normalerweise nicht, einzelne Packs (z. B. el) nutzen `note`.
+            plural: data['plural']?.toString(),
+            note: data['note']?.toString(),
           ));
           return;
         }

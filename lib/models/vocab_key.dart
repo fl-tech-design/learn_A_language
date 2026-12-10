@@ -82,3 +82,81 @@ String? adjGroupOf(String entryKey) {
 /// Laufende Nummer eines Adjektiv-Keys `adj_<group>_<nr>` (0, wenn keine –
 /// z. B. bei Alt-Keys). Dient der stabilen Sortierung innerhalb der Gruppe.
 int adjNumber(String entryKey) => int.tryParse(entryKey.split('_').last) ?? 0;
+
+// ── Nomen (Ticket #98) ────────────────────────────────────────────────
+//
+// Nomen nutzen wie Adjektive eine SPRACHUNABHÄNGIGE ID aus den Daten
+// (`people_01`, `home_01`, …). Kurs- und Muttersprach-Datei enthalten denselben
+// Key, damit `initVocabForUser` die Übersetzung zuordnen kann. Die ID-Präfixe
+// der Nomen entsprechen genau den Gruppennamen (`people_01` -> `people`), die
+// Gruppe ist deshalb – wie bei `adjGroupOf` – aus dem Key ableitbar.
+
+/// Präfix aller Nomen-Vocab-Keys.
+const String nounKeyPrefix = 'noun_';
+
+/// Vocab-Key eines Nomens aus seiner sprachunabhängigen ID,
+/// z. B. `nounVocabKeyById('home_01')` -> `noun_home_01`.
+String nounVocabKeyById(String id) => '$nounKeyPrefix$id';
+
+/// true, wenn [entryKey] ein Nomen-Key (`noun_<id>`) ist.
+bool isNounKey(String entryKey) => entryKey.startsWith(nounKeyPrefix);
+
+/// ID eines Nomen-Keys ohne Präfix; `null` für Nicht-Nomen-Keys.
+String? nounId(String entryKey) => isNounKey(entryKey)
+    ? entryKey.substring(nounKeyPrefix.length)
+    : null;
+
+/// Gruppe eines Nomen-Keys (`people`, `home`, `food`, `work`, `leisure`) –
+/// `null` für Nicht-Nomen und für IDs ohne Gruppensegment.
+String? nounGroupOf(String entryKey) {
+  final id = nounId(entryKey);
+  if (id == null) return null;
+  final parts = id.split('_');
+  if (parts.length < 2) return null;
+  return parts.sublist(0, parts.length - 1).join('_');
+}
+
+// ── Funktionswörter (Ticket #98) ──────────────────────────────────────
+//
+// Funktionswörter (`numbers`, `time`, `days`, `months`, `seasons`, `colors`,
+// `prepositions`, `question_words`, `possessives`) nutzen ebenfalls eine
+// sprachunabhängige ID (`num_01`, `weekday_01`, …). Anders als bei Nomen weicht
+// das ID-Präfix hier vom Gruppennamen ab (`color_01` -> `colors`,
+// `weekday_01` -> `days`, `qword_01` -> `question_words`). Die Zuordnung steht
+// deshalb explizit in [functionIdPrefixToGroup] – abgeleitet aus den Daten.
+
+/// Präfix aller Funktionswort-Vocab-Keys.
+const String functionKeyPrefix = 'func_';
+
+/// ID-Präfix der Daten -> Gruppenname (`group`-Feld) der Funktionswörter.
+const Map<String, String> functionIdPrefixToGroup = {
+  'num': 'numbers',
+  'time': 'time',
+  'weekday': 'days',
+  'month': 'months',
+  'season': 'seasons',
+  'color': 'colors',
+  'prep': 'prepositions',
+  'qword': 'question_words',
+  'poss': 'possessives',
+};
+
+/// Vocab-Key eines Funktionsworts aus seiner sprachunabhängigen ID,
+/// z. B. `funcVocabKeyById('num_02')` -> `func_num_02`.
+String funcVocabKeyById(String id) => '$functionKeyPrefix$id';
+
+/// true, wenn [entryKey] ein Funktionswort-Key (`func_<id>`) ist.
+bool isFunctionKey(String entryKey) => entryKey.startsWith(functionKeyPrefix);
+
+/// ID eines Funktionswort-Keys ohne Präfix; `null` für andere Keys.
+String? funcId(String entryKey) => isFunctionKey(entryKey)
+    ? entryKey.substring(functionKeyPrefix.length)
+    : null;
+
+/// Gruppe eines Funktionswort-Keys (`numbers`, `days`, …) – `null` für andere
+/// Keys und für unbekannte ID-Präfixe.
+String? funcGroupOf(String entryKey) {
+  final id = funcId(entryKey);
+  if (id == null || id.isEmpty) return null;
+  return functionIdPrefixToGroup[id.split('_').first];
+}

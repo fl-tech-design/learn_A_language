@@ -64,4 +64,13 @@ const List<String> dictLevelTokens = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 ///
 /// Reihenfolge = Ladereihenfolge. Fehlende Kategorien (z. B. Packs ohne
 /// Adjektivdatei) sind der Normalfall und liefern keine Wörter.
-const List<String> dictCategories = ['verbs', 'adjectives'];
+///
+/// Nomen und Funktionswörter (Ticket #98) liegen in denselben Pack-Strukturen
+/// (`language_dict/<lang>/<lang>_nouns/<lang>_nouns_a1.json` bzw.
+/// `…_functions_a1.json`) und werden dadurch automatisch mitgeladen.
+const List<String> dictCategories = [
+  'verbs',
+  'adjectives',
+  'nouns',
+  'functions',
+];

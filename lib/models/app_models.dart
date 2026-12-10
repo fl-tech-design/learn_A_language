@@ -78,12 +78,16 @@ class VocabEntry {
       reviewDue: clearReviewDue ? null : (reviewDue ?? this.reviewDue),
     );
   }
+}
 
-  static List<String> _parseStringList(dynamic value) {
-    if (value == null) return [''];
-    if (value is List) return value.map((e) => e.toString()).toList();
-    return [value.toString()];
-  }
+/// Liest ein `examples`-Feld tolerant in eine String-Liste.
+///
+/// `null` (Feld fehlt) wird zu `['']` – wie bisher, damit die UI nie auf einen
+/// leeren Index zugreift.
+List<String> _parseStringList(dynamic value) {
+  if (value == null) return [''];
+  if (value is List) return value.map((e) => e.toString()).toList();
+  return [value.toString()];
 }
 
 /// Day streak tracking for a user.
@@ -155,18 +159,54 @@ class AnswerCheckResult {
 }
 
 /// A word extracted from a language dictionary JSON file.
+///
+/// Bildet Verben, Adjektive, Nomen und Funktionswörter ab. Die Felder
+/// `plural` und `note` sind optional (Ticket #98): Adjektive/Verben führen sie
+/// nicht, Nomen dürfen `"plural": null` haben – beides ist gültig.
 class LangDictWord {
   final String key;
   final String word;
   final String translation;
   final List<String> examples;
 
+  /// Vollständige Pluralform inklusive Artikel (nur Nomen, z. B.
+  /// „die Wohnungen"). `null` = kein Plural (z. B. „das Wasser").
+  final String? plural;
+
+  /// Hinweistext aus den Daten (z. B. „meist Singular", „no article").
+  final String? note;
+
   const LangDictWord({
     required this.key,
     required this.word,
     required this.translation,
     this.examples = const [],
+    this.plural,
+    this.note,
   });
+
+  /// Baut einen Eintrag aus einem Wörterbuch-JSON (Ticket #98).
+  ///
+  /// Fehlende oder `null`-Felder sind der Normalfall (Adjektive/Verben ohne
+  /// `plural`/`note`) und liefern `null` statt eines Fehlers.
+  factory LangDictWord.fromJson(String key, Map<String, dynamic> json) {
+    return LangDictWord(
+      key: key,
+      word: json['word']?.toString() ?? '',
+      translation: json['translation']?.toString() ?? '',
+      examples: _parseStringList(json['examples']),
+      plural: json['plural']?.toString(),
+      note: json['note']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'word': word,
+        'translation': translation,
+        'examples': examples,
+        if (plural != null) 'plural': plural,
+        if (note != null) 'note': note,
+      };
 }
 
 /// Data model for user data stored in data_{username}.json.
