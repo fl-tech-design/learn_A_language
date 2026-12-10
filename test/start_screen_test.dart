@@ -28,21 +28,21 @@ Widget _app({
   required DataState dataState,
   required NavigationState navState,
   PackManager? packManager,
+  UserState? userState,
 }) {
   // Standard: Deutsch + Englisch bereits installiert (kein Erststart-Banner,
   // „Neue Kurse“ zeigt diese Sprachen als installiert an). Pro Test kann ein
   // eigener (z. B. leerer) Fake gesetzt werden.
   final pack = packManager ?? FakePackManager(installed: const {'de', 'en'});
+  // Eingeloggter UserState (mit mLang) kann vorab übergeben werden – nötig für
+  // die Muttersprachen-Tests (Ticket #104), da `login` die UserData lädt.
+  final user = userState ??
+      UserState(userManager: userManager, vocabManager: vocabManager);
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<DataState>.value(value: dataState),
       ChangeNotifierProvider<NavigationState>.value(value: navState),
-      ChangeNotifierProvider<UserState>.value(
-        value: UserState(
-          userManager: userManager,
-          vocabManager: vocabManager,
-        ),
-      ),
+      ChangeNotifierProvider<UserState>.value(value: user),
       Provider<VocabQueries>.value(value: VocabQueriesImpl(userManager)),
       Provider<PackManager>.value(value: pack),
     ],
@@ -90,13 +90,12 @@ void _seedAlice(FakeUserManager um) {
       'alice',
       {
         'w1_new': _vocab('w1_new'),
-        'w2_due': _vocab('w2_due',
-            level: 1, status: 'seen', reviewDue: '2020-01-01'),
+        'w2_due':
+            _vocab('w2_due', level: 1, status: 'seen', reviewDue: '2020-01-01'),
         'w3_seen': _vocab('w3_seen',
             level: 1, status: 'seen', reviewDue: '2999-01-01'),
         'w4_learned': _vocab('w4_learned', level: 8, status: 'seen'),
-        'w5_edge': _vocab('w5_edge',
-            level: 1, reviewDue: '2020-01-01'),
+        'w5_edge': _vocab('w5_edge', level: 1, reviewDue: '2020-01-01'),
       },
       dayStreak: const DayStreak(current: 3, longest: 5),
     ),
@@ -276,12 +275,16 @@ void main() {
     final dataState = DataState(fs);
     await dataState.loadAppData();
     final navState = NavigationState();
+    final vm = FakeVocabManager();
+    final userState = UserState(userManager: um, vocabManager: vm);
+    await userState.login('carol'); // lädt mLang 'de' (Ticket #104)
 
     await tester.pumpWidget(_app(
       userManager: um,
-      vocabManager: FakeVocabManager(),
+      vocabManager: vm,
       dataState: dataState,
       navState: navState,
+      userState: userState,
     ));
     await tester.pumpAndSettle();
 
@@ -293,7 +296,14 @@ void main() {
     // Hinzufügen an – es wird weiterhin nichts vorausgewählt.
     expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
     expect(find.text('Englisch'), findsOneWidget);
-    expect(find.text('Deutsch'), findsOneWidget);
+
+    // Ticket #104: Die Muttersprache (Deutsch) ist nicht mehr auswählbar und
+    // erscheint als eigene Zeile ohne Level und ohne Deinstallieren.
+    expect(find.text('Deutsch · Muttersprache'), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget); // nur Englisch
+    await tester.tap(find.text('Deutsch · Muttersprache'));
+    await tester.pumpAndSettle();
+    expect(find.text('A1'), findsNothing);
   });
 
   testWidgets('zeigt den Installations-Schritttext links neben dem Spinner',
@@ -337,19 +347,23 @@ void main() {
     expect(pack.installCalls, hasLength(1));
   });
 
-  testWidgets('Update-Button nur für veraltete Packs, nach Update entfernt',
+  testWidgets(
+      'Auto-Update: nur die Muttersprache wird automatisch aktualisiert',
       (tester) async {
     _useLandscapeSize(tester);
-    // Der vorherige Test filtert den globalen Kurskatalog über
-    // refreshAvailableCourses (Fake-Dicts leer) – hier zurücksetzen, damit
-    // die installierten Sprachen als Sprachgruppen sichtbar sind.
+    // Globalen Kurskatalog auf alle Sprachen setzen, damit die installierten
+    // Sprachen als Sprachgruppen sichtbar sind.
     refreshAvailableCourses(
         const {'de', 'en', 'fr', 'es', 'ru', 'el', 'it', 'pt'});
     final um = FakeUserManager();
-    _seedAlice(um);
-    final dataState = DataState(FakeFileService(store: _appDataStore()));
+    um.seed('dora', _userData('dora', const {}));
+    final dataState =
+        DataState(FakeFileService(store: _appDataStore(logged: 'dora')));
     await dataState.loadAppData();
     final navState = NavigationState();
+    final vm = FakeVocabManager();
+    final userState = UserState(userManager: um, vocabManager: vm);
+    await userState.login('dora'); // Muttersprache 'de'
     final pack = FakePackManager(
       installed: const {'de', 'en'},
       installedVersions: const {'de': '1.0.0', 'en': '1.1.0'},
@@ -358,24 +372,66 @@ void main() {
 
     await tester.pumpWidget(_app(
       userManager: um,
-      vocabManager: FakeVocabManager(),
+      vocabManager: vm,
       dataState: dataState,
       navState: navState,
       packManager: pack,
+      userState: userState,
     ));
     await tester.pumpAndSettle();
 
-    // Nur die veraltete Sprache (de) zeigt den Update-Button; die Gruppe ist
-    // sichtbar (deutsche Sprachbezeichnung im Header).
-    expect(find.text('Deutsch'), findsWidgets);
+    // Ticket #104: Das Muttersprachen-Paket wurde automatisch aktualisiert.
+    expect(pack.installCount, 1);
+    expect(pack.updatable, isEmpty);
+    expect(find.text('Deutsch · Muttersprache'), findsOneWidget);
+    expect(find.text('Aktualisieren'), findsNothing);
+
+    // SnackBar-Timer abwarten, damit am Testende kein Timer offen ist.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+      'Update-Button für Nicht-Muttersprache bleibt manuell, nach Update entfernt',
+      (tester) async {
+    _useLandscapeSize(tester);
+    refreshAvailableCourses(
+        const {'de', 'en', 'fr', 'es', 'ru', 'el', 'it', 'pt'});
+    final um = FakeUserManager();
+    um.seed('dora', _userData('dora', const {}));
+    final dataState =
+        DataState(FakeFileService(store: _appDataStore(logged: 'dora')));
+    await dataState.loadAppData();
+    final navState = NavigationState();
+    final vm = FakeVocabManager();
+    final userState = UserState(userManager: um, vocabManager: vm);
+    await userState.login('dora'); // Muttersprache 'de'
+    final pack = FakePackManager(
+      installed: const {'de', 'en'},
+      installedVersions: const {'de': '1.1.0', 'en': '1.0.0'},
+      updatable: const {'en'},
+    );
+
+    await tester.pumpWidget(_app(
+      userManager: um,
+      vocabManager: vm,
+      dataState: dataState,
+      navState: navState,
+      packManager: pack,
+      userState: userState,
+    ));
+    await tester.pumpAndSettle();
+
+    // Nicht-Muttersprachen werden NICHT automatisch aktualisiert.
+    expect(pack.installCount, 0);
     expect(find.text('Aktualisieren'), findsOneWidget);
 
+    // Manuelles Update über den Button der englischen Sprachgruppe.
     await tester.tap(find.text('Aktualisieren'));
     await tester.pumpAndSettle();
 
     expect(pack.installCount, 1);
-    // Der Fake entfernt beim Install die betroffene Sprache aus `updatable` –
-    // damit ist belegt, dass genau "de" aktualisiert wurde.
+    // Der Fake entfernt beim Install die betroffene Sprache aus `updatable`.
     expect(pack.updatable, isEmpty);
     // Nach dem Update ist der Hinweis weg.
     expect(find.text('Aktualisieren'), findsNothing);

@@ -47,9 +47,9 @@ class _StartScreenState extends State<StartScreen> {
   final Map<String, PackInstallStep> _packInstallSteps = {};
 
   /// Zuletzt behandelte Muttersprache (Skip-Guard): jede Muttersprache wird pro
-  /// Sitzung bzw. pro User-Wechsel GENAU EINMAL geprüft/installiert – verhindert
-  /// Doppel-Downloads bei Rebuilds/Mehrfach-Triggers.
-  String? _autoInstallHandledLang;
+  /// Sitzung bzw. pro User-Wechsel GENAU EINMAL geprüft (Install + Update) –
+  /// verhindert Doppel-Downloads bei Rebuilds/Mehrfach-Triggers.
+  String? _autoMaintainHandledLang;
 
   @override
   void didChangeDependencies() {
@@ -63,9 +63,9 @@ class _StartScreenState extends State<StartScreen> {
       _updateCheckStarted = true;
       _checkPackUpdates();
     }
-    // Muttersprache des eingeloggten Users (falls vorhanden) automatisch
-    // installieren – nur wenn deren Sprachpaket noch fehlt, im Hintergrund.
-    _autoInstallMotherTongue();
+    // Muttersprache des eingeloggten Users (falls vorhanden) im Hintergrund
+    // pflegen: fehlendes Paket installieren bzw. veraltetes aktualisieren.
+    _autoMaintainMotherTongue();
   }
 
   /// Lädt die installierten Sprachpakete (Marker-basiert, ohne Netzwerk).
@@ -85,31 +85,40 @@ class _StartScreenState extends State<StartScreen> {
     setState(() => _updatablePacks = updates);
   }
 
-  /// Installiert die Muttersprache des eingeloggten Users automatisch, wenn ihr
-  /// Sprachpaket noch NICHT installiert ist. Läuft im Hintergrund und blockiert
-  /// den Start-/Login-Flow nicht.
+  /// Pflegt das Sprachpaket der Muttersprache des eingeloggten Users im
+  /// Hintergrund: fehlt es, wird es installiert; ist es veraltet, wird es
+  /// aktualisiert (Ticket #104). Nur die Muttersprache wird automatisch
+  /// aktualisiert – alle anderen Packs zeigen weiterhin nur den Update-Button.
   ///
-  /// Wichtige Regeln (Ticket #68, nächste Runde):
+  /// Wichtige Regeln (Ticket #68, #104):
   /// - Ohne eingeloggten User bzw. ohne bekannte Muttersprache passiert NICHTS
   ///   (kein Download vor der Registrierung).
-  /// - bereits installierte Pakete bleiben unangetastet (auch nach App-Update:
-  ///   installierte Packs liegen im App-Speicher und werden beim Update nie
-  ///   erneut heruntergeladen).
-  /// - pro Muttersprache genau einmal prüfen (Skip-Guard [_autoInstallHandledLang]).
-  Future<void> _autoInstallMotherTongue() async {
+  /// - Bereits installierte Pakete werden nicht neu heruntergeladen, außer das
+  ///   Manifest bietet eine neuere Version der Muttersprache an.
+  /// - pro Muttersprache genau einmal prüfen
+  ///   (Skip-Guard [_autoMaintainHandledLang]).
+  Future<void> _autoMaintainMotherTongue() async {
     if (_busyPackCode != null) return;
     final userState = context.read<UserState>();
     final mLang = userState.userData?.mLang;
     if (mLang == null || mLang.isEmpty) return;
-    if (_autoInstallHandledLang == mLang) return; // schon behandelt
-    _autoInstallHandledLang = mLang;
+    if (_autoMaintainHandledLang == mLang) return; // schon behandelt
+    _autoMaintainHandledLang = mLang;
 
-    final installed = await context.read<PackManager>().installedPacks();
+    final packManager = context.read<PackManager>();
+    final installed = await packManager.installedPacks();
     if (!mounted) return;
     setState(() => _installedPacks = installed);
-    if (installed.contains(mLang)) return; // schon installiert → nichts tun
 
-    // Muttersprache fehlt → einmalig im Hintergrund installieren.
+    if (!installed.contains(mLang)) {
+      // Muttersprache fehlt → einmalig im Hintergrund installieren.
+      await _installPack(mLang);
+      return;
+    }
+
+    // Installiert: nur die Muttersprache automatisch aktuell halten.
+    final updates = await packManager.packsWithUpdates();
+    if (!mounted || !updates.contains(mLang)) return;
     await _installPack(mLang);
   }
 
@@ -344,6 +353,9 @@ class _StartScreenState extends State<StartScreen> {
     // Alle potenziellen Kurssprachen (inkl. noch nicht installierter Packs).
     final allLangCodes = List<String>.of(courseCandidateCodes)
       ..sort((a, b) => courseLanguageName(a).compareTo(courseLanguageName(b)));
+    // Ticket #104: Die Muttersprache ist kein auswählbares Lernziel (kein
+    // de-de) – sie erscheint als eigene, nicht klickbare Zeile.
+    final motherTongue = userState.userData?.mLang;
 
     return Scaffold(
       body: Column(
@@ -410,6 +422,7 @@ class _StartScreenState extends State<StartScreen> {
                             _NewLanguagesSection(
                               courses: newCourses,
                               allLangCodes: allLangCodes,
+                              motherTongue: motherTongue,
                               installedCodes: _installedPacks,
                               updatableCodes: _updatablePacks,
                               busyCode: _busyPackCode,
@@ -466,6 +479,7 @@ class _StartScreenState extends State<StartScreen> {
                                   child: _NewLanguagesSection(
                                     courses: newCourses,
                                     allLangCodes: allLangCodes,
+                                    motherTongue: motherTongue,
                                     installedCodes: _installedPacks,
                                     updatableCodes: _updatablePacks,
                                     busyCode: _busyPackCode,
@@ -912,10 +926,16 @@ class _CourseDetailView extends StatelessWidget {
   }
 }
 
-/// Section showing available new language courses, grouped by language with foldable levels.
+/// Section showing available new language courses, grouped by language with
+/// foldable levels. Die Muttersprache ist kein auswählbares Lernziel und
+/// erscheint als eigene, nicht klickbare Zeile (Ticket #104).
 class _NewLanguagesSection extends StatelessWidget {
   final List<LanguageCourse> courses;
   final List<String> allLangCodes;
+
+  /// Sprachcode der Muttersprache (nicht auswählbar, Paket bleibt Pflicht).
+  final String? motherTongue;
+
   final Set<String> installedCodes;
 
   /// Installierte Sprachen, für die eine neuere Pack-Version vorliegt.
@@ -935,6 +955,7 @@ class _NewLanguagesSection extends StatelessWidget {
   const _NewLanguagesSection({
     required this.courses,
     required this.allLangCodes,
+    required this.motherTongue,
     required this.installedCodes,
     required this.updatableCodes,
     this.busyCode,
@@ -950,6 +971,16 @@ class _NewLanguagesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final grouped = _groupByLanguage(courses);
+    // Ticket #104: Muttersprache aus der Auswahl ausschließen (kein de-de).
+    final rows = <Widget>[];
+    for (final code in allLangCodes) {
+      if (code == motherTongue) continue;
+      if (!installedCodes.contains(code)) {
+        rows.add(_notInstalledRow(context, code));
+      } else if (grouped.containsKey(code)) {
+        rows.add(_languageGroup(context, code, grouped[code]!));
+      }
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -957,13 +988,12 @@ class _NewLanguagesSection extends StatelessWidget {
             style: const TextStyle(
                 fontSize: AppTheme.lblFontSize, color: AppTheme.colorPrimary)),
         const SizedBox(height: 8),
+        // Muttersprache: nicht auswählbar, aber Update/Install sichtbar.
+        if (motherTongue != null && allLangCodes.contains(motherTongue))
+          _motherTongueRow(context, motherTongue!),
         // Pro Kurssprache: nicht installiert → Install-Zeile, installiert →
         // aufklappbare Kurs-Gruppe.
-        for (final code in allLangCodes)
-          if (!installedCodes.contains(code))
-            _notInstalledRow(context, code)
-          else if (grouped.containsKey(code))
-            _languageGroup(context, code, grouped[code]!),
+        ...rows,
       ],
     );
   }
@@ -981,6 +1011,76 @@ class _NewLanguagesSection extends StatelessWidget {
       case PackInstallStep.extracting:
         return l10n.packStepExtracting;
     }
+  }
+
+  /// Nicht auswählbare Zeile der Muttersprache (Ticket #104): Das Paket bleibt
+  /// Pflicht-Installation, ist aber kein Lernkurs-Ziel (kein de-de). Es gibt
+  /// weder Kurs-Level noch Deinstallieren; Install/Update bleiben möglich.
+  Widget _motherTongueRow(BuildContext context, String code) {
+    final l10n = AppLocalizations.of(context);
+    final busy = busyCode == code;
+    final installed = installedCodes.contains(code);
+    final updatable = updatableCodes.contains(code);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          border: Border.all(color: AppTheme.grey3),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        padding: const EdgeInsets.all(10),
+        child: Row(children: [
+          Image.asset(courseFlagAsset(code), width: 32, height: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${courseLanguageName(code)} · ${l10n.mLang}',
+              style: const TextStyle(
+                  fontSize: AppTheme.infFontSize, color: Colors.white),
+            ),
+          ),
+          if (busy) ...[
+            // Aktueller Installations-Schritt links neben dem Spinner.
+            Text(
+              _stepLabel(l10n, installSteps[code]),
+              style: const TextStyle(
+                  fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
+            ),
+            const SizedBox(width: 8),
+            const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2))
+          ] else if (!installed)
+            OutlinedButton(
+              onPressed: () => onInstall(code),
+              style: OutlinedButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                minimumSize: const Size(0, 30),
+                side: const BorderSide(color: AppTheme.colorPrimary),
+                foregroundColor: AppTheme.colorPrimary,
+              ),
+              child: Text(l10n.packInstall,
+                  style: const TextStyle(fontSize: AppTheme.smallFontSize)),
+            )
+          else if (updatable)
+            OutlinedButton(
+              onPressed: () => onInstall(code),
+              style: OutlinedButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                minimumSize: const Size(0, 28),
+                side: const BorderSide(color: AppTheme.colorPrimary),
+                foregroundColor: AppTheme.colorPrimary,
+              ),
+              child: Text(l10n.packUpdate,
+                  style: const TextStyle(fontSize: AppTheme.smallFontSize)),
+            ),
+        ]),
+      ),
+    );
   }
 
   /// Zeile für eine Sprache ohne installiertes Sprachpaket (Install-Button).
@@ -1036,8 +1136,8 @@ class _NewLanguagesSection extends StatelessWidget {
 
   /// Sprachgruppe einer installierten Sprache: Header mit Deinstall-Icon und
   /// aufklappbare Kurs-Levels.
-  Widget _languageGroup(BuildContext context, String code,
-      List<LanguageCourse> langCourses) {
+  Widget _languageGroup(
+      BuildContext context, String code, List<LanguageCourse> langCourses) {
     final l10n = AppLocalizations.of(context);
     final expanded = expandedLanguages.contains(code);
     final first = langCourses.first;
@@ -1070,8 +1170,7 @@ class _NewLanguagesSection extends StatelessWidget {
                 Text(
                   _stepLabel(l10n, installSteps[code]),
                   style: const TextStyle(
-                      fontSize: AppTheme.smallFontSize,
-                      color: AppTheme.grey4),
+                      fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
                 ),
                 const SizedBox(width: 8),
                 const SizedBox(
