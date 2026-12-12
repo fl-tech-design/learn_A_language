@@ -14,58 +14,6 @@ import 'package:learn_a_language/widgets/app_widgets.dart';
 
 import 'helpers/fakes.dart';
 
-/// Zeichnet Audio-Aufrufe auf, ohne das audioplayers-Plugin zu berühren.
-///
-/// Umgesetzt werden nur die öffentlichen Methoden von [AudioService]; die
-/// privaten Felder (Cache/Player) gehören nicht zur Schnittstelle ausserhalb
-/// der Bibliothek.
-class FakeAudioService implements AudioService {
-  final List<String> calls = [];
-  bool hasAdjective = true;
-  bool hasVerb = true;
-
-  @override
-  Future<void> playAdjective(
-      {required String langCode,
-      required String lemma,
-      double tempo = AudioService.normalTempo}) async {
-    calls.add('adj:$langCode:$lemma:$tempo');
-  }
-
-  @override
-  Future<bool> hasAdjectiveAudio(
-      {required String langCode, required String lemma}) async {
-    calls.add('hasAdj:$langCode:$lemma');
-    return hasAdjective;
-  }
-
-  @override
-  Future<void> play(
-      {required String langCode,
-      required String verbKey,
-      required String tense,
-      required int person,
-      double tempo = AudioService.normalTempo}) async {
-    calls.add('verb:$langCode:$verbKey:$tense:$person:$tempo');
-  }
-
-  @override
-  Future<bool> hasAudio(
-      {required String langCode,
-      required String verbKey,
-      required String tense,
-      required int person}) async {
-    calls.add('hasVerb:$langCode:$verbKey:$tense:$person');
-    return hasVerb;
-  }
-
-  @override
-  Future<void> stop() async {}
-
-  @override
-  Future<void> dispose() async {}
-}
-
 VocabEntry _entry(String key, String word, String translation) => VocabEntry(
       key: key,
       word: word,

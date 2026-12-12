@@ -34,6 +34,11 @@ class _WordScreenState extends State<WordScreen> {
   AudioService? _audio;
   Timer? _audioTimer;
   bool _hasAudioWord = false;
+
+  /// Zusatz-Audiofelder (Ticket #106): Plural-Audio je Nomen sowie
+  /// Beispielsatz-Audio je Satzindex. Leere Liste = keine Zusatz-Audios.
+  bool _hasPluralAudio = false;
+  List<bool> _hasExampleAudio = const [];
   String _lang = 'de';
 
   @override
@@ -208,7 +213,13 @@ class _WordScreenState extends State<WordScreen> {
     final audio = _audio;
     final w = _currentWord;
     if (audio == null || w == null) {
-      if (_hasAudioWord) setState(() => _hasAudioWord = false);
+      if (_hasAudioWord || _hasPluralAudio || _hasExampleAudio.isNotEmpty) {
+        setState(() {
+          _hasAudioWord = false;
+          _hasPluralAudio = false;
+          _hasExampleAudio = const [];
+        });
+      }
       return;
     }
     _audioTimer = Timer(const Duration(milliseconds: 400), () {
@@ -221,19 +232,75 @@ class _WordScreenState extends State<WordScreen> {
         setState(() => _hasAudioWord = has);
       }
     });
+    unawaited(_refreshAuxAudio(audio, w));
   }
 
-  /// Spielt die Aussprache eines Eintrags (Adjektiv oder Verb).
+  /// Kategorie der Zusatz-Audiofelder (`nouns`/`functions`) eines Vocab-Keys;
+  /// `null` für Verben/Adjektive (die führen keine solchen Felder, #106).
+  String? _audioCategory(String key) {
+    if (isNounKey(key) || isNounPluralKey(key)) return 'nouns';
+    if (isFunctionKey(key)) return 'functions';
+    return null;
+  }
+
+  /// Sprachunabhängige Eintrags-ID eines Vocab-Keys (Nomen, Plural-Karte,
+  /// Funktionswort); `null` für Verben/Adjektive.
+  String? _audioEntryId(String key) {
+    if (isNounKey(key)) return nounId(key);
+    if (isNounPluralKey(key)) return nounPluralId(key);
+    if (isFunctionKey(key)) return funcId(key);
+    return null;
+  }
+
+  /// Prüft nach einem Wortwechsel, ob Plural- bzw. Beispielsatz-Audio
+  /// existiert (Ticket #106). Verben/Adjektive bleiben ohne Zusatz-Buttons.
+  Future<void> _refreshAuxAudio(AudioService audio, VocabEntry word) async {
+    final category = _audioCategory(word.key);
+    final id = _audioEntryId(word.key);
+    var plural = false;
+    final examples = <bool>[];
+    if (category != null && id != null) {
+      if (category == 'nouns' && isNounKey(word.key)) {
+        plural = await audio.hasNounPluralAudio(langCode: _lang, id: id);
+      }
+      for (var i = 0; i < word.examples.length; i++) {
+        examples.add(word.examples[i].isEmpty
+            ? false
+            : await audio.hasExampleAudio(
+                langCode: _lang, category: category, id: id, index: i));
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _hasPluralAudio = plural;
+      _hasExampleAudio = examples;
+    });
+  }
+
+  /// Spielt die Aussprache eines Eintrags (Adjektiv, Nomen, Funktionswort
+  /// oder Verb).
   ///
   /// Adjektive (Ticket #105) haben keine Zeitform und keine Person: Ihr Lemma
   /// steht in [VocabEntry.word] (Map-Schlüssel des Adjektiv-JSON) und wird
-  /// über [AudioService.playAdjective] abgespielt. Verben laufen unverändert
-  /// über das aus dem Vocab-Key abgeleitete Verb/Zeitform/Person-Tripel.
+  /// über [AudioService.playAdjective] abgespielt. Nomen, Plural-Karten und
+  /// Funktionswörter (Ticket #106) werden über ihre sprachunabhängige ID aus
+  /// dem Vocab-Key adressiert. Verben laufen unverändert über das aus dem
+  /// Vocab-Key abgeleitete Verb/Zeitform/Person-Tripel.
   void _playWord(AudioService audio, VocabEntry word,
       [double tempo = AudioService.normalTempo]) {
     if (isAdjectiveKey(word.key)) {
       unawaited(audio.playAdjective(
           langCode: _lang, lemma: word.word, tempo: tempo));
+      return;
+    }
+    final category = _audioCategory(word.key);
+    final id = _audioEntryId(word.key);
+    if (category == 'nouns' && id != null) {
+      unawaited(audio.playNoun(langCode: _lang, id: id, tempo: tempo));
+      return;
+    }
+    if (category == 'functions' && id != null) {
+      unawaited(audio.playFunction(langCode: _lang, id: id, tempo: tempo));
       return;
     }
     unawaited(audio.play(
@@ -245,15 +312,46 @@ class _WordScreenState extends State<WordScreen> {
   }
 
   /// True, wenn für den Eintrag Audio existiert (Adjektiv: Lemma-Lookup,
-  /// Verb: Zeitform/Person des Vocab-Keys).
-  Future<bool> _hasAudioFor(AudioService audio, VocabEntry word) =>
-      isAdjectiveKey(word.key)
-          ? audio.hasAdjectiveAudio(langCode: _lang, lemma: word.word)
-          : audio.hasAudio(
-              langCode: _lang,
-              verbKey: vocabVerbKey(word.key),
-              tense: vocabTenseKey(word.key),
-              person: vocabPersonIndex(word.key));
+  /// Nomen/Funktionswort: ID-Lookup, Verb: Zeitform/Person des Vocab-Keys).
+  Future<bool> _hasAudioFor(AudioService audio, VocabEntry word) {
+    if (isAdjectiveKey(word.key)) {
+      return audio.hasAdjectiveAudio(langCode: _lang, lemma: word.word);
+    }
+    final category = _audioCategory(word.key);
+    final id = _audioEntryId(word.key);
+    if (category == 'nouns' && id != null) {
+      return audio.hasNounAudio(langCode: _lang, id: id);
+    }
+    if (category == 'functions' && id != null) {
+      return audio.hasFunctionAudio(langCode: _lang, id: id);
+    }
+    return audio.hasAudio(
+        langCode: _lang,
+        verbKey: vocabVerbKey(word.key),
+        tense: vocabTenseKey(word.key),
+        person: vocabPersonIndex(word.key));
+  }
+
+  /// Spielt die Pluralform des aktuellen Nomens (Ticket #106).
+  void _playPlural() {
+    final audio = _audio;
+    final w = _currentWord;
+    final id = w == null ? null : _audioEntryId(w.key);
+    if (audio == null || id == null) return;
+    unawaited(audio.playNounPlural(langCode: _lang, id: id));
+  }
+
+  /// Spielt Beispielsatz [index] des aktuellen Eintrags (Ticket #106).
+  void _playExample(int index) {
+    final audio = _audio;
+    final w = _currentWord;
+    if (audio == null || w == null) return;
+    final category = _audioCategory(w.key);
+    final id = _audioEntryId(w.key);
+    if (category == null || id == null) return;
+    unawaited(audio.playExampleAudio(
+        langCode: _lang, category: category, id: id, index: index));
+  }
 
   /// Wiederholt die Aussprache des aktuellen Wortes (Replay-Button).
   ///
@@ -329,13 +427,34 @@ class _WordScreenState extends State<WordScreen> {
                   fontSize: AppTheme.lblFontSize, color: Colors.white70)),
           // Nomen (Ticket #99): Pluralzeile direkt unter dem Lemma. `null`
           // wird als „—" gezeigt, damit der Bereich nicht leer bleibt.
+          // Ticket #106: eigener Speaker-Button, sofern `plural_audio` existiert.
           if (isNounKey(word.key))
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('${l10n.labPlural}: ${word.plural ?? '—'}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: AppTheme.infFontSize, color: Colors.white60)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text('${l10n.labPlural}: ${word.plural ?? '—'}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: AppTheme.infFontSize,
+                            color: Colors.white60)),
+                  ),
+                  if (_hasPluralAudio)
+                    IconButton(
+                      key: const Key('pluralAudio'),
+                      iconSize: 16,
+                      padding: EdgeInsets.zero,
+                      constraints:
+                          const BoxConstraints(minWidth: 24, minHeight: 24),
+                      icon: const Icon(Icons.volume_up),
+                      color: Colors.white60,
+                      tooltip: l10n.labPlural,
+                      onPressed: _playPlural,
+                    ),
+                ],
+              ),
             ),
           if (_hasAudioWord)
             Padding(
@@ -354,16 +473,37 @@ class _WordScreenState extends State<WordScreen> {
                     style: const TextStyle(
                         fontSize: AppTheme.infFontSize,
                         color: Colors.white60))),
+          // Ticket #106: je Beispielsatz ein eigener Speaker-Button, sofern
+          // `examples_audio` für diesen Index existiert.
           for (var i = 0; i < 3; i++)
             if (i < examples.length && examples[i].isNotEmpty)
               Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text(
-                      '• ${examples[i]}${i < examplesNative.length && examplesNative[i].isNotEmpty ? "  (${examplesNative[i]})" : ""}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: AppTheme.infFontSize,
-                          color: Colors.white60))),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                            '• ${examples[i]}${i < examplesNative.length && examplesNative[i].isNotEmpty ? "  (${examplesNative[i]})" : ""}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                fontSize: AppTheme.infFontSize,
+                                color: Colors.white60)),
+                      ),
+                      if (i < _hasExampleAudio.length && _hasExampleAudio[i])
+                        IconButton(
+                          key: Key('exampleAudio$i'),
+                          iconSize: 16,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                              minWidth: 24, minHeight: 24),
+                          icon: const Icon(Icons.volume_up),
+                          color: Colors.white60,
+                          tooltip: l10n.examplesTitle,
+                          onPressed: () => _playExample(i),
+                        ),
+                    ],
+                  )),
           // Ticket #99: `note` als kleiner Hinweis unter den Beispielsätzen –
           // nur bei vorhandenem Text (Adjektive/Verben haben meist keine).
           if ((word.note ?? '').isNotEmpty)

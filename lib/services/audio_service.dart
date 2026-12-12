@@ -18,6 +18,14 @@ import 'file_service.dart';
 /// [playAdjective]/[hasAdjectiveAudio] – eigener Ladepfad (Kategorie
 /// `adjectives`), gleiche Zufalls-/Fallback-Logik wie bei Verben.
 ///
+/// **Nomen und Funktionswörter (Ticket #106):** Sammeldateien mit
+/// `entries[]`; jeder Eintrag führt eine sprachunabhängige `id` sowie
+/// `audio` (`{male, female}`) und optional `plural_audio` /
+/// `examples_audio` (`{male: [pfad, …], female: [pfad, …]}`). Die Methoden
+/// [playNoun]/[hasNounAudio], [playNounPlural]/[hasNounPluralAudio],
+/// [playFunction]/[hasFunctionAudio] und [playExampleAudio]/[hasExampleAudio]
+/// adressieren den Eintrag über diese `id` – gleiche Zufalls-/Fallback-Logik.
+///
 /// Die Wörterbücher werden ebenfalls aus dem App-Speicher geladen
 /// (installierte Sprachpakete, Ticket #68).
 ///
@@ -156,6 +164,132 @@ class AudioService {
     }
 
     return (path('male'), path('female'));
+  }
+
+  /// Lädt einen Eintrag der Kategorie `nouns`/`functions` über seine
+  /// sprachunabhängige `id` (Ticket #106). Diese Kategorien liegen als
+  /// Sammeldatei mit `entries[]` vor – nicht als `{key: eintrag}`-Map.
+  Future<Map<String, dynamic>> _entryById(
+      String lang, String category, String id) async {
+    if (id.isEmpty) return const {};
+    final dict = await _dictFor(lang, category);
+    final entries = dict['entries'];
+    if (entries is! List) return const {};
+    for (final e in entries) {
+      if (e is Map && e['id']?.toString() == id) {
+        return Map<String, dynamic>.from(e);
+      }
+    }
+    return const {};
+  }
+
+  /// Liest die beiden Stimmen-Pfade eines Audio-Map-Feldes (`audio`,
+  /// `plural_audio`) aus einem Eintrag; '' = keine Datei.
+  (String, String) _pathsOf(Map<String, dynamic> entry, String field) {
+    final audio = entry[field];
+    if (audio is! Map) return ('', '');
+    String path(String voice) {
+      final p = audio[voice];
+      return p is String ? p : '';
+    }
+
+    return (path('male'), path('female'));
+  }
+
+  /// True, wenn für das Nomen [id] in [langCode] Lemma-Audio existiert.
+  Future<bool> hasNounAudio(
+      {required String langCode, required String id}) async {
+    final entry = await _entryById(langCode, 'nouns', id);
+    final (m, f) = _pathsOf(entry, 'audio');
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt die Aussprache eines Nomens ab (Stimme zufällig m/f, mit Fallback).
+  Future<void> playNoun(
+      {required String langCode,
+      required String id,
+      double tempo = normalTempo}) async {
+    final entry = await _entryById(langCode, 'nouns', id);
+    final (m, f) = _pathsOf(entry, 'audio');
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// True, wenn für das Nomen [id] in [langCode] ein Plural-Audio existiert.
+  Future<bool> hasNounPluralAudio(
+      {required String langCode, required String id}) async {
+    final entry = await _entryById(langCode, 'nouns', id);
+    final (m, f) = _pathsOf(entry, 'plural_audio');
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt die Pluralform eines Nomens ab (Ticket #106).
+  Future<void> playNounPlural(
+      {required String langCode,
+      required String id,
+      double tempo = normalTempo}) async {
+    final entry = await _entryById(langCode, 'nouns', id);
+    final (m, f) = _pathsOf(entry, 'plural_audio');
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// True, wenn für das Funktionswort [id] in [langCode] Audio existiert.
+  Future<bool> hasFunctionAudio(
+      {required String langCode, required String id}) async {
+    final entry = await _entryById(langCode, 'functions', id);
+    final (m, f) = _pathsOf(entry, 'audio');
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt die Aussprache eines Funktionsworts ab (Ticket #106).
+  Future<void> playFunction(
+      {required String langCode,
+      required String id,
+      double tempo = normalTempo}) async {
+    final entry = await _entryById(langCode, 'functions', id);
+    final (m, f) = _pathsOf(entry, 'audio');
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// True, wenn für Beispielsatz [index] des Eintrags Audio existiert.
+  ///
+  /// [category] ist `nouns` oder `functions` (Ticket #106).
+  Future<bool> hasExampleAudio(
+      {required String langCode,
+      required String category,
+      required String id,
+      required int index}) async {
+    final (m, f) = await _examplePaths(langCode, category, id, index);
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt Beispielsatz [index] des Eintrags ab (Ticket #106).
+  Future<void> playExampleAudio(
+      {required String langCode,
+      required String category,
+      required String id,
+      required int index,
+      double tempo = normalTempo}) async {
+    final (m, f) = await _examplePaths(langCode, category, id, index);
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// Stimmen-Pfade eines Beispielsatzes (`examples_audio.male[index]` /
+  /// `.female[index]`); '' = keine Datei.
+  Future<(String, String)> _examplePaths(String lang, String category,
+      String id, int index) async {
+    final entry = await _entryById(lang, category, id);
+    final examples = entry['examples_audio'];
+    if (examples is! Map) return ('', '');
+    String at(String voice) {
+      final list = examples[voice];
+      if (list is List && index >= 0 && index < list.length) {
+        final p = list[index];
+        if (p is String) return p;
+      }
+      return '';
+    }
+
+    return (at('male'), at('female'));
   }
 
   /// Spielt eine der beiden Stimmen ab (Zufall + Fallback, Stille statt Fehler).

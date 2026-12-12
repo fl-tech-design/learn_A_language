@@ -1,6 +1,7 @@
 import 'package:learn_a_language/managers/user_manager.dart';
 import 'package:learn_a_language/managers/vocab_manager.dart';
 import 'package:learn_a_language/models/app_models.dart';
+import 'package:learn_a_language/services/audio_service.dart';
 import 'package:learn_a_language/services/file_service.dart';
 import 'package:learn_a_language/services/pack_manager.dart';
 import 'package:learn_a_language/services/storage_error_bus.dart';
@@ -127,6 +128,128 @@ class FakeFileService implements FileService {
   @override
   Future<Set<String>> discoverLanguageDicts() async =>
       Set<String>.of(languageDicts.keys);
+}
+
+/// Zeichnet Audio-Aufrufe auf, ohne das audioplayers-Plugin zu berühren.
+///
+/// Umgesetzt werden nur die öffentlichen Methoden von [AudioService]; die
+/// privaten Felder (Cache/Player) gehören nicht zur Schnittstelle ausserhalb
+/// der Bibliothek. Die `has*`-Flags steuern, ob Audio „vorhanden" ist
+/// (Default: true).
+class FakeAudioService implements AudioService {
+  final List<String> calls = [];
+  bool hasAdjective = true;
+  bool hasVerb = true;
+  bool hasNoun = true;
+  bool hasNounPlural = true;
+  bool hasFunction = true;
+  bool hasExample = true;
+
+  @override
+  Future<void> playAdjective(
+      {required String langCode,
+      required String lemma,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('adj:$langCode:$lemma:$tempo');
+  }
+
+  @override
+  Future<bool> hasAdjectiveAudio(
+      {required String langCode, required String lemma}) async {
+    calls.add('hasAdj:$langCode:$lemma');
+    return hasAdjective;
+  }
+
+  @override
+  Future<void> play(
+      {required String langCode,
+      required String verbKey,
+      required String tense,
+      required int person,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('verb:$langCode:$verbKey:$tense:$person:$tempo');
+  }
+
+  @override
+  Future<bool> hasAudio(
+      {required String langCode,
+      required String verbKey,
+      required String tense,
+      required int person}) async {
+    calls.add('hasVerb:$langCode:$verbKey:$tense:$person');
+    return hasVerb;
+  }
+
+  @override
+  Future<void> playNoun(
+      {required String langCode,
+      required String id,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('noun:$langCode:$id:$tempo');
+  }
+
+  @override
+  Future<bool> hasNounAudio(
+      {required String langCode, required String id}) async {
+    calls.add('hasNoun:$langCode:$id');
+    return hasNoun;
+  }
+
+  @override
+  Future<void> playNounPlural(
+      {required String langCode,
+      required String id,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('nounPlural:$langCode:$id:$tempo');
+  }
+
+  @override
+  Future<bool> hasNounPluralAudio(
+      {required String langCode, required String id}) async {
+    calls.add('hasNounPlural:$langCode:$id');
+    return hasNounPlural;
+  }
+
+  @override
+  Future<void> playFunction(
+      {required String langCode,
+      required String id,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('func:$langCode:$id:$tempo');
+  }
+
+  @override
+  Future<bool> hasFunctionAudio(
+      {required String langCode, required String id}) async {
+    calls.add('hasFunc:$langCode:$id');
+    return hasFunction;
+  }
+
+  @override
+  Future<void> playExampleAudio(
+      {required String langCode,
+      required String category,
+      required String id,
+      required int index,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('example:$langCode:$category:$id:$index:$tempo');
+  }
+
+  @override
+  Future<bool> hasExampleAudio(
+      {required String langCode,
+      required String category,
+      required String id,
+      required int index}) async {
+    calls.add('hasExample:$langCode:$category:$id:$index');
+    return hasExample;
+  }
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> dispose() async {}
 }
 
 /// In-Memory [UserManager]-Fake: speichert UserData im Speicher und zählt
