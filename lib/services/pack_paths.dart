@@ -74,3 +74,25 @@ const List<String> dictCategories = [
   'nouns',
   'functions',
 ];
+
+/// Pack-ID einer Sprache/Level-Kombination (Ticket #108).
+///
+/// Ein ZIP pro Kurs: `pack_<lang>_<level>.zip` mit der ID `<lang>_<level>`
+/// (z. B. `de_a1`). Dieselbe ID steht in `pack.json`, im Manifest und im
+/// Installations-Marker.
+String coursePackId(String langCode, String level) =>
+    '${langCode}_${level.toLowerCase()}';
+
+/// Zerlegt eine Kurs-Pack-ID (`de_a1` → Sprache `de`, Level `a1`).
+///
+/// Liefert `null`, wenn das Format nicht passt (kein Sprachcode oder ein Level
+/// ausserhalb von [dictLevelTokens]).
+({String lang, String level})? parseCoursePackId(String packId) {
+  final parts = packId.split('_');
+  if (parts.length != 2) return null;
+  final lang = parts[0];
+  final level = parts[1];
+  if (lang.isEmpty || !dictLevelTokens.contains(level)) return null;
+  return (lang: lang, level: level);
+}
+

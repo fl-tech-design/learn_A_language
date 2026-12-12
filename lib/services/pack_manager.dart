@@ -11,15 +11,17 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'file_service.dart';
 import 'pack_paths.dart';
 
-/// Zentrale Manifest-URL der Sprachpakete (raw.githubusercontent.com, main).
+/// Zentrale Manifest-URL der Kurs-Packs (raw.githubusercontent.com, main).
 ///
-/// Das Manifest wird von tools/build_packs.dart im Repo
-/// fl-tech-design/learn_A_language_packs erzeugt (Ticket #68).
+/// Das Manifest v2 erzeugt tools/build_packs.dart im Repo
+/// fl-tech-design/learn_A_language_packs (Ticket #108). Das alte Manifest
+/// (`manifest/manifest.json`, Sprachpakete v1) bleibt für ältere App-Versionen
+/// unverändert bestehen.
 const String packManifestUrl =
     'https://raw.githubusercontent.com/fl-tech-design/learn_A_language_packs'
-    '/main/manifest/manifest.json';
+    '/main/manifest/v2/manifest.json';
 
-/// Installationsstatus eines Sprachpakets.
+/// Installationsstatus eines Kurs-Packs.
 enum PackInstallStatus { notInstalled, installed }
 
 /// Aktuelle Phase einer Paket-Installation (für die Fortschrittsanzeige).
@@ -46,23 +48,25 @@ enum PackErrorKind {
 
 /// Kontrollierter Fehler der Pack-Infrastruktur.
 ///
-/// [langCode] ist bei manifestweiten Fehlern leer (`''`).
+/// [packId] ist bei manifestweiten Fehlern leer (`''`).
 class PackException implements Exception {
   final PackErrorKind kind;
-  final String langCode;
+  final String packId;
   final Object? cause;
 
-  const PackException(this.kind, this.langCode, [this.cause]);
+  const PackException(this.kind, this.packId, [this.cause]);
 
   @override
-  String toString() =>
-      'PackException($kind, lang: "${langCode.isEmpty ? '-' : langCode}", '
-      'cause: $cause)';
+  String toString() => 'PackException($kind, pack: '
+      '"${packId.isEmpty ? '-' : packId}", cause: $cause)';
 }
 
-/// Ein Paket-Eintrag im Manifest (eine Sprache).
+/// Ein Kurs-Pack-Eintrag im Manifest (Sprache + CEFR-Level, Ticket #108).
 class PackEntry {
+  /// Pack-ID `<lang>_<level>` (z. B. `de_a1`).
   final String id;
+  final String lang;
+  final String level;
   final String version;
   final String url;
   final int sizeBytes;
@@ -72,6 +76,8 @@ class PackEntry {
 
   const PackEntry({
     required this.id,
+    required this.lang,
+    required this.level,
     required this.version,
     required this.url,
     required this.sizeBytes,
@@ -80,20 +86,37 @@ class PackEntry {
     this.contents = const [],
   });
 
-  factory PackEntry.fromJson(Map<String, dynamic> json) => PackEntry(
-        id: json['id'] as String,
-        version: json['version'] as String,
-        url: json['url'] as String,
-        sizeBytes: (json['size_bytes'] as num).toInt(),
-        sha256: json['sha256'] as String,
-        minAppVersion: json['min_app_version'] as String? ?? '',
-        contents: [
-          for (final c in (json['contents'] as List? ?? const [])) c as String,
-        ],
-      );
+  factory PackEntry.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String;
+    final parsed = parseCoursePackId(id);
+    if (parsed == null) {
+      throw FormatException('manifest: ungültige Pack-ID "$id"');
+    }
+    final lang = json['lang'] as String? ?? parsed.lang;
+    final level = json['level'] as String? ?? parsed.level;
+    if (lang != parsed.lang || level != parsed.level) {
+      throw FormatException('manifest: id "$id" passt nicht zu lang '
+          '"$lang" / level "$level"');
+    }
+    return PackEntry(
+      id: id,
+      lang: lang,
+      level: level,
+      version: json['version'] as String,
+      url: json['url'] as String,
+      sizeBytes: (json['size_bytes'] as num).toInt(),
+      sha256: json['sha256'] as String,
+      minAppVersion: json['min_app_version'] as String? ?? '',
+      contents: [
+        for (final c in (json['contents'] as List? ?? const [])) c as String,
+      ],
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'lang': lang,
+        'level': level,
         'version': version,
         'url': url,
         'size_bytes': sizeBytes,
@@ -103,7 +126,7 @@ class PackEntry {
       };
 }
 
-/// Geparstes Manifest mit allen Paket-Einträgen.
+/// Geparstes Manifest mit allen Kurs-Pack-Einträgen.
 class PackManifest {
   final int schemaVersion;
   final String version;
@@ -120,22 +143,32 @@ class PackManifest {
     if (rawPacks is! List) {
       throw const FormatException('manifest: "packs" ist keine Liste');
     }
+    final packs = <PackEntry>[];
+    final seen = <String>{};
+    for (final raw in rawPacks) {
+      final entry = PackEntry.fromJson(raw as Map<String, dynamic>);
+      if (!seen.add(entry.id)) {
+        throw FormatException('manifest: doppelte Pack-ID "${entry.id}"');
+      }
+      packs.add(entry);
+    }
     return PackManifest(
       schemaVersion: (json['schema_version'] as num?)?.toInt() ?? 1,
       version: json['version']?.toString() ?? '',
-      packs: [
-        for (final p in rawPacks) PackEntry.fromJson(p as Map<String, dynamic>),
-      ],
+      packs: packs,
     );
   }
 
-  /// Eintrag zu [langCode] oder `null`, falls nicht im Manifest.
-  PackEntry? entryFor(String langCode) {
+  /// Eintrag zu [packId] oder `null`, falls nicht im Manifest.
+  PackEntry? entryFor(String packId) {
     for (final p in packs) {
-      if (p.id == langCode) return p;
+      if (p.id == packId) return p;
     }
     return null;
   }
+
+  /// Alle Pack-IDs des Manifests.
+  Set<String> get packIds => {for (final p in packs) p.id};
 }
 
 /// Ergebnis einer erfolgreichen Installation.
@@ -151,26 +184,28 @@ class PackInstallation {
   });
 }
 
-/// Pack-Verwaltung (Ticket #68): Manifest laden, Pakete installieren
-/// (Download → Größenprüfung → SHA-256-Prüfung → Entpacken) und
+/// Kurs-Pack-Verwaltung (Ticket #108): Manifest laden, Kurse installieren
+/// (Download → Grössenprüfung → SHA-256-Prüfung → Entpacken) und
 /// deinstallieren.
 ///
-/// Installierte Pakete liegen unter `language_dict/<lang>/` (ein Hauptordner
-/// pro Sprache, darin die Kategorie-/Level-Ordner – Ticket #87), `audio/<lang>/`
-/// und `grammar/grammar_<lang>/` im App-Datenverzeichnis – identisch zu den
-/// Pfaden, die der Rest der App erwartet. Der Installationsstatus wird über
-/// Marker-Dateien unter `.pack_marker/<lang>.json` geführt (robust auch bei
-/// Paketen, die z. B. keine Grammatik enthalten).
+/// Installierte Packs liegen wie bisher unter `language_dict/<lang>/`,
+/// `audio/<lang>/` und `grammar/grammar_<lang>/` im App-Datenverzeichnis. Ein
+/// Kurs-Pack enthält nur die Dateien seines Levels; gemeinsame Audio-Dateien
+/// können in mehreren Packs liegen (byte-identisch).
 ///
-/// Benutzerdaten werden von install/uninstall NIE angefasst.
+/// Der Installationsstatus wird über Marker-Dateien unter
+/// `.pack_marker/<packId>.json` geführt. Jeder Marker speichert die
+/// installierten Dateien, damit Update/Deinstallieren nur Dateien entfernen,
+/// die kein ANDERER installierter Kurs nutzt. Benutzerdaten werden von
+/// install/uninstall NIE angefasst.
 abstract class PackManager {
   /// Lädt und parst das zentrale Manifest von [packManifestUrl].
   Future<PackManifest> loadManifest();
 
-  /// Installationsstatus von [langCode] (ohne Netzwerkzugriff).
-  Future<PackInstallStatus> installStatus(String langCode);
+  /// Installationsstatus von [packId] (ohne Netzwerkzugriff).
+  Future<PackInstallStatus> installStatus(String packId);
 
-  /// Aktuelle App-Version als SemVer-String (z. B. `1.13.0` oder `1.13.0+27`),
+  /// Aktuelle App-Version als SemVer-String (z. B. `1.26.0` oder `1.26.0+56`),
   /// ermittelt über `package_info_plus`.
   ///
   /// Wirft [PackException] (`ioError`), falls die Version nicht ermittelt
@@ -178,10 +213,7 @@ abstract class PackManager {
   Future<String> appVersion();
 
   /// SemVer-Vergleich (nur Major.Minor.Patch, Build nach `+` wird ignoriert):
-  /// gibt `true` zurück, wenn [current] größer oder gleich [required] ist.
-  ///
-  /// Beispiele: `isVersionAtLeast('1.13.0+26', '1.13.0')` → `true`,
-  /// `isVersionAtLeast('1.12.0', '1.13.0')` → `false`.
+  /// gibt `true` zurück, wenn [current] grösser oder gleich [required] ist.
   static bool isVersionAtLeast(String current, String required) {
     final a = _parseSemVer(current);
     final b = _parseSemVer(required);
@@ -192,7 +224,7 @@ abstract class PackManager {
   }
 
   /// Zerlegt einen SemVer-String in `[major, minor, patch]` als Integer.
-  /// Der Build-Teil nach `+` (z. B. `+26` in `1.13.0+26`) wird ignoriert.
+  /// Der Build-Teil nach `+` (z. B. `+56` in `1.26.0+56`) wird ignoriert.
   static List<int> _parseSemVer(String version) {
     final withoutBuild = version.contains('+')
         ? version.substring(0, version.indexOf('+'))
@@ -205,25 +237,25 @@ abstract class PackManager {
     return result;
   }
 
-  /// Alle Sprachcodes mit gesetztem Installations-Marker.
+  /// Alle installierten Kurs-Pack-IDs (`<lang>_<level>`).
   Future<Set<String>> installedPacks();
 
-  /// Installierte Pack-Version je Sprachcode aus den Marker-Dateien
-  /// (`.pack_marker/<lang>.json`, ohne Netzwerkzugriff).
+  /// Installierte Pack-Version je Pack-ID aus den Marker-Dateien
+  /// (`.pack_marker/<packId>.json`, ohne Netzwerkzugriff).
   ///
-  /// Sprachen, deren Marker keine lesbare `version` enthält, fehlen in der
-  /// Map – der Aufrufer behandelt sie als veraltet.
+  /// Packs, deren Marker keine lesbare `version` enthält, fehlen in der Map –
+  /// der Aufrufer behandelt sie als veraltet.
   Future<Map<String, String>> installedPackVersions();
 
-  /// Sprachcodes installierter Packs, für die im Manifest eine neuere Version
-  /// angeboten wird (Grundlage für den Update-Button auf der Startseite).
+  /// Pack-IDs installierter Kurse, für die im Manifest eine neuere Version
+  /// angeboten wird (Grundlage für die Update-Buttons pro Kurs).
   ///
   /// Netzwerk- und Manifestfehler führen zu einem LEEREN Set – die Startseite
   /// zeigt dann einfach keinen Update-Hinweis (kein Fehlerdialog beim Start).
   Future<Set<String>> packsWithUpdates();
 
-  /// Installiert das Paket für [langCode]: Manifest laden, ZIP von der
-  /// unveränderlichen URL laden, Dateigröße und SHA-256 gegen das Manifest
+  /// Installiert das Kurs-Pack [packId]: Manifest laden, ZIP von der
+  /// unveränderlichen URL laden, Dateigrösse und SHA-256 gegen das Manifest
   /// prüfen, in das App-Datenverzeichnis entpacken, Marker setzen.
   ///
   /// [onProgress] wird – sofern gesetzt – unmittelbar vor jeder Phase
@@ -232,16 +264,17 @@ abstract class PackManager {
   ///
   /// Wirft [PackException] bei Netzwerk-, Prüfsummen- oder Paketfehlern.
   Future<PackInstallation> install(
-      String langCode, {void Function(PackInstallStep)? onProgress});
+      String packId, {void Function(PackInstallStep)? onProgress});
 
-  /// Deinstalliert das Paket für [langCode]: Marker und die drei
-  /// Sprachordner werden gelöscht. Benutzerdaten bleiben unberührt.
-  Future<void> uninstall(String langCode);
+  /// Deinstalliert das Kurs-Pack [packId]: Marker und die zugehörigen Dateien
+  /// werden gelöscht, sofern kein anderer installierter Kurs sie nutzt.
+  /// Benutzerdaten bleiben unberührt.
+  Future<void> uninstall(String packId);
 }
 
-// ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+// ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 // ██  Konkrete Implementierung
-// ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+// ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
 class PackManagerImpl implements PackManager {
   final FileService _fileService;
@@ -253,6 +286,9 @@ class PackManagerImpl implements PackManager {
 
   static const String _markerDirName = '.pack_marker';
   static const String _tmpDirName = '.pack_tmp';
+
+  /// Guard-Datei: Alt-Marker der Sprachpakete (v1) wurden bereits migriert.
+  static const String _migrationGuardName = '.migrated_course_packs_v108';
 
   PackManagerImpl({
     required FileService fileService,
@@ -287,43 +323,40 @@ class PackManagerImpl implements PackManager {
   }
 
   @override
-  Future<PackInstallStatus> installStatus(String langCode) async {
-    final marker = await _markerFile(langCode);
-    return await marker.exists()
+  Future<PackInstallStatus> installStatus(String packId) async {
+    await _ensureMigrated();
+    return await (await _markerFile(packId)).exists()
         ? PackInstallStatus.installed
         : PackInstallStatus.notInstalled;
   }
 
   @override
   Future<Set<String>> installedPacks() async {
-    final appDir = await _fileService.appDir;
-    final markerDir = Directory('$appDir/$_markerDirName');
+    await _ensureMigrated();
+    final markerDir = Directory('${await _fileService.appDir}/$_markerDirName');
     if (!await markerDir.exists()) return {};
     final result = <String>{};
     await for (final entity in markerDir.list(followLinks: false)) {
       if (entity is! File) continue;
-      final name = entity.uri.pathSegments.last;
-      if (name.endsWith('.json')) {
-        result.add(name.substring(0, name.length - 5));
-      }
+      final stem = _markerStem(entity);
+      if (stem == null) continue;
+      result.add(stem);
     }
     return result;
   }
 
   @override
   Future<Map<String, String>> installedPackVersions() async {
-    final appDir = await _fileService.appDir;
-    final markerDir = Directory('$appDir/$_markerDirName');
+    await _ensureMigrated();
+    final markerDir = Directory('${await _fileService.appDir}/$_markerDirName');
     if (!await markerDir.exists()) return {};
     final result = <String, String>{};
     await for (final entity in markerDir.list(followLinks: false)) {
       if (entity is! File) continue;
-      final name = entity.uri.pathSegments.last;
-      if (!name.endsWith('.json')) continue;
+      final stem = _markerStem(entity);
+      if (stem == null) continue;
       final version = await _readMarkerVersion(entity);
-      if (version != null && version.isNotEmpty) {
-        result[name.substring(0, name.length - 5)] = version;
-      }
+      if (version != null && version.isNotEmpty) result[stem] = version;
     }
     return result;
   }
@@ -344,32 +377,17 @@ class PackManagerImpl implements PackManager {
 
     final versions = await installedPackVersions();
     final result = <String>{};
-    for (final code in installed) {
-      final entry = manifest.entryFor(code);
-      if (entry == null) continue; // Sprache nicht mehr im Manifest
-      final current = versions[code];
-      // Ohne lesbare Version gilt das installierte Paket als veraltet.
+    for (final packId in installed) {
+      final entry = manifest.entryFor(packId);
+      if (entry == null) continue; // Kurs nicht (mehr) im Manifest
+      final current = versions[packId];
+      // Ohne lesbare Version gilt das installierte Pack als veraltet.
       if (current == null ||
           !PackManager.isVersionAtLeast(current, entry.version)) {
-        result.add(code);
+        result.add(packId);
       }
     }
     return result;
-  }
-
-  /// Liest `version` aus einem Installations-Marker; `null` bei fehlender oder
-  /// unlesbarer Datei (Aufrufer wertet das als „veraltet“).
-  Future<String?> _readMarkerVersion(File marker) async {
-    try {
-      final decoded = json.decode(await marker.readAsString());
-      if (decoded is Map<String, dynamic>) {
-        final version = decoded['version'];
-        if (version is String) return version;
-      }
-    } catch (e) {
-      log('pack_manager: Marker ${marker.path} unlesbar ($e)');
-    }
-    return null;
   }
 
   @override
@@ -383,15 +401,19 @@ class PackManagerImpl implements PackManager {
   }
 
   @override
-  Future<PackInstallation> install(String langCode,
+  Future<PackInstallation> install(String packId,
       {void Function(PackInstallStep)? onProgress}) async {
+    await _ensureMigrated();
+    if (parseCoursePackId(packId) == null) {
+      throw PackException(PackErrorKind.packNotFound, packId);
+    }
     final manifest = await loadManifest();
-    final entry = manifest.entryFor(langCode);
+    final entry = manifest.entryFor(packId);
     if (entry == null) {
-      throw PackException(PackErrorKind.packNotFound, langCode);
+      throw PackException(PackErrorKind.packNotFound, packId);
     }
 
-    // 0) App-Versionsprüfung gemäß min_app_version – VOR jedem Download.
+    // 0) App-Versionsprüfung gemäss min_app_version – VOR jedem Download.
     //    Ist die App zu alt, wird der Download abgebrochen, bevor irgendwelche
     //    Netzwerk- oder Dateisystemzugriffe erfolgen. Die erforderliche Version
     //    steckt als [PackException.cause], damit die UI sie anzeigen kann.
@@ -399,11 +421,11 @@ class PackManagerImpl implements PackManager {
         !PackManager.isVersionAtLeast(
             await appVersion(), entry.minAppVersion)) {
       throw PackException(
-          PackErrorKind.appVersionTooLow, langCode, entry.minAppVersion);
+          PackErrorKind.appVersionTooLow, packId, entry.minAppVersion);
     }
 
     final appDir = await _fileService.appDir;
-    final tmpFile = File('$appDir/$_tmpDirName/$langCode.zip');
+    final tmpFile = File('$appDir/$_tmpDirName/$packId.zip');
 
     // 1) ZIP von der unveränderlichen URL laden.
     final http.Response response;
@@ -415,42 +437,40 @@ class PackManagerImpl implements PackManager {
           .timeout(downloadTimeout);
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.downloadFailed, langCode, e);
+      throw PackException(PackErrorKind.downloadFailed, packId, e);
     }
     if (response.statusCode != 200) {
       await _cleanupTmp(tmpFile);
       throw PackException(
-          PackErrorKind.downloadFailed, langCode, 'HTTP ${response.statusCode}');
+          PackErrorKind.downloadFailed, packId, 'HTTP ${response.statusCode}');
     }
     try {
       await tmpFile.writeAsBytes(response.bodyBytes, flush: true);
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.ioError, langCode, e);
+      throw PackException(PackErrorKind.ioError, packId, e);
     }
 
-    // 1b) Größenprüfung gegen das Manifest – schneller Fehlerfall bei
+    // 1b) Grössenprüfung gegen das Manifest – schneller Fehlerfall bei
     //     unvollständigem Download, noch VOR der aufwendigen SHA-256-Prüfung.
-    //     Die konkreten Werte (expected/actual) stecken als Record im
-    //     `cause`, damit die UI sie lokalisiert anzeigen kann.
     final int actualBytes;
     try {
       actualBytes = await tmpFile.length();
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.ioError, langCode, e);
+      throw PackException(PackErrorKind.ioError, packId, e);
     }
     if (actualBytes != entry.sizeBytes) {
       await _cleanupTmp(tmpFile);
       throw PackException(
         PackErrorKind.sizeMismatch,
-        langCode,
+        packId,
         (expected: entry.sizeBytes, actual: actualBytes),
       );
     }
 
     // 2) SHA-256 gegen das Manifest prüfen – erst danach wird irgendetwas
-    //    in den App-Bereich geschrieben.
+    //    im App-Bereich verändert.
     final List<int> zipBytes;
     final String digest;
     try {
@@ -459,11 +479,11 @@ class PackManagerImpl implements PackManager {
       digest = sha256.convert(zipBytes).toString();
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.ioError, langCode, e);
+      throw PackException(PackErrorKind.ioError, packId, e);
     }
     if (digest.toLowerCase() != entry.sha256.toLowerCase()) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.checksumMismatch, langCode,
+      throw PackException(PackErrorKind.checksumMismatch, packId,
           'erwartet ${entry.sha256}, berechnet $digest');
     }
 
@@ -474,12 +494,12 @@ class PackManagerImpl implements PackManager {
       archive = ZipDecoder().decodeBytes(zipBytes);
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.corruptZip, langCode, e);
+      throw PackException(PackErrorKind.corruptZip, packId, e);
     }
 
-    // 4) pack.json VOR jedem Schreiben validieren: die id muss zum Sprachcode
+    // 4) pack.json VOR jedem Schreiben validieren: die id muss zur Kurs-ID
     //    passen. Erst danach werden bestehende Pack-Dateien entfernt – ein
-    //    fehlerhaftes ZIP kann ein installiertes Paket also nie beschädigen.
+    //    fehlerhaftes ZIP kann ein installiertes Pack also nie beschädigen.
     String? packJsonId;
     try {
       for (final f in archive) {
@@ -490,31 +510,28 @@ class PackManagerImpl implements PackManager {
           continue;
         }
         // Alle Pfade VOR dem Löschen bestehender Pack-Daten validieren, damit
-        // ein manipuliertes ZIP kein installiertes Paket entfernt.
+        // ein manipuliertes ZIP kein installiertes Pack entfernt.
         _assertSafeRelativePath(name);
       }
     } on FormatException catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.invalidPack, langCode, e);
+      throw PackException(PackErrorKind.invalidPack, packId, e);
     }
-    if (packJsonId != langCode) {
+    if (packJsonId != packId) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.invalidPack, langCode,
-          'pack.json-id erwartet "$langCode", gefunden '
+      throw PackException(PackErrorKind.invalidPack, packId,
+          'pack.json-id erwartet "$packId", gefunden '
           '"${packJsonId ?? 'kein pack.json im ZIP'}"');
     }
 
-    // 5) Alte Pack-Daten der Sprache entfernen (Update ohne Altlasten).
-    //    `language_dict/`, `audio/` und `grammar/` enthalten ausschliesslich
-    //    Pack-Inhalte; Benutzerdaten liegen getrennt unter
-    //    `data_app/files_user/` und bleiben unberührt.
+    // 5) Alte Dateien DIESES Kurses entfernen (Update ohne Altlasten), aber
+    //    nur solche, die kein anderer installierter Kurs nutzt – gemeinsame
+    //    Audio-Dateien liegen in mehreren Kurs-Packs.
     try {
-      await _deleteDirIfExists('$appDir/$dictRoot/$langCode');
-      await _deleteDirIfExists('$appDir/audio/$langCode');
-      await _deleteDirIfExists('$appDir/grammar/grammar_$langCode');
+      await _deleteOwnFiles(packId);
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.ioError, langCode, e);
+      throw PackException(PackErrorKind.ioError, packId, e);
     }
 
     // 6) Entpacken mit Pfad-Sicherheit.
@@ -525,7 +542,7 @@ class PackManagerImpl implements PackManager {
         final name = _zipEntryName(f.name);
         if (name == 'pack.json') {
           // Pack-Metadaten: bereits validiert, werden NICHT in den App-Bereich
-          // geschrieben (kollidiert sonst über Sprachen hinweg).
+          // geschrieben (kollidiert sonst über Kurse hinweg).
           continue;
         }
         final safePath = _assertSafeRelativePath(name);
@@ -539,62 +556,124 @@ class PackManagerImpl implements PackManager {
       rethrow;
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.invalidPack, langCode, e);
+      throw PackException(PackErrorKind.invalidPack, packId, e);
     }
 
-    // 7) Marker setzen (Installationsstatus inkl. installierter Version).
+    // 7) Marker setzen (Status, installierte Version und Dateiliste).
     try {
-      final marker = await _markerFile(langCode);
+      final marker = await _markerFile(packId);
       await marker.parent.create(recursive: true);
       await marker.writeAsString(
           json.encode({
-            'id': langCode,
+            'id': packId,
             'version': entry.version,
             'installed_at': DateTime.now().toIso8601String(),
+            'files': extracted,
           }),
           flush: true);
     } catch (e) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.ioError, langCode, e);
+      throw PackException(PackErrorKind.ioError, packId, e);
     }
 
     // 8) Temporäre Datei entfernen.
     await _cleanupTmp(tmpFile);
 
-    log('pack_manager: Paket "$langCode" (${entry.version}) installiert '
+    log('pack_manager: Kurs-Pack "$packId" (${entry.version}) installiert '
         '(${extracted.length} Dateien)');
     return PackInstallation(entry: entry, extractedFiles: extracted);
   }
 
   @override
-  Future<void> uninstall(String langCode) async {
-    final appDir = await _fileService.appDir;
+  Future<void> uninstall(String packId) async {
+    await _ensureMigrated();
     try {
-      await _deleteIfExists(await _markerFile(langCode));
-      // Ein Hauptordner pro Sprache (Ticket #87): `language_dict/<lang>/`
-      // enthält alle Kategorie-/Level-Ordner und deckt beim Löschen auch die
-      // flache Ablage älterer Versionen mit ab.
-      await _deleteDirIfExists('$appDir/$dictRoot/$langCode');
-      await _deleteDirIfExists('$appDir/audio/$langCode');
-      await _deleteDirIfExists('$appDir/grammar/grammar_$langCode');
+      await _deleteOwnFiles(packId);
+      await _deleteIfExists(await _markerFile(packId));
     } catch (e) {
-      throw PackException(PackErrorKind.uninstallFailed, langCode, e);
+      throw PackException(PackErrorKind.uninstallFailed, packId, e);
     }
-    log('pack_manager: Paket "$langCode" deinstalliert');
+    log('pack_manager: Kurs-Pack "$packId" deinstalliert');
   }
 
-  Future<File> _markerFile(String langCode) async {
-    final dir = await _fileService.appDir;
-    return File('$dir/$_markerDirName/$langCode.json');
+  Future<File> _markerFile(String packId) async {
+    final appDir = await _fileService.appDir;
+    return File('$appDir/$_markerDirName/$packId.json');
+  }
+
+  /// Pack-ID eines Markers; `null` für Guard-Dateien und Fremddateien.
+  static String? _markerStem(File marker) {
+    final name = _lastSegment(marker.path);
+    if (!name.endsWith('.json')) return null;
+    final stem = name.substring(0, name.length - 5);
+    return parseCoursePackId(stem) == null ? null : stem;
+  }
+
+  /// Liest `version` aus einem Marker; `null` bei fehlender oder unlesbarer
+  /// Datei (Aufrufer wertet das als „veraltet“).
+  Future<String?> _readMarkerVersion(File marker) async {
+    try {
+      final decoded = json.decode(await marker.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        final version = decoded['version'];
+        if (version is String) return version;
+      }
+    } catch (e) {
+      log('pack_manager: Marker ${marker.path} unlesbar ($e)');
+    }
+    return null;
+  }
+
+  /// Dateiliste eines Markers; leere Liste bei fehlender/unlesbarer Datei.
+  Future<List<String>> _readMarkerFiles(File marker) async {
+    try {
+      final decoded = json.decode(await marker.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        final files = decoded['files'];
+        if (files is List) {
+          return [
+            for (final f in files)
+              if (f is String && f.isNotEmpty) f,
+          ];
+        }
+      }
+    } catch (e) {
+      log('pack_manager: Marker ${marker.path} unlesbar ($e)');
+    }
+    return const [];
+  }
+
+  /// Union aller Dateien der ANDEREN installierten Kurs-Packs.
+  Future<Set<String>> _filesOfOtherPacks(String packId) async {
+    final markerDir = Directory('${await _fileService.appDir}/$_markerDirName');
+    if (!await markerDir.exists()) return {};
+    final result = <String>{};
+    await for (final entity in markerDir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      final stem = _markerStem(entity);
+      if (stem == null || stem == packId) continue;
+      result.addAll(await _readMarkerFiles(entity));
+    }
+    return result;
+  }
+
+  /// Löscht die eigenen Dateien eines Kurs-Packs, sofern kein anderer
+  /// installierter Kurs sie nutzt (gemeinsames Audio).
+  Future<void> _deleteOwnFiles(String packId) async {
+    final marker = await _markerFile(packId);
+    final own = await _readMarkerFiles(marker);
+    if (own.isEmpty) return;
+    final others = await _filesOfOtherPacks(packId);
+    for (final rel in own) {
+      if (others.contains(rel)) continue;
+      // Zentraler Pfadschutz (Ticket #43) – Marker-Inhalte sind nicht
+      // vertrauenswürdiger als ZIP-Pfade.
+      await _fileService.deleteFile(rel);
+    }
   }
 
   Future<void> _deleteIfExists(File file) async {
     if (await file.exists()) await file.delete();
-  }
-
-  Future<void> _deleteDirIfExists(String path) async {
-    final dir = Directory(path);
-    if (await dir.exists()) await dir.delete(recursive: true);
   }
 
   Future<void> _cleanupTmp(File tmpFile) async {
@@ -647,5 +726,140 @@ class PackManagerImpl implements PackManager {
           'Unerlaubte ZIP-Pfadsegmente (.. bzw. .): $relativePath');
     }
     return segments.join('/');
+  }
+
+  /// Letzter Pfadabschnitt (Dateiname/Ordner-Name).
+  static String _lastSegment(String path) =>
+      path.split(RegExp(r'[\/]')).last;
+
+  // ── Migration: Alt-Marker der Sprachpakete (v1) → Kurs-Marker ──────
+
+  /// Migriert die Marker der alten Sprachpakete (`.pack_marker/<lang>.json`)
+  /// einmalig auf Kurs-Marker (`.pack_marker/<lang>_<level>.json`).
+  ///
+  /// Die Dateiliste wird konservativ mit ALLEN Dateien der Sprache gefüllt:
+  /// Deinstallieren entfernt dann nichts, was ein anderer Kurs nutzen könnte.
+  /// Nach dem ersten Update eines Kurses steht dort die exakte Liste.
+  Future<void> _ensureMigrated() async {
+    final appDir = await _fileService.appDir;
+    final markerDir = Directory('$appDir/$_markerDirName');
+    if (!await markerDir.exists()) return;
+    final guard = File('$appDir/$_markerDirName/$_migrationGuardName');
+    if (await guard.exists()) return;
+
+    final legacy = <String>[];
+    await for (final entity in markerDir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      final name = _lastSegment(entity.path);
+      if (!name.endsWith('.json')) continue;
+      final stem = name.substring(0, name.length - 5);
+      // Kurs-Marker enthalten '_', Alt-Marker sind reine Sprachcodes.
+      if (stem.contains('_') || !RegExp(r'^[a-z]{2,3}$').hasMatch(stem)) {
+        continue;
+      }
+      legacy.add(stem);
+    }
+
+    for (final lang in legacy) {
+      final legacyMarker = File('$appDir/$_markerDirName/$lang.json');
+      final version = await _readMarkerVersion(legacyMarker) ?? '';
+      final levels = await _installedLevelsOnDisk(appDir, lang);
+      if (levels.isEmpty) {
+        // Keine Daten mehr vorhanden → Alt-Marker verwerfen (Neuinstallation).
+        await _deleteIfExists(legacyMarker);
+        continue;
+      }
+      final files = await _filesOfLanguage(appDir, lang);
+      for (final level in levels) {
+        final packId = coursePackId(lang, level);
+        final courseMarker = File('$appDir/$_markerDirName/$packId.json');
+        await courseMarker.writeAsString(
+            json.encode({
+              'id': packId,
+              'version': version,
+              'installed_at': DateTime.now().toIso8601String(),
+              'files': files,
+              'legacy': true,
+            }),
+            flush: true);
+      }
+      await _deleteIfExists(legacyMarker);
+      log('pack_manager: Alt-Marker "$lang" auf ${levels.length} Kurs-Marker '
+          'migriert');
+    }
+
+    await guard.writeAsString('${DateTime.now().toIso8601String()}\n',
+        flush: true);
+  }
+
+  /// Auf der Platte vorhandene Level einer Sprache (Wörterbücher + Grammatik).
+  Future<Set<String>> _installedLevelsOnDisk(
+      String appDir, String langCode) async {
+    final result = <String>{};
+
+    final langDir = Directory('$appDir/$dictRoot/$langCode');
+    if (await langDir.exists()) {
+      final categoryPrefix = '${langCode}_';
+      await for (final category in langDir.list(followLinks: false)) {
+        if (category is! Directory) continue;
+        final categoryName = _lastSegment(category.path);
+        if (!categoryName.startsWith(categoryPrefix)) continue;
+        final categoryKey = categoryName.substring(categoryPrefix.length);
+        final levelPrefix = '${langCode}_${categoryKey}_';
+        await for (final entity in category.list(followLinks: false)) {
+          final name = _lastSegment(entity.path);
+          if (entity is Directory) {
+            if (!name.startsWith(levelPrefix)) continue;
+            final level = name.substring(levelPrefix.length);
+            if (dictLevelTokens.contains(level)) result.add(level);
+            continue;
+          }
+          if (entity is! File) continue;
+          if (!name.endsWith('.json') || !name.startsWith(levelPrefix)) continue;
+          final stem = name.substring(0, name.length - 5);
+          final level = stem.substring(levelPrefix.length);
+          if (dictLevelTokens.contains(level)) result.add(level);
+        }
+      }
+    }
+
+    final grammarDir = Directory('$appDir/grammar/grammar_$langCode');
+    if (await grammarDir.exists()) {
+      await for (final entity in grammarDir.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final name = _lastSegment(entity.path);
+        for (final level in dictLevelTokens) {
+          if (name.startsWith('grammar_${level}_')) result.add(level);
+        }
+      }
+    }
+    return result;
+  }
+
+  /// Alle Dateien einer Sprache (Wörterbücher, Audio, Grammatik) relativ zum
+  /// App-Verzeichnis – Grundlage der konservativen Migrations-Dateiliste.
+  Future<List<String>> _filesOfLanguage(
+      String appDir, String langCode) async {
+    final result = <String>[];
+    final roots = [
+      '$dictRoot/$langCode',
+      'audio/$langCode',
+      'grammar/grammar_$langCode',
+    ];
+    final prefix = '$appDir/';
+    for (final relRoot in roots) {
+      final dir = Directory('$appDir/$relRoot');
+      if (!await dir.exists()) continue;
+      await for (final entity in dir.list(recursive: true, followLinks: false)) {
+        if (entity is! File) continue;
+        if (_lastSegment(entity.path).startsWith('.')) continue;
+        final path = entity.path.startsWith(prefix)
+            ? entity.path.substring(prefix.length)
+            : entity.path;
+        result.add(path.replaceAll('\\', '/'));
+      }
+    }
+    result.sort();
+    return result;
   }
 }

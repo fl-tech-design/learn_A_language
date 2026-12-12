@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:learn_a_language/managers/user_manager.dart';
 import 'package:learn_a_language/managers/vocab_manager.dart';
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/services/audio_service.dart';
 import 'package:learn_a_language/services/file_service.dart';
 import 'package:learn_a_language/services/pack_manager.dart';
+import 'package:learn_a_language/services/pack_paths.dart';
 import 'package:learn_a_language/services/storage_error_bus.dart';
 
 /// In-Memory [FileService]-Fake.
@@ -106,6 +109,10 @@ class FakeFileService implements FileService {
           relativePath, StateError('simulierter appDir-Fehler'));
     }
     store.remove(relativePath);
+    if (appDirValue.isNotEmpty) {
+      final file = File('$appDirValue/$relativePath');
+      if (await file.exists()) await file.delete();
+    }
   }
 
   @override
@@ -421,19 +428,22 @@ class FakeVocabManager implements VocabManager {
   }
 }
 
-/// In-Memory [PackManager]-Fake für Widget-Tests (Ticket #68): bildet den
-/// Installationsstatus über ein konfigurierbares Sprachcode-Set ab. Install/
-/// Uninstall mutieren dieses Set, ohne auf Netzwerk oder Dateisystem
-/// zuzugreifen.
+/// In-Memory [PackManager]-Fake für Widget-Tests (Ticket #108): bildet
+/// Manifest-Verfügbarkeit und Installationsstatus über Kurs-Pack-IDs
+/// (`<lang>_<level>`) ab. Install/Uninstall mutieren das Set, ohne Netzwerk
+/// oder Dateisystem.
 class FakePackManager implements PackManager {
-  /// Sprachcodes, die aktuell als installiert gelten.
+  /// Kurs-Pack-IDs, die aktuell als installiert gelten.
   final Set<String> installed;
 
-  /// Installierte Pack-Version je Sprachcode (Inhalt der Marker-Datei).
+  /// Installierte Pack-Version je Kurs-Pack-ID (Inhalt der Marker-Datei).
   final Map<String, String> installedVersions;
 
-  /// Sprachcodes, für die ein Update angeboten wird (Manifest neuer).
+  /// Kurs-Pack-IDs, für die ein Update angeboten wird (Manifest neuer).
   final Set<String> updatable;
+
+  /// Kurs-Pack-IDs, die im Fake-Manifest existieren (Grundlage der Buttons).
+  final Set<String> available;
 
   int installCount = 0;
   int uninstallCount = 0;
@@ -446,23 +456,37 @@ class FakePackManager implements PackManager {
     Set<String> installed = const {},
     Map<String, String> installedVersions = const {},
     Set<String> updatable = const {},
+    Set<String> available = const {'de_a1', 'en_a1', 'fr_a1', 'es_a1', 'ru_a1', 'el_a1', 'it_a1', 'pt_a1'},
   })  : installed = Set<String>.of(installed),
         installedVersions = Map<String, String>.of(installedVersions),
-        updatable = Set<String>.of(updatable);
+        updatable = Set<String>.of(updatable),
+        available = Set<String>.of(available);
 
   @override
   Future<PackManifest> loadManifest() async {
     manifestLoadCount++;
-    return const PackManifest(
-      schemaVersion: 1,
+    return PackManifest(
+      schemaVersion: 2,
       version: '1.0.0',
-      packs: [],
+      packs: [
+        for (final id in available)
+          PackEntry(
+            id: id,
+            lang: parseCoursePackId(id)?.lang ?? id,
+            level: parseCoursePackId(id)?.level ?? 'a1',
+            version: '1.0.0',
+            url: '',
+            sizeBytes: 0,
+            sha256: '',
+            minAppVersion: '1.0.0',
+          ),
+      ],
     );
   }
 
   @override
-  Future<PackInstallStatus> installStatus(String langCode) async =>
-      installed.contains(langCode)
+  Future<PackInstallStatus> installStatus(String packId) async =>
+      installed.contains(packId)
           ? PackInstallStatus.installed
           : PackInstallStatus.notInstalled;
 
@@ -472,9 +496,9 @@ class FakePackManager implements PackManager {
   @override
   Future<Map<String, String>> installedPackVersions() async {
     final result = <String, String>{};
-    for (final code in installed) {
-      final version = installedVersions[code];
-      if (version != null) result[code] = version;
+    for (final id in installed) {
+      final version = installedVersions[id];
+      if (version != null) result[id] = version;
     }
     return result;
   }
@@ -483,10 +507,10 @@ class FakePackManager implements PackManager {
   Future<Set<String>> packsWithUpdates() async => Set<String>.of(updatable);
 
   @override
-  Future<String> appVersion() async => '1.13.0';
+  Future<String> appVersion() async => '1.26.0';
 
   @override
-  Future<PackInstallation> install(String langCode,
+  Future<PackInstallation> install(String packId,
       {void Function(PackInstallStep)? onProgress}) async {
     if (nextInstallError != null) throw nextInstallError!;
     // Fortschritt analog zum echten PackManagerImpl melden, damit Widget-Tests
@@ -495,12 +519,15 @@ class FakePackManager implements PackManager {
     onProgress?.call(PackInstallStep.verifying);
     onProgress?.call(PackInstallStep.extracting);
     installCount++;
-    installed.add(langCode);
+    installed.add(packId);
     // Nach dem Install/Update ist kein Update-Hinweis mehr nötig.
-    updatable.remove(langCode);
+    updatable.remove(packId);
+    final parsed = parseCoursePackId(packId);
     return PackInstallation(
       entry: PackEntry(
-        id: langCode,
+        id: packId,
+        lang: parsed?.lang ?? packId,
+        level: parsed?.level ?? 'a1',
         version: '1.0.0',
         url: '',
         sizeBytes: 0,
@@ -511,8 +538,8 @@ class FakePackManager implements PackManager {
   }
 
   @override
-  Future<void> uninstall(String langCode) async {
+  Future<void> uninstall(String packId) async {
     uninstallCount++;
-    installed.remove(langCode);
+    installed.remove(packId);
   }
 }

@@ -33,7 +33,7 @@ Widget _app({
   // Standard: Deutsch + Englisch bereits installiert (kein Erststart-Banner,
   // „Neue Kurse“ zeigt diese Sprachen als installiert an). Pro Test kann ein
   // eigener (z. B. leerer) Fake gesetzt werden.
-  final pack = packManager ?? FakePackManager(installed: const {'de', 'en'});
+  final pack = packManager ?? FakePackManager(installed: const {'de_a1', 'en_a1'});
   // Eingeloggter UserState (mit mLang) kann vorab übergeben werden – nötig für
   // die Muttersprachen-Tests (Ticket #104), da `login` die UserData lädt.
   final user = userState ??
@@ -128,13 +128,13 @@ class _GatedPackManager extends FakePackManager {
   final List<String> installCalls = [];
 
   @override
-  Future<PackInstallation> install(String langCode,
+  Future<PackInstallation> install(String packId,
       {void Function(PackInstallStep)? onProgress}) async {
-    installCalls.add(langCode);
+    installCalls.add(packId);
     onProgress?.call(PackInstallStep.downloading);
     await gate.future;
     onProgress?.call(PackInstallStep.extracting);
-    return super.install(langCode);
+    return super.install(packId);
   }
 }
 
@@ -297,13 +297,15 @@ void main() {
     expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
     expect(find.text('Englisch'), findsOneWidget);
 
-    // Ticket #104: Die Muttersprache (Deutsch) ist nicht mehr auswählbar und
-    // erscheint als eigene Zeile ohne Level und ohne Deinstallieren.
+    // Ticket #104/#108: Die Muttersprache ist nicht auswählbar, hat aber
+    // Kurs-Packs pro Level (Install/Update/Deinstallieren je Paket).
     expect(find.text('Deutsch · Muttersprache'), findsOneWidget);
-    expect(find.byIcon(Icons.delete_outline), findsOneWidget); // nur Englisch
+    // Installierte Sprachgruppen sind zugeklappt (keine Level sichtbar).
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
     await tester.tap(find.text('Deutsch · Muttersprache'));
     await tester.pumpAndSettle();
-    expect(find.text('A1'), findsNothing);
+    expect(find.text('A1'), findsWidgets);
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
   });
 
   testWidgets('zeigt den Installations-Schritttext links neben dem Spinner',
@@ -315,7 +317,7 @@ void main() {
     await dataState.loadAppData();
     final navState = NavigationState();
     final gate = Completer<void>();
-    final pack = _GatedPackManager(installed: const {'de', 'en'}, gate: gate);
+    final pack = _GatedPackManager(installed: const {'de_a1', 'en_a1'}, gate: gate);
 
     await tester.pumpWidget(_app(
       userManager: um,
@@ -365,9 +367,9 @@ void main() {
     final userState = UserState(userManager: um, vocabManager: vm);
     await userState.login('dora'); // Muttersprache 'de'
     final pack = FakePackManager(
-      installed: const {'de', 'en'},
-      installedVersions: const {'de': '1.0.0', 'en': '1.1.0'},
-      updatable: const {'de'},
+      installed: const {'de_a1', 'en_a1'},
+      installedVersions: const {'de_a1': '1.0.0', 'en_a1': '1.1.0'},
+      updatable: const {'de_a1'},
     );
 
     await tester.pumpWidget(_app(
@@ -407,9 +409,9 @@ void main() {
     final userState = UserState(userManager: um, vocabManager: vm);
     await userState.login('dora'); // Muttersprache 'de'
     final pack = FakePackManager(
-      installed: const {'de', 'en'},
-      installedVersions: const {'de': '1.1.0', 'en': '1.0.0'},
-      updatable: const {'en'},
+      installed: const {'de_a1', 'en_a1'},
+      installedVersions: const {'de_a1': '1.1.0', 'en_a1': '1.0.0'},
+      updatable: const {'en_a1'},
     );
 
     await tester.pumpWidget(_app(
@@ -420,6 +422,10 @@ void main() {
       packManager: pack,
       userState: userState,
     ));
+    await tester.pumpAndSettle();
+
+    // Englische Gruppe aufklappen, damit die Level-Buttons sichtbar sind.
+    await tester.tap(find.text('Englisch'));
     await tester.pumpAndSettle();
 
     // Nicht-Muttersprachen werden NICHT automatisch aktualisiert.

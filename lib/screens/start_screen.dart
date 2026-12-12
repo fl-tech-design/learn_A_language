@@ -10,6 +10,7 @@ import '../managers/navigation_state.dart';
 import '../managers/vocab_queries.dart';
 import '../widgets/app_widgets.dart';
 import '../services/pack_manager.dart';
+import '../services/pack_paths.dart';
 import '../dialogs/login_dialog.dart';
 import '../dialogs/create_user_dialog.dart';
 import '../dialogs/info_dialog.dart';
@@ -29,21 +30,23 @@ class _StartScreenState extends State<StartScreen> {
   final Set<String> _expandedMyLanguages = {};
   final Set<String> _expandedNewLanguages = {};
 
-  /// Installierte Sprachpakete (Marker-basiert, über den PackManager).
-  Set<String> _installedPacks = {};
+  /// Installierte Kurs-Packs (Marker-basiert, über den PackManager).
+  Set<String> _installedPackIds = {};
   bool _packsLoaded = false;
 
-  /// Installierte Sprachen, für die im Manifest eine neuere Pack-Version
-  /// vorliegt (Update-Button im Sprach-Header). Wird einmal pro Sitzung im
-  /// Hintergrund ermittelt; Fehler führen zu keinem Hinweis.
-  Set<String> _updatablePacks = {};
+  /// Im Manifest vorhandene Kurs-Packs – nur dafür gibt es Install-Buttons.
+  Set<String> _availablePackIds = {};
+  bool _manifestLoaded = false;
+
+  /// Installierte Kurse, für die im Manifest eine neuere Pack-Version vorliegt
+  /// (Update-Button auf der jeweiligen Level-Zeile).
+  Set<String> _updatablePackIds = {};
   bool _updateCheckStarted = false;
 
-  /// Sprache, deren Paket gerade installiert/deinstalliert wird (Spinner).
-  String? _busyPackCode;
+  /// Kurs-Pack, dessen Paket gerade installiert/deinstalliert wird (Spinner).
+  String? _busyPackId;
 
-  /// Aktuelle Installations-Phase pro Sprachcode (für die Fortschrittsanzeige).
-  /// Wird vom `onProgress`-Callback von [PackManager.install] befüllt.
+  /// Aktuelle Installations-Phase pro Kurs-Pack (für die Fortschrittsanzeige).
   final Map<String, PackInstallStep> _packInstallSteps = {};
 
   /// Zuletzt behandelte Muttersprache (Skip-Guard): jede Muttersprache wird pro
@@ -59,6 +62,10 @@ class _StartScreenState extends State<StartScreen> {
       _packsLoaded = true;
       _loadInstalledPacks();
     }
+    if (!_manifestLoaded) {
+      _manifestLoaded = true;
+      _loadManifestPacks();
+    }
     if (!_updateCheckStarted) {
       _updateCheckStarted = true;
       _checkPackUpdates();
@@ -68,37 +75,53 @@ class _StartScreenState extends State<StartScreen> {
     _autoMaintainMotherTongue();
   }
 
-  /// Lädt die installierten Sprachpakete (Marker-basiert, ohne Netzwerk).
+  /// Lädt die installierten Kurs-Packs (Marker-basiert, ohne Netzwerk).
   Future<void> _loadInstalledPacks() async {
     final packs = await context.read<PackManager>().installedPacks();
     if (!mounted) return;
-    setState(() => _installedPacks = packs);
+    setState(() => _installedPackIds = packs);
   }
 
-  /// Prüft einmal pro Sitzung im Hintergrund, für welche installierten Packs
-  /// eine neuere Version im Manifest vorliegt. Offline- oder Manifestfehler
-  /// liefern ein leeres Set – die Startseite verhält sich dann wie bisher.
+  /// Lädt die im Manifest vorhandenen Kurs-Packs (für die Install-Buttons).
+  /// Manifestfehler (offline) führen zu einem leeren Set – es werden dann
+  /// einfach keine Install-Buttons angeboten.
+  Future<void> _loadManifestPacks() async {
+    Set<String> ids = {};
+    try {
+      ids = (await context.read<PackManager>().loadManifest()).packIds;
+    } on PackException {
+      ids = {};
+    }
+    if (!mounted) return;
+    setState(() => _availablePackIds = ids);
+  }
+
+  /// Prüft einmal pro Sitzung im Hintergrund, für welche installierten Kurse
+  /// eine neuere Pack-Version im Manifest vorliegt. Offline- oder
+  /// Manifestfehler liefern ein leeres Set – die Startseite verhält sich dann
+  /// wie bisher.
   Future<void> _checkPackUpdates() async {
     final packManager = context.read<PackManager>();
     final updates = await packManager.packsWithUpdates();
     if (!mounted) return;
-    setState(() => _updatablePacks = updates);
+    setState(() => _updatablePackIds = updates);
   }
 
-  /// Pflegt das Sprachpaket der Muttersprache des eingeloggten Users im
-  /// Hintergrund: fehlt es, wird es installiert; ist es veraltet, wird es
-  /// aktualisiert (Ticket #104). Nur die Muttersprache wird automatisch
-  /// aktualisiert – alle anderen Packs zeigen weiterhin nur den Update-Button.
+  /// Pflegt die Muttersprache des eingeloggten Users im Hintergrund (Ticket
+  /// #104): Für die Level der gewählten Kurse (ohne Kurse: A1) werden fehlende
+  /// Kurs-Packs installiert bzw. veraltete aktualisiert. Nur die Muttersprache
+  /// wird automatisch gepflegt – alle anderen Packs zeigen weiterhin nur die
+  /// Buttons.
   ///
-  /// Wichtige Regeln (Ticket #68, #104):
+  /// Wichtige Regeln (Ticket #68, #104, #108):
   /// - Ohne eingeloggten User bzw. ohne bekannte Muttersprache passiert NICHTS
   ///   (kein Download vor der Registrierung).
-  /// - Bereits installierte Pakete werden nicht neu heruntergeladen, außer das
-  ///   Manifest bietet eine neuere Version der Muttersprache an.
+  /// - Bereits installierte Packs werden nicht neu heruntergeladen, außer das
+  ///   Manifest bietet eine neuere Version des Levels an.
   /// - pro Muttersprache genau einmal prüfen
   ///   (Skip-Guard [_autoMaintainHandledLang]).
   Future<void> _autoMaintainMotherTongue() async {
-    if (_busyPackCode != null) return;
+    if (_busyPackId != null) return;
     final userState = context.read<UserState>();
     final mLang = userState.userData?.mLang;
     if (mLang == null || mLang.isEmpty) return;
@@ -108,18 +131,29 @@ class _StartScreenState extends State<StartScreen> {
     final packManager = context.read<PackManager>();
     final installed = await packManager.installedPacks();
     if (!mounted) return;
-    setState(() => _installedPacks = installed);
+    setState(() => _installedPackIds = installed);
 
-    if (!installed.contains(mLang)) {
-      // Muttersprache fehlt → einmalig im Hintergrund installieren.
-      await _installPack(mLang);
-      return;
+    final PackManifest manifest;
+    try {
+      manifest = await packManager.loadManifest();
+    } on PackException {
+      return; // Offline: kein automatischer Download.
     }
 
-    // Installiert: nur die Muttersprache automatisch aktuell halten.
     final updates = await packManager.packsWithUpdates();
-    if (!mounted || !updates.contains(mLang)) return;
-    await _installPack(mLang);
+    if (!mounted) return;
+    setState(() => _updatablePackIds = updates);
+
+    final levels = userState.selectedCourses.isEmpty
+        ? <String>{'a1'}
+        : {for (final c in userState.selectedCourses) c.level.toLowerCase()};
+    for (final level in levels) {
+      final packId = coursePackId(mLang, level);
+      if (manifest.entryFor(packId) == null) continue;
+      if (!installed.contains(packId) || updates.contains(packId)) {
+        await _installPack(packId);
+      }
+    }
   }
 
   void _checkUser() {
@@ -141,35 +175,64 @@ class _StartScreenState extends State<StartScreen> {
     }
   }
 
-  /// Installiert das Sprachpaket für [code]: Download → SHA-256-Prüfung →
+  /// Installiert das Kurs-Pack [packId]: Download → SHA-256-Prüfung →
   /// Entpacken (PackManager). Danach werden Kurs-Katalog und Muttersprachen
   /// neu erkannt.
-  Future<void> _installPack(String code) async {
-    if (_busyPackCode != null) return;
-    setState(() => _busyPackCode = code);
+  ///
+  /// Ist [packId] ein Lernkurs, wird zusätzlich das Muttersprachen-Pack
+  /// desselben Levels sichergestellt (Übersetzungen).
+  Future<void> _installPack(String packId) async {
+    if (_busyPackId != null) return;
+    final l10n = AppLocalizations.of(context);
+    final success = await _installPackInternal(
+        packId, '${l10n.packInstall}: ${_packLabel(packId)}');
+    if (!success || !mounted) return;
+
+    final parsed = parseCoursePackId(packId);
+    if (parsed == null) return;
+    final mLang = context.read<UserState>().userData?.mLang;
+    if (mLang == null || mLang.isEmpty || mLang == parsed.lang) return;
+    final motherId = coursePackId(mLang, parsed.level);
+    if (_installedPackIds.contains(motherId)) return;
+    // Fehlt das Muttersprachen-Level im Manifest, wird es still übersprungen.
+    await _installPackInternal(
+        motherId,
+        '${l10n.packInstall}: '
+        '${courseLanguageName(mLang)} ${parsed.level.toUpperCase()}',
+        silentPackNotFound: true);
+  }
+
+  /// Führt die Installation aus (Busy-State, Fortschritt, Meldungen).
+  Future<bool> _installPackInternal(String packId, String message,
+      {bool silentPackNotFound = false}) async {
+    setState(() => _busyPackId = packId);
     final l10n = AppLocalizations.of(context);
     final packManager = context.read<PackManager>();
     final dataState = context.read<DataState>();
     final userState = context.read<UserState>();
-    final message = '${l10n.packInstall}: ${courseLanguageName(code)}';
     try {
-      await packManager.install(code, onProgress: (step) {
-        if (mounted) setState(() => _packInstallSteps[code] = step);
+      await packManager.install(packId, onProgress: (step) {
+        if (mounted) setState(() => _packInstallSteps[packId] = step);
       });
       await _loadInstalledPacks();
       // Nach erfolgreichem Install/Update ist kein Update-Hinweis mehr nötig.
-      if (mounted) setState(() => _updatablePacks.remove(code));
+      if (mounted) setState(() => _updatablePackIds.remove(packId));
       await dataState.refreshLanguages();
       // Ticket #74: Wortschatz der installierten Sprache für einen
       // eingeloggten Nutzer sofort sicherstellen (init + Migration). Ohne
       // diesen Aufruf blieben bestehende el/ru-Kurse leer, bis zum nächsten
       // Login – die Spiele zeigten „Keine gelesenen Wörter".
       final uname = userState.userData?.uName;
-      if (uname != null && uname.isNotEmpty) {
-        await userState.ensureVocabForLang(code);
+      final lang = parseCoursePackId(packId)?.lang;
+      if (uname != null && uname.isNotEmpty && lang != null) {
+        await userState.ensureVocabForLang(lang);
       }
       if (mounted) _showSnack(message);
+      return true;
     } on PackException catch (e) {
+      if (silentPackNotFound && e.kind == PackErrorKind.packNotFound) {
+        return false;
+      }
       final String errorText;
       if (e.kind == PackErrorKind.sizeMismatch) {
         // Unvollständiger Download: erwartete/erhaltene Größe aus dem
@@ -187,34 +250,43 @@ class _StartScreenState extends State<StartScreen> {
         errorText = l10n.packInstallFailed(e.toString());
       }
       if (mounted) _showSnack(errorText);
+      return false;
     } finally {
       if (mounted) {
         setState(() {
-          _busyPackCode = null;
-          _packInstallSteps.remove(code);
+          _busyPackId = null;
+          _packInstallSteps.remove(packId);
         });
       }
     }
   }
 
-  /// Deinstalliert das Sprachpaket für [code] nach Bestätigung.
-  Future<void> _uninstallPack(String code) async {
-    if (_busyPackCode != null) return;
+  /// Anzeigename eines Kurs-Packs (`de_a1` → „Deutsch A1").
+  String _packLabel(String packId) {
+    final parsed = parseCoursePackId(packId);
+    if (parsed == null) return packId;
+    return '${courseLanguageName(parsed.lang)} ${parsed.level.toUpperCase()}';
+  }
+
+  /// Deinstalliert das Kurs-Pack [packId] nach Bestätigung.
+  Future<void> _uninstallPack(String packId) async {
+    if (_busyPackId != null) return;
     final l10n = AppLocalizations.of(context);
     final packManager = context.read<PackManager>();
     final dataState = context.read<DataState>();
-    final message = '${l10n.packUninstall}: ${courseLanguageName(code)}';
+    final label = _packLabel(packId);
+    final message = '${l10n.packUninstall}: $label';
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.packUninstallTitle,
-      message: l10n.packUninstallMsg(courseLanguageName(code)),
+      message: l10n.packUninstallMsg(label),
       confirmText: l10n.confirm,
       cancelText: l10n.chancel,
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _busyPackCode = code);
+    setState(() => _busyPackId = packId);
     try {
-      await packManager.uninstall(code);
+      await packManager.uninstall(packId);
       await _loadInstalledPacks();
       await dataState.refreshLanguages();
       if (mounted) _showSnack(message);
@@ -222,7 +294,7 @@ class _StartScreenState extends State<StartScreen> {
       final errorText = l10n.packUninstallFailed(e.toString());
       if (mounted) _showSnack(errorText);
     } finally {
-      if (mounted) setState(() => _busyPackCode = null);
+      if (mounted) setState(() => _busyPackId = null);
     }
   }
 
@@ -386,7 +458,7 @@ class _StartScreenState extends State<StartScreen> {
                           ),
                         const SizedBox(height: 16),
                         // ── Erststart-Hinweis: noch kein Sprachpaket ──
-                        if (_packsLoaded && _installedPacks.isEmpty) ...[
+                        if (_packsLoaded && _installedPackIds.isEmpty) ...[
                           _packHintBanner(),
                           const SizedBox(height: AppTheme.contentSpacing),
                         ],
@@ -404,6 +476,13 @@ class _StartScreenState extends State<StartScreen> {
                             // ── Meine Kurse ──
                             _MyCoursesSection(
                               courses: courses,
+                              installedPackIds: _installedPackIds,
+                              updatablePackIds: _updatablePackIds,
+                              availablePackIds: _availablePackIds,
+                              busyPackId: _busyPackId,
+                              installSteps: _packInstallSteps,
+                              onInstall: _installPack,
+                              onUninstall: _uninstallPack,
                               selectedId: _selectedCourseId,
                               expandedLanguages: _expandedMyLanguages,
                               onTap: (id) => setState(() {
@@ -423,9 +502,10 @@ class _StartScreenState extends State<StartScreen> {
                               courses: newCourses,
                               allLangCodes: allLangCodes,
                               motherTongue: motherTongue,
-                              installedCodes: _installedPacks,
-                              updatableCodes: _updatablePacks,
-                              busyCode: _busyPackCode,
+                              installedPackIds: _installedPackIds,
+                              updatablePackIds: _updatablePackIds,
+                              availablePackIds: _availablePackIds,
+                              busyPackId: _busyPackId,
                               installSteps: _packInstallSteps,
                               expandedLanguages: _expandedNewLanguages,
                               onAdd: (id) async {
@@ -459,6 +539,13 @@ class _StartScreenState extends State<StartScreen> {
                                   flex: 4,
                                   child: _MyCoursesSection(
                                     courses: courses,
+                                    installedPackIds: _installedPackIds,
+                                    updatablePackIds: _updatablePackIds,
+                                    availablePackIds: _availablePackIds,
+                                    busyPackId: _busyPackId,
+                                    installSteps: _packInstallSteps,
+                                    onInstall: _installPack,
+                                    onUninstall: _uninstallPack,
                                     selectedId: _selectedCourseId,
                                     expandedLanguages: _expandedMyLanguages,
                                     onTap: (id) => setState(() {
@@ -480,9 +567,10 @@ class _StartScreenState extends State<StartScreen> {
                                     courses: newCourses,
                                     allLangCodes: allLangCodes,
                                     motherTongue: motherTongue,
-                                    installedCodes: _installedPacks,
-                                    updatableCodes: _updatablePacks,
-                                    busyCode: _busyPackCode,
+                                    installedPackIds: _installedPackIds,
+                                    updatablePackIds: _updatablePackIds,
+                                    availablePackIds: _availablePackIds,
+                                    busyPackId: _busyPackId,
                                     installSteps: _packInstallSteps,
                                     expandedLanguages: _expandedNewLanguages,
                                     onAdd: (id) async {
@@ -676,6 +764,13 @@ class _UserInfoBoxState extends State<_UserInfoBox> with RouteAware {
 /// Vertical list of the user's courses, grouped by language with foldable levels.
 class _MyCoursesSection extends StatelessWidget {
   final List<LanguageCourse> courses;
+  final Set<String> installedPackIds;
+  final Set<String> updatablePackIds;
+  final Set<String> availablePackIds;
+  final String? busyPackId;
+  final Map<String, PackInstallStep> installSteps;
+  final ValueChanged<String> onInstall;
+  final ValueChanged<String> onUninstall;
   final String? selectedId;
   final Set<String> expandedLanguages;
   final ValueChanged<String> onTap;
@@ -684,6 +779,13 @@ class _MyCoursesSection extends StatelessWidget {
 
   const _MyCoursesSection({
     required this.courses,
+    required this.installedPackIds,
+    required this.updatablePackIds,
+    required this.availablePackIds,
+    this.busyPackId,
+    required this.installSteps,
+    required this.onInstall,
+    required this.onUninstall,
     required this.selectedId,
     required this.expandedLanguages,
     required this.onTap,
@@ -771,27 +873,42 @@ class _MyCoursesSection extends StatelessWidget {
                         ),
                         padding: const EdgeInsets.symmetric(
                             vertical: 6, horizontal: 8),
-                        child: Row(children: [
-                          Text(
-                            c.level,
-                            style: const TextStyle(
-                                fontSize: AppTheme.infFontSize,
-                                color: Colors.white),
-                          ),
-                          if (selected)
-                            const Icon(Icons.check_circle,
-                                color: AppTheme.colorPrimary, size: 18),
-                          const Expanded(child: SizedBox.shrink()),
-                          IconButton(
-                            onPressed: () => onRemove(c.id),
-                            icon: const Icon(Icons.remove_circle_outline,
-                                color: AppTheme.grey4, size: 18),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                                minWidth: 24, minHeight: 24),
-                            tooltip: l10n.titRemoveCourse,
-                          ),
-                        ]),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(children: [
+                              Text(
+                                c.level,
+                                style: const TextStyle(
+                                    fontSize: AppTheme.infFontSize,
+                                    color: Colors.white),
+                              ),
+                              if (selected)
+                                const Icon(Icons.check_circle,
+                                    color: AppTheme.colorPrimary, size: 18),
+                              const Spacer(),
+                              IconButton(
+                                onPressed: () => onRemove(c.id),
+                                icon: const Icon(Icons.remove_circle_outline,
+                                    color: AppTheme.grey4, size: 18),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                    minWidth: 24, minHeight: 24),
+                                tooltip: l10n.titRemoveCourse,
+                              ),
+                            ]),
+                            _CoursePackControls(
+                              packId: coursePackId(c.languageCode, c.level),
+                              installedPackIds: installedPackIds,
+                              updatablePackIds: updatablePackIds,
+                              availablePackIds: availablePackIds,
+                              busyPackId: busyPackId,
+                              installSteps: installSteps,
+                              onInstall: onInstall,
+                              onUninstall: onUninstall,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -933,17 +1050,22 @@ class _NewLanguagesSection extends StatelessWidget {
   final List<LanguageCourse> courses;
   final List<String> allLangCodes;
 
-  /// Sprachcode der Muttersprache (nicht auswählbar, Paket bleibt Pflicht).
+  /// Sprachcode der Muttersprache (nicht auswählbar, Pakete bleiben Pflicht).
   final String? motherTongue;
 
-  final Set<String> installedCodes;
+  /// Installierte Kurs-Packs (`<lang>_<level>`).
+  final Set<String> installedPackIds;
 
-  /// Installierte Sprachen, für die eine neuere Pack-Version vorliegt.
-  final Set<String> updatableCodes;
+  /// Installierte Kurse, für die eine neuere Pack-Version vorliegt.
+  final Set<String> updatablePackIds;
 
-  final String? busyCode;
+  /// Im Manifest vorhandene Kurs-Packs (Install-Buttons).
+  final Set<String> availablePackIds;
 
-  /// Aktuelle Installations-Phase pro Sprachcode (für die Schritt-Anzeige).
+  /// Kurs-Pack, dessen Paket gerade installiert wird.
+  final String? busyPackId;
+
+  /// Aktuelle Installations-Phase pro Kurs-Pack (für die Schritt-Anzeige).
   final Map<String, PackInstallStep> installSteps;
 
   final Set<String> expandedLanguages;
@@ -956,9 +1078,10 @@ class _NewLanguagesSection extends StatelessWidget {
     required this.courses,
     required this.allLangCodes,
     required this.motherTongue,
-    required this.installedCodes,
-    required this.updatableCodes,
-    this.busyCode,
+    required this.installedPackIds,
+    required this.updatablePackIds,
+    required this.availablePackIds,
+    this.busyPackId,
     required this.installSteps,
     required this.expandedLanguages,
     required this.onAdd,
@@ -975,11 +1098,7 @@ class _NewLanguagesSection extends StatelessWidget {
     final rows = <Widget>[];
     for (final code in allLangCodes) {
       if (code == motherTongue) continue;
-      if (!installedCodes.contains(code)) {
-        rows.add(_notInstalledRow(context, code));
-      } else if (grouped.containsKey(code)) {
-        rows.add(_languageGroup(context, code, grouped[code]!));
-      }
+      rows.add(_languageGroup(context, code, grouped[code] ?? const []));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -988,160 +1107,57 @@ class _NewLanguagesSection extends StatelessWidget {
             style: const TextStyle(
                 fontSize: AppTheme.lblFontSize, color: AppTheme.colorPrimary)),
         const SizedBox(height: 8),
-        // Muttersprache: nicht auswählbar, aber Update/Install sichtbar.
+        // Muttersprache: nicht auswählbar, aber Paket-Buttons pro Level.
         if (motherTongue != null && allLangCodes.contains(motherTongue))
-          _motherTongueRow(context, motherTongue!),
-        // Pro Kurssprache: nicht installiert → Install-Zeile, installiert →
-        // aufklappbare Kurs-Gruppe.
+          _languageGroup(context, motherTongue!, const [],
+              subtitle: l10n.mLang),
+        // Pro Kurssprache: aufklappbare Kurs-Gruppe mit Buttons pro Paket.
         ...rows,
       ],
     );
   }
 
-  /// Lokalisierte Bezeichnung der aktuellen Installations-Phase. Fallback auf
-  /// den Download, solange der `onProgress`-Callback noch nicht gefeuert hat
-  /// (dieser läuft in `install()` synchron vor dem ersten `await`, der
-  /// Übergang von „busy“ zu „Schritt sichtbar“ ist also praktisch sofort).
-  String _stepLabel(AppLocalizations l10n, PackInstallStep? step) {
-    switch (step ?? PackInstallStep.downloading) {
-      case PackInstallStep.downloading:
-        return l10n.packStepDownloading;
-      case PackInstallStep.verifying:
-        return l10n.packStepVerifying;
-      case PackInstallStep.extracting:
-        return l10n.packStepExtracting;
+  /// true, wenn für [code] mindestens ein Kurs-Pack installiert ist.
+  bool _hasInstalledPack(String code) =>
+      installedPackIds.any((id) => id.startsWith('${code}_'));
+
+  /// Level, die für [code] angezeigt werden: im Manifest vorhanden oder
+  /// bereits installiert. Reihenfolge = [courseLevels] (A1 … C2).
+  List<String> _levelsFor(String code) {
+    final result = <String>[];
+    for (final level in courseLevels) {
+      final packId = coursePackId(code, level);
+      if (availablePackIds.contains(packId) ||
+          installedPackIds.contains(packId)) {
+        result.add(level);
+      }
     }
+    return result;
   }
 
-  /// Nicht auswählbare Zeile der Muttersprache (Ticket #104): Das Paket bleibt
-  /// Pflicht-Installation, ist aber kein Lernkurs-Ziel (kein de-de). Es gibt
-  /// weder Kurs-Level noch Deinstallieren; Install/Update bleiben möglich.
-  Widget _motherTongueRow(BuildContext context, String code) {
-    final l10n = AppLocalizations.of(context);
-    final busy = busyCode == code;
-    final installed = installedCodes.contains(code);
-    final updatable = updatableCodes.contains(code);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          border: Border.all(color: AppTheme.grey3),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        padding: const EdgeInsets.all(10),
-        child: Row(children: [
-          Image.asset(courseFlagAsset(code), width: 32, height: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              '${courseLanguageName(code)} · ${l10n.mLang}',
-              style: const TextStyle(
-                  fontSize: AppTheme.infFontSize, color: Colors.white),
-            ),
-          ),
-          if (busy) ...[
-            // Aktueller Installations-Schritt links neben dem Spinner.
-            Text(
-              _stepLabel(l10n, installSteps[code]),
-              style: const TextStyle(
-                  fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
-            ),
-            const SizedBox(width: 8),
-            const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2))
-          ] else if (!installed)
-            OutlinedButton(
-              onPressed: () => onInstall(code),
-              style: OutlinedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                minimumSize: const Size(0, 30),
-                side: const BorderSide(color: AppTheme.colorPrimary),
-                foregroundColor: AppTheme.colorPrimary,
-              ),
-              child: Text(l10n.packInstall,
-                  style: const TextStyle(fontSize: AppTheme.smallFontSize)),
-            )
-          else if (updatable)
-            OutlinedButton(
-              onPressed: () => onInstall(code),
-              style: OutlinedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                minimumSize: const Size(0, 28),
-                side: const BorderSide(color: AppTheme.colorPrimary),
-                foregroundColor: AppTheme.colorPrimary,
-              ),
-              child: Text(l10n.packUpdate,
-                  style: const TextStyle(fontSize: AppTheme.smallFontSize)),
-            ),
-        ]),
-      ),
-    );
+  /// Kurs aus [langCourses] zum Level [level] (für den Hinzufügen-Button).
+  static LanguageCourse? _courseFor(
+      List<LanguageCourse> langCourses, String level) {
+    for (final course in langCourses) {
+      if (course.level == level) return course;
+    }
+    return null;
   }
 
-  /// Zeile für eine Sprache ohne installiertes Sprachpaket (Install-Button).
-  Widget _notInstalledRow(BuildContext context, String code) {
+  /// Sprachgruppe: Header mit aufklappbaren Level-Zeilen. Jede Zeile zeigt die
+  /// Buttons ihres Kurs-Packs (Installieren/Aktualisieren/Deinstallieren).
+  /// [subtitle] markiert die Muttersprache (Ticket #104).
+  Widget _languageGroup(BuildContext context, String code,
+      List<LanguageCourse> langCourses, {String? subtitle}) {
     final l10n = AppLocalizations.of(context);
-    final busy = busyCode == code;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          border: Border.all(color: AppTheme.grey3),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        padding: const EdgeInsets.all(10),
-        child: Row(children: [
-          Image.asset(courseFlagAsset(code), width: 32, height: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(courseLanguageName(code),
-                style: const TextStyle(
-                    fontSize: AppTheme.infFontSize, color: Colors.white)),
-          ),
-          if (busy) ...[
-            // Aktueller Installations-Schritt links neben dem Spinner.
-            Text(
-              _stepLabel(l10n, installSteps[code]),
-              style: const TextStyle(
-                  fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
-            ),
-            const SizedBox(width: 8),
-            const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2))
-          ] else
-            OutlinedButton(
-              onPressed: () => onInstall(code),
-              style: OutlinedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                minimumSize: const Size(0, 30),
-                side: const BorderSide(color: AppTheme.colorPrimary),
-                foregroundColor: AppTheme.colorPrimary,
-              ),
-              child: Text(l10n.packInstall,
-                  style: const TextStyle(fontSize: AppTheme.smallFontSize)),
-            ),
-        ]),
-      ),
-    );
-  }
-
-  /// Sprachgruppe einer installierten Sprache: Header mit Deinstall-Icon und
-  /// aufklappbare Kurs-Levels.
-  Widget _languageGroup(
-      BuildContext context, String code, List<LanguageCourse> langCourses) {
-    final l10n = AppLocalizations.of(context);
-    final expanded = expandedLanguages.contains(code);
-    final first = langCourses.first;
-    final busy = busyCode == code;
+    // Sprachen ohne installiertes Kurs-Pack bleiben aufgeklappt, damit die
+    // Install-Buttons pro Level direkt sichtbar sind.
+    final expanded =
+        expandedLanguages.contains(code) || !_hasInstalledPack(code);
+    final levels = _levelsFor(code);
+    final title = subtitle == null
+        ? courseLanguageName(code)
+        : '${courseLanguageName(code)} · $subtitle';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(children: [
@@ -1156,56 +1172,21 @@ class _NewLanguagesSection extends StatelessWidget {
             ),
             padding: const EdgeInsets.all(10),
             child: Row(children: [
-              Image.asset(first.flagAsset, width: 32, height: 20),
+              Image.asset(courseFlagAsset(code), width: 32, height: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  first.languageName,
+                  title,
                   style: const TextStyle(
                       fontSize: AppTheme.infFontSize, color: Colors.white),
                 ),
               ),
-              if (busy) ...[
-                // Aktueller Installations-Schritt links neben dem Spinner.
+              if (levels.isEmpty)
                 Text(
-                  _stepLabel(l10n, installSteps[code]),
+                  l10n.noContentYet,
                   style: const TextStyle(
                       fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
                 ),
-                const SizedBox(width: 8),
-                const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-              ] else ...[
-                // Update-Hinweis: neuere Pack-Version im Manifest vorhanden.
-                // Nutzt denselben Install-/Fortschritts-Flow wie der
-                // Install-Button (Download → SHA-256 → Entpacken).
-                if (updatableCodes.contains(code))
-                  OutlinedButton(
-                    onPressed: () => onInstall(code),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 2),
-                      minimumSize: const Size(0, 28),
-                      side: const BorderSide(color: AppTheme.colorPrimary),
-                      foregroundColor: AppTheme.colorPrimary,
-                    ),
-                    child: Text(l10n.packUpdate,
-                        style:
-                            const TextStyle(fontSize: AppTheme.smallFontSize)),
-                  ),
-                if (updatableCodes.contains(code)) const SizedBox(width: 6),
-                IconButton(
-                  onPressed: () => onUninstall(code),
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppTheme.grey4, size: 20),
-                  padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints(minWidth: 28, minHeight: 28),
-                  tooltip: l10n.packUninstall,
-                ),
-              ],
               if (expanded)
                 const Icon(Icons.expand_more, color: AppTheme.grey4, size: 20),
               if (!expanded)
@@ -1217,29 +1198,51 @@ class _NewLanguagesSection extends StatelessWidget {
         // ── Sub-levels (only when expanded) ──
         if (expanded) ...[
           const SizedBox(height: 4),
-          ...langCourses.map((c) {
+          ...levels.map((level) {
+            final packId = coursePackId(code, level);
+            final course = _courseFor(langCourses, level);
             return Padding(
               padding: const EdgeInsets.only(left: 16, bottom: 6),
-              child: GestureDetector(
-                onTap: () => onAdd(c.id),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: AppTheme.grey3),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                  child: Row(children: [
-                    Text(
-                      c.level,
-                      style: const TextStyle(
-                          fontSize: AppTheme.infFontSize, color: Colors.white),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppTheme.grey3),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                padding: const EdgeInsets.symmetric(
+                    vertical: 6, horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Text(
+                        level,
+                        style: const TextStyle(
+                            fontSize: AppTheme.infFontSize, color: Colors.white),
+                      ),
+                      const Spacer(),
+                      if (course != null)
+                        IconButton(
+                          onPressed: () => onAdd(course.id),
+                          icon: const Icon(Icons.add_circle_outline,
+                              color: AppTheme.colorPrimary, size: 18),
+                          padding: EdgeInsets.zero,
+                          constraints:
+                              const BoxConstraints(minWidth: 24, minHeight: 24),
+                          tooltip: l10n.myCourses,
+                        ),
+                    ]),
+                    _CoursePackControls(
+                      packId: packId,
+                      installedPackIds: installedPackIds,
+                      updatablePackIds: updatablePackIds,
+                      availablePackIds: availablePackIds,
+                      busyPackId: busyPackId,
+                      installSteps: installSteps,
+                      onInstall: onInstall,
+                      onUninstall: onUninstall,
                     ),
-                    const Expanded(child: SizedBox.shrink()),
-                    const Icon(Icons.add_circle_outline,
-                        color: AppTheme.colorPrimary, size: 18),
-                  ]),
+                  ],
                 ),
               ),
             );
@@ -1257,5 +1260,102 @@ class _NewLanguagesSection extends StatelessWidget {
       (map[c.languageCode] ??= []).add(c);
     }
     return map;
+  }
+}
+
+/// Lokalisierte Bezeichnung der aktuellen Installations-Phase. Fallback auf
+/// den Download, solange der `onProgress`-Callback noch nicht gefeuert hat.
+String _packStepLabel(AppLocalizations l10n, PackInstallStep? step) {
+  switch (step ?? PackInstallStep.downloading) {
+    case PackInstallStep.downloading:
+      return l10n.packStepDownloading;
+    case PackInstallStep.verifying:
+      return l10n.packStepVerifying;
+    case PackInstallStep.extracting:
+      return l10n.packStepExtracting;
+  }
+}
+
+/// Buttons eines Kurs-Packs: Installieren, Aktualisieren, Deinstallieren –
+/// abhängig von Manifest-Verfügbarkeit, Installation und Update-Prüfung.
+/// Jeder Kurs (Sprache + Level) hat damit seinen eigenen Button.
+class _CoursePackControls extends StatelessWidget {
+  final String packId;
+  final Set<String> installedPackIds;
+  final Set<String> updatablePackIds;
+  final Set<String> availablePackIds;
+  final String? busyPackId;
+  final Map<String, PackInstallStep> installSteps;
+  final ValueChanged<String> onInstall;
+  final ValueChanged<String> onUninstall;
+
+  const _CoursePackControls({
+    required this.packId,
+    required this.installedPackIds,
+    required this.updatablePackIds,
+    required this.availablePackIds,
+    this.busyPackId,
+    required this.installSteps,
+    required this.onInstall,
+    required this.onUninstall,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (busyPackId == packId) {
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(
+          _packStepLabel(l10n, installSteps[packId]),
+          style: const TextStyle(
+              fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
+        ),
+        const SizedBox(width: 8),
+        const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2)),
+      ]);
+    }
+
+    final installed = installedPackIds.contains(packId);
+    final available = availablePackIds.contains(packId) || installed;
+    if (!available) return const SizedBox.shrink();
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      if (!installed)
+        OutlinedButton(
+          onPressed: () => onInstall(packId),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            minimumSize: const Size(0, 30),
+            side: const BorderSide(color: AppTheme.colorPrimary),
+            foregroundColor: AppTheme.colorPrimary,
+          ),
+          child: Text(l10n.packInstall,
+              style: const TextStyle(fontSize: AppTheme.smallFontSize)),
+        ),
+      if (installed && updatablePackIds.contains(packId))
+        OutlinedButton(
+          onPressed: () => onInstall(packId),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+            minimumSize: const Size(0, 28),
+            side: const BorderSide(color: AppTheme.colorPrimary),
+            foregroundColor: AppTheme.colorPrimary,
+          ),
+          child: Text(l10n.packUpdate,
+              style: const TextStyle(fontSize: AppTheme.smallFontSize)),
+        ),
+      if (installed)
+        IconButton(
+          onPressed: () => onUninstall(packId),
+          icon: const Icon(Icons.delete_outline,
+              color: AppTheme.grey4, size: 20),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          tooltip: l10n.packUninstall,
+        ),
+    ]);
   }
 }
