@@ -90,9 +90,22 @@ class _LearningScreenState extends State<LearningScreen> with RouteAware {
     );
   }
 
-  /// Öffnet die Zwischenliste „Sammlungen“ einer Dach-Kategorie (Ticket #91):
-  /// „Verben“ -> Erste/Weitere Verben, „Adjektive“ -> ihre fünf Gruppen.
+  /// Öffnet eine Dach-Kategorie: bei genau einer Sammlung direkt deren
+  /// Unterkategorien (Ticket #107), sonst die Zwischenliste der Sammlungen
+  /// (Ticket #91, z. B. „Verben“ -> Erste/Weitere Verben).
   void _openTopCategory(CourseTopCategory top) {
+    final collections = top.collections;
+    if (collections.length == 1) {
+      final collection = collections.single;
+      if (collection.categories.length == 1) {
+        Navigator.of(context).pushNamed(AppRoutes.category,
+            arguments: collection.categoryIds.first);
+      } else {
+        Navigator.of(context).pushNamed(AppRoutes.collection,
+            arguments: CollectionScreenArgs(collectionId: collection.id));
+      }
+      return;
+    }
     Navigator.of(context).pushNamed(AppRoutes.topCategory,
         arguments: TopCategoryScreenArgs(topCategoryId: top.id));
   }
