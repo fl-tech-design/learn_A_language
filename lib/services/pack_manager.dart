@@ -8,18 +8,31 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../models/language_registry.dart';
 import 'file_service.dart';
 import 'pack_paths.dart';
 
-/// Zentrale Manifest-URL der Kurs-Packs (raw.githubusercontent.com, main).
+/// Basis-URL der Sprach-Repos: je Sprache ein eigenes Repository
+/// (`fl-tech-design/learn_A_language_packs_<lang>`, Ticket #108).
+const String packRepoBaseUrl =
+    'https://raw.githubusercontent.com/fl-tech-design/learn_A_language_packs_';
+
+/// Pfad des Sprach-Manifests innerhalb eines Sprach-Repos (Branch `main`).
+const String packRepoManifestPath = '/main/manifest/manifest.json';
+
+/// Manifest-URLs aller Kurssprachen: pro Sprache das Manifest ihres eigenen
+/// Repos (`learn_A_language_packs_<lang>`).
 ///
-/// Das Manifest v2 erzeugt tools/build_packs.dart im Repo
-/// fl-tech-design/learn_A_language_packs (Ticket #108). Das alte Manifest
-/// (`manifest/manifest.json`, Sprachpakete v1) bleibt für ältere App-Versionen
-/// unverändert bestehen.
-const String packManifestUrl =
-    'https://raw.githubusercontent.com/fl-tech-design/learn_A_language_packs'
-    '/main/manifest/v2/manifest.json';
+/// Die App lädt alle Manifeste parallel und führt sie zu EINEM Kurskatalog
+/// zusammen; ein zentrales Aggregator-Manifest ist nicht mehr nötig. Fällt ein
+/// Sprach-Repo aus, fehlen nur dessen Kurse – die übrigen bleiben nutzbar.
+///
+/// Weil jeder Manifest-Eintrag eine beliebige ZIP-`url` trägt, können die
+/// Level-ZIPs später ohne App-Änderung in eigene Kurs-Repos wandern.
+List<String> defaultPackManifestUrls() => [
+      for (final lang in courseCandidateCodes)
+        '$packRepoBaseUrl$lang$packRepoManifestPath',
+    ];
 
 /// Installationsstatus eines Kurs-Packs.
 enum PackInstallStatus { notInstalled, installed }
@@ -199,7 +212,12 @@ class PackInstallation {
 /// die kein ANDERER installierter Kurs nutzt. Benutzerdaten werden von
 /// install/uninstall NIE angefasst.
 abstract class PackManager {
-  /// Lädt und parst das zentrale Manifest von [packManifestUrl].
+  /// Lädt und parst die Manifeste ALLER Sprach-Repos und führt sie zu einem
+  /// Kurskatalog zusammen.
+  ///
+  /// Ein einzelnes nicht erreichbares Sprach-Repo wird übersprungen (dessen
+  /// Kurse fehlen dann); erst wenn kein Manifest verfügbar ist, wird
+  /// [PackException] (`manifestUnavailable`) geworfen.
   Future<PackManifest> loadManifest();
 
   /// Installationsstatus von [packId] (ohne Netzwerkzugriff).
@@ -279,7 +297,9 @@ abstract class PackManager {
 class PackManagerImpl implements PackManager {
   final FileService _fileService;
   final http.Client _httpClient;
-  final String manifestUrl;
+
+  /// Manifest-URLs aller Sprach-Repos (eine pro Kurssprache).
+  final List<String> manifestUrls;
 
   static const Duration manifestTimeout = Duration(seconds: 30);
   static const Duration downloadTimeout = Duration(seconds: 120);
@@ -293,33 +313,134 @@ class PackManagerImpl implements PackManager {
   PackManagerImpl({
     required FileService fileService,
     http.Client? httpClient,
-    this.manifestUrl = packManifestUrl,
+    List<String>? manifestUrls,
   })  : _fileService = fileService,
-        _httpClient = httpClient ?? http.Client();
+        _httpClient = httpClient ?? http.Client(),
+        manifestUrls = manifestUrls ?? defaultPackManifestUrls();
 
   @override
   Future<PackManifest> loadManifest() async {
-    final http.Response response;
-    try {
-      response = await _httpClient
-          .get(Uri.parse(manifestUrl))
-          .timeout(manifestTimeout);
-    } catch (e) {
-      throw PackException(PackErrorKind.manifestUnavailable, '', e);
+    final manifests = await Future.wait(
+        [for (final url in manifestUrls) _fetchManifest(url)]);
+
+    final packsById = <String, PackEntry>{};
+    final versions = <String>{};
+    final failedUrls = <String>[];
+
+    for (var i = 0; i < manifests.length; i++) {
+      final manifest = manifests[i];
+      if (manifest == null) {
+        failedUrls.add(manifestUrls[i]);
+        continue;
+      }
+      versions.add(manifest.version);
+      for (final entry in manifest.packs) {
+        final existing = packsById[entry.id];
+        if (existing == null) {
+          packsById[entry.id] = entry;
+          continue;
+        }
+        if (!_samePack(existing, entry)) {
+          throw PackException(
+            PackErrorKind.manifestUnavailable,
+            entry.id,
+            'doppelte Pack-ID mit abweichenden Daten (${manifestUrls[i]})',
+          );
+        }
+        // Identische Doppel-Einträge (z. B. dasselbe Manifest unter mehreren
+        // URLs) werden still zusammengeführt.
+      }
     }
-    if (response.statusCode != 200) {
-      throw PackException(PackErrorKind.manifestUnavailable, '',
-          'HTTP ${response.statusCode}');
+
+    if (packsById.isEmpty) {
+      // Kein Sprach-Repo erreichbar bzw. kein gültiges Manifest: Die
+      // Startseite zeigt dann wie bisher keine Install-Buttons.
+      throw PackException(PackErrorKind.manifestUnavailable, '', failedUrls);
     }
+
+    final packs = packsById.values.toList()..sort(_comparePacks);
+    return PackManifest(
+      schemaVersion: 2,
+      version: versions.length == 1 ? versions.first : 'multi',
+      packs: packs,
+    );
+  }
+
+  /// Lädt und parst das Manifest EINER Sprach-Repo-URL.
+  ///
+  /// Liefert `null`, wenn das Repo nicht erreichbar oder das Manifest ungültig
+  /// ist – ein einzelnes ausgefallenes Sprach-Repo blockiert die übrigen
+  /// Sprachen nicht.
+  Future<PackManifest?> _fetchManifest(String url) async {
     try {
+      final response =
+          await _httpClient.get(Uri.parse(url)).timeout(manifestTimeout);
+      if (response.statusCode != 200) {
+        log('pack_manager: Manifest $url nicht verfügbar '
+            '(HTTP ${response.statusCode})');
+        return null;
+      }
       final decoded = json.decode(response.body);
       if (decoded is! Map<String, dynamic>) {
         throw const FormatException('Manifest ist kein JSON-Objekt');
       }
-      return PackManifest.fromJson(decoded);
+      final manifest = PackManifest.fromJson(decoded);
+      _validateManifestLanguage(url, manifest);
+      return manifest;
     } catch (e) {
-      throw PackException(PackErrorKind.manifestUnavailable, '', e);
+      log('pack_manager: Manifest $url unbrauchbar ($e)');
+      return null;
     }
+  }
+
+  /// Stellt sicher, dass ein Manifest aus `learn_A_language_packs_<lang>`
+  /// ausschliesslich Kurse dieser Sprache enthält.
+  ///
+  /// Bei anderen Hosts (z. B. Tests) entfällt die Prüfung.
+  static void _validateManifestLanguage(String url, PackManifest manifest) {
+    final repoLang = _repoLanguageForUrl(url);
+    if (repoLang == null) return;
+    for (final entry in manifest.packs) {
+      if (entry.lang != repoLang) {
+        throw FormatException('Manifest aus Repo "$repoLang" enthält Kurs '
+            '"${entry.id}" für Sprache "${entry.lang}"');
+      }
+    }
+  }
+
+  /// Sprachcode aus einer Sprach-Repo-URL (`...packs_<lang>/main/...`).
+  static String? _repoLanguageForUrl(String url) {
+    const marker = 'learn_A_language_packs_';
+    final start = url.indexOf(marker);
+    if (start < 0) return null;
+    final rest = url.substring(start + marker.length);
+    final slash = rest.indexOf('/');
+    if (slash <= 0) return null;
+    final lang = rest.substring(0, slash);
+    return RegExp(r'^[a-z]{2,3}$').hasMatch(lang) ? lang : null;
+  }
+
+  /// true, wenn zwei Manifest-Einträge denselben Kurs identisch beschreiben.
+  static bool _samePack(PackEntry a, PackEntry b) =>
+      a.id == b.id &&
+      a.lang == b.lang &&
+      a.level == b.level &&
+      a.version == b.version &&
+      a.url == b.url &&
+      a.sizeBytes == b.sizeBytes &&
+      a.sha256.toLowerCase() == b.sha256.toLowerCase() &&
+      a.minAppVersion == b.minAppVersion;
+
+  /// Stabile Sortierung: Kurssprachen-Reihenfolge, danach CEFR-Level.
+  static int _comparePacks(PackEntry a, PackEntry b) {
+    final order = courseCandidateCodes;
+    final langA = order.indexOf(a.lang);
+    final langB = order.indexOf(b.lang);
+    final rankA = langA < 0 ? order.length : langA;
+    final rankB = langB < 0 ? order.length : langB;
+    if (rankA != rankB) return rankA.compareTo(rankB);
+    return dictLevelTokens.indexOf(a.level)
+        .compareTo(dictLevelTokens.indexOf(b.level));
   }
 
   @override

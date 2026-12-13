@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'package:learn_a_language/models/language_registry.dart';
 import 'package:learn_a_language/services/pack_manager.dart';
 import 'package:learn_a_language/services/pack_paths.dart';
 
@@ -767,6 +768,165 @@ void main() {
       expect(await manager.installedPacks(), isEmpty);
       expect(await File('${tempDir.path}/.pack_marker/de.json').exists(),
           isFalse);
+    });
+  });
+
+  group('Multi-Manifest (ein Repo pro Sprache)', () {
+    test('führt Manifeste mehrerer Sprach-Repos zusammen', () async {
+      final zipDe = validZip('de_a1');
+      final zipEn = validZip('en_a1');
+      final manifests = <String, Map<String, dynamic>>{
+        'https://example.com/a/manifest.json': buildManifest('de_a1',
+            sha256: sha256Hex(zipDe), size: zipDe.length),
+        'https://example.com/b/manifest.json': buildManifest('en_a1',
+            sha256: sha256Hex(zipEn), size: zipEn.length),
+      };
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        manifestUrls: manifests.keys.toList(),
+        httpClient: MockClient((request) async {
+          final body = manifests[request.url.toString()];
+          if (body == null) return http.Response('not found', 404);
+          return http.Response(jsonEncode(body), 200);
+        }),
+      );
+
+      final manifest = await manager.loadManifest();
+
+      expect(manifest.packIds, {'de_a1', 'en_a1'});
+      expect(manifest.version, '1.0.0');
+    });
+
+    test('ein ausgefallenes Sprach-Repo blockiert die übrigen nicht',
+        () async {
+      final zip = validZip('de_a1');
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        manifestUrls: const [
+          'https://example.com/a/manifest.json',
+          'https://example.com/b/manifest.json',
+        ],
+        httpClient: MockClient((request) async {
+          if (request.url.toString().contains('/a/')) {
+            return http.Response(jsonEncode(manifest), 200);
+          }
+          return http.Response('kaputt', 500);
+        }),
+      );
+
+      expect((await manager.loadManifest()).packIds, {'de_a1'});
+    });
+
+    test('wirft manifestUnavailable, wenn kein Manifest erreichbar ist',
+        () async {
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        manifestUrls: const [
+          'https://example.com/a/manifest.json',
+          'https://example.com/b/manifest.json',
+        ],
+        httpClient: MockClient((_) async => http.Response('kaputt', 404)),
+      );
+
+      expect(
+        manager.loadManifest(),
+        throwsA(isA<PackException>().having(
+            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+      );
+    });
+
+    test('identische Doppel-Einträge werden zusammengeführt', () async {
+      final zip = validZip('de_a1');
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        manifestUrls: const [
+          'https://example.com/a/manifest.json',
+          'https://example.com/b/manifest.json',
+        ],
+        httpClient:
+            MockClient((_) async => http.Response(jsonEncode(manifest), 200)),
+      );
+
+      expect((await manager.loadManifest()).packIds, {'de_a1'});
+    });
+
+    test('abweichende doppelte Pack-ID wirft manifestUnavailable', () async {
+      final zip = validZip('de_a1');
+      final a = buildManifest('de_a1',
+          sha256: sha256Hex(zip), size: zip.length);
+      final b = buildManifest('de_a1',
+          sha256: sha256Hex(zip), size: zip.length, version: '1.1.0');
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        manifestUrls: const [
+          'https://example.com/a/manifest.json',
+          'https://example.com/b/manifest.json',
+        ],
+        httpClient: MockClient((request) async {
+          final body = request.url.toString().contains('/a/') ? a : b;
+          return http.Response(jsonEncode(body), 200);
+        }),
+      );
+
+      expect(
+        manager.loadManifest(),
+        throwsA(isA<PackException>().having(
+            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+      );
+    });
+
+    test('install nutzt den Eintrag des passenden Sprach-Repos', () async {
+      final zipDe = validZip('de_a1');
+      final zipEn = validZip('en_a1');
+      final a = buildManifest('de_a1',
+          sha256: sha256Hex(zipDe), size: zipDe.length);
+      final b = buildManifest('en_a1',
+          sha256: sha256Hex(zipEn), size: zipEn.length);
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        manifestUrls: const [
+          'https://example.com/a/manifest.json',
+          'https://example.com/b/manifest.json',
+        ],
+        httpClient: MockClient((request) async {
+          final url = request.url.toString();
+          if (url.contains('/a/manifest')) {
+            return http.Response(jsonEncode(a), 200);
+          }
+          if (url.contains('/b/manifest')) {
+            return http.Response(jsonEncode(b), 200);
+          }
+          if (url.contains('/en_a1.zip')) {
+            return http.Response.bytes(zipEn, 200);
+          }
+          return http.Response('not found', 404);
+        }),
+      );
+
+      await manager.install('en_a1');
+
+      expect(await manager.installStatus('en_a1'), PackInstallStatus.installed);
+      expect(
+          await File('${tempDir.path}/language_dict/en/en_verbs/'
+                  'en_verbs_a1/en_to_be.json')
+              .exists(),
+          isTrue);
+    });
+
+    test('defaultPackManifestUrls deckt alle Kurs-Sprachen ab', () {
+      final urls = defaultPackManifestUrls();
+      expect(urls, hasLength(courseCandidateCodes.length));
+      for (final lang in courseCandidateCodes) {
+        expect(
+          urls,
+          contains('https://raw.githubusercontent.com/fl-tech-design/'
+              'learn_A_language_packs_$lang/main/manifest/manifest.json'),
+        );
+      }
     });
   });
 }
