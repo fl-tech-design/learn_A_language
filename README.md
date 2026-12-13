@@ -102,11 +102,21 @@ lib/
 3. Run the app (e.g. on Linux Desktop or a connected Android device/emulator):
    flutter run
 
-### Install over WiFi Debugging (Android 11+, keeps user data)
+### Install over WiFi (Android 11+, keeps user data)
 
 > Installing over an existing app **never deletes** your data. Data is only lost
 > when the app is **uninstalled**. Updating a build with `install -r` keeps all
 > local user data (words, levels, streaks).
+
+**Build policy:** always use the **release** build. Use a **debug** build only
+as a fallback when a release build cannot be installed or when debugging is
+explicitly required.
+
+> This project currently signs the release build with the Android **debug
+> keystore** (`android/app/build.gradle.kts`), so release and debug APKs share
+> the same signature and can be installed over each other without losing data.
+> For Play/F-Droid distribution a real release keystore must be configured
+> later.
 
 Works on Android 11+ with **Wireless debugging** enabled. The pairing port is
 **dynamic** — always use the IP/port shown on the phone.
@@ -119,14 +129,18 @@ Works on Android 11+ with **Wireless debugging** enabled. The pairing port is
    adb connect IP:PORT            # use the port shown on the phone
 3. Verify the device is connected (it must be listed):
    adb devices
-4. Build the debug APK and install it over the current app (keeps all data):
+4. Build the **release** APK and install it over the current app (keeps all
+   data):
+   flutter build apk --release
+   adb -s IP:PORT install -r build/app/outputs/flutter-apk/app-release.apk
+
+Fallback only (e.g. release install fails or for debugging):
    flutter build apk --debug
    adb -s IP:PORT install -r build/app/outputs/flutter-apk/app-debug.apk
 
 > `-r` replaces the app while keeping its data. A "signature mismatch" error
-> means the installed app has a different signature (e.g. a release build) —
-> uninstalling would be required, so always install the matching build type
-> (debug → debug).
+> means the installed app was signed with a different key — **do not uninstall**
+> (that deletes user data); build the matching build type/keystore instead.
 
 ## License
 
