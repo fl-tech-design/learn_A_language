@@ -62,13 +62,11 @@ Future<void> _pumpDueWordScreen(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<DataState>.value(value: dataState),
-        ChangeNotifierProvider<NavigationState>.value(
-            value: NavigationState()),
+        ChangeNotifierProvider<NavigationState>.value(value: NavigationState()),
         // Gebraucht für die Sprachauflösung; der Screen pusht hier nichts.
         ChangeNotifierProvider<UserState>.value(
             value: UserState(
-                userManager: userManager,
-                vocabManager: FakeVocabManager())),
+                userManager: userManager, vocabManager: FakeVocabManager())),
         Provider<VocabQueries>.value(value: vq),
       ],
       child: const MaterialApp(
@@ -83,11 +81,15 @@ Future<void> _pumpDueWordScreen(
   await tester.pump();
 }
 
-/// Liest den Klartext der Antwort-Anzeige (Text.rich, fontSize 28) und
-/// entfernt die geschützten Leerzeichen (NBSP) der Wort-Verbindungen.
+/// Antwort-Anzeige (Text.rich) über den festen Key, da die Schriftgrösse
+/// seit Ticket #111 dynamisch skaliert wird.
+Text _answerWidget(WidgetTester tester) =>
+    tester.widget<Text>(find.byKey(const Key('due-answer')));
+
+/// Liest den Klartext der Antwort-Anzeige und entfernt die geschützten
+/// Leerzeichen (NBSP) der Wort-Verbindungen.
 String _answerPlain(WidgetTester tester) {
-  final text = tester.widget<Text>(find.byWidgetPredicate(
-      (w) => w is Text && w.style?.fontSize == 28 && w.data == null));
+  final text = _answerWidget(tester);
   return (text.textSpan?.toPlainText() ?? '').replaceAll('\u00A0', '');
 }
 
@@ -98,8 +100,7 @@ bool _isChecked(WidgetTester tester) =>
 /// True, wenn aktuell ein Unterstrich in der Farbe [color] gerendert wird
 /// (Positions-Hervorhebung der nächsten Eingabe).
 bool _hasColoredUnderscore(WidgetTester tester, Color color) {
-  final text = tester.widget<Text>(find.byWidgetPredicate(
-      (w) => w is Text && w.style?.fontSize == 28 && w.data == null));
+  final text = _answerWidget(tester);
   var found = false;
   text.textSpan?.visitChildren((span) {
     if (span is TextSpan && span.text == '_' && span.style?.color == color) {
@@ -116,6 +117,7 @@ Future<void> _typeLetters(WidgetTester tester, String letters) async {
     await tester.pump();
   }
 }
+
 void main() {
   testWidgets('Plural-Karte: Lemma als Vorderseite, Label "Grundform"',
       (tester) async {
@@ -181,10 +183,7 @@ void main() {
       _dueWord('can_present_1', 'you can', 'du kannst'),
     ]);
 
-    final textSpan = tester
-        .widget<Text>(find.byWidgetPredicate(
-            (w) => w is Text && w.style?.fontSize == 28 && w.data == null))
-        .textSpan!;
+    final textSpan = _answerWidget(tester).textSpan!;
 
     bool foundActive = false;
     bool foundGrey = false;
@@ -252,7 +251,8 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-testWidgets('Feedback bleibt nach Lösung stehen (kein Reload bei Tastatur-Änderung)',
+  testWidgets(
+      'Feedback bleibt nach Lösung stehen (kein Reload bei Tastatur-Änderung)',
       (tester) async {
     await _pumpDueWordScreen(tester, [
       _dueWord('can_present_1', 'you can', 'du kannst'),
@@ -385,7 +385,7 @@ testWidgets('Feedback bleibt nach Lösung stehen (kein Reload bei Tastatur-Ände
     expect(input.top, greaterThanOrEqualTo(0));
     expect(input.bottom, lessThan(screenHeight));
   });
-testWidgets(
+  testWidgets(
       'Querformat: Fokus/Tippen verschiebt die Ansicht nicht (oben fixiert)',
       (tester) async {
     tester.view.physicalSize = const Size(800, 360);
@@ -428,10 +428,83 @@ testWidgets(
 
     // Plaintext OHNE NBSP-Entfernung: Gelöste Buchstaben dürfen nicht durch
     // geschützte Leerzeichen getrennt sein (kein „h a l l o").
-    final text = tester.widget<Text>(find.byWidgetPredicate(
-        (w) => w is Text && w.style?.fontSize == 28 && w.data == null));
-    final plain = text.textSpan?.toPlainText() ?? '';
+    final plain = _answerWidget(tester).textSpan?.toPlainText() ?? '';
     expect(plain, 'hallo',
         reason: 'zwischen gelösten Buchstaben darf kein Leerzeichen stehen');
+  });
+
+  testWidgets(
+      'falscher Buchstabe: getipptes Fehlzeichen rot, Lösung darunter (Ticket #111)',
+      (tester) async {
+    await _pumpDueWordScreen(tester, [
+      _dueWord('can_present_1', 'you can', 'du kannst'),
+    ]);
+
+    // Bis kurz vor den Fehler tippen („you c"), dann falsches „x" statt „a".
+    await _typeLetters(tester, 'you c');
+    await _typeLetters(tester, 'x');
+    await tester.pumpAndSettle();
+
+    // Das Wort wird NICHT mehr automatisch aufgedeckt: Der getippte Präfix
+    // und das falsche Zeichen bleiben stehen, der Rest sind Platzhalter.
+    expect(_answerPlain(tester).trim(), 'you cx_');
+    expect(_answerPlain(tester), isNot(contains('you can')),
+        reason: 'das Lösungswort darf nicht im Antwortfeld erscheinen');
+
+    // Das falsche Zeichen ist rot markiert.
+    var redChar = false;
+    _answerWidget(tester).textSpan?.visitChildren((span) {
+      if (span is TextSpan &&
+          span.text == 'x' &&
+          span.style?.color == AppTheme.red2) {
+        redChar = true;
+      }
+      return true;
+    });
+    expect(redChar, isTrue, reason: 'Fehlzeichen muss rot sein');
+
+    // Darunter: Standard-Feedback und die richtige Lösung.
+    expect(find.text('Falsch!'), findsOneWidget);
+    expect(find.text('Richtig wäre: you can'), findsOneWidget);
+    expect(find.text('Nächstes Wort'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Level steht ganz oben, Wort-Schrift nutzt die Breite (Ticket #111)',
+      (tester) async {
+    await _pumpDueWordScreen(tester, [
+      _dueWord('can_present_3', 'he/she/it can', 'er/sie/es kann', level: 2),
+    ]);
+
+    final level = tester.getRect(find.byKey(const Key('due-level')));
+    final prompt = tester.getRect(find.byKey(const Key('due-prompt')));
+    expect(level.bottom, lessThanOrEqualTo(prompt.top),
+        reason: 'Level muss über dem abgefragten Wort stehen');
+
+    // Kurzes Wort: die Schrift wird über die alte Grösse (32) hinaus skaliert,
+    // bleibt aber unter der Obergrenze (56).
+    final promptText = tester.widget<Text>(find.byKey(const Key('due-prompt')));
+    final size = promptText.style?.fontSize ?? 0;
+    expect(size, greaterThan(32.0));
+    expect(size, lessThanOrEqualTo(56.0));
+  });
+
+  testWidgets('langes Einzelwort wird nicht umgebrochen (Ticket #111)',
+      (tester) async {
+    const longWord = 'Donaudampfschifffahrtsgesellschaft';
+    await _pumpDueWordScreen(tester, [
+      _dueWord('long_1', 'short', longWord),
+    ]);
+
+    final rect = tester.getRect(find.byKey(const Key('due-prompt')));
+    final promptText = tester.widget<Text>(find.byKey(const Key('due-prompt')));
+    final size = promptText.style?.fontSize ?? 0;
+
+    // Ein einzelnes langes Wort bleibt in einer Zeile und innerhalb des
+    // Aussenrands (20 px beidseitig bei 800 px Testbreite).
+    expect(rect.height, lessThan(size * 1.6),
+        reason: 'Einzelwort darf nicht auf zwei Zeilen rutschen');
+    expect(rect.width, lessThanOrEqualTo(760.0));
+    expect(tester.takeException(), isNull);
   });
 }

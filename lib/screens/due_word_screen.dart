@@ -33,6 +33,11 @@ class _DueWordScreenState extends State<DueWordScreen> {
   String _correctDisplay = '';
   String _lang = 'de';
 
+  /// Ticket #111: Position des falsch getippten Zeichens innerhalb der
+  /// Antwort (Index in die bereinigte Antwort) oder -1, solange kein Fehler
+  /// passiert ist. Das Zeichen selbst steht in `_userInput`.
+  int _wrongPos = -1;
+
   @override
   void dispose() {
     _scrollCtrl.dispose();
@@ -72,6 +77,7 @@ class _DueWordScreenState extends State<DueWordScreen> {
         _userInput = '';
         _feedback = '';
         _correctDisplay = '';
+        _wrongPos = -1;
         _inputCtrl.clear();
       });
     }
@@ -80,12 +86,17 @@ class _DueWordScreenState extends State<DueWordScreen> {
   /// Baut die Antwort-Anzeige als RichText auf.
   ///
   /// [word] ist während des Tippens die bereinigte Antwort (ohne Klammerzusatz
-  /// wie „(pl)"), nach Abschluss das Original inkl. Klammerzusatz. Zeichen
-  /// innerhalb eines Wortes werden mit geschütztem Leerzeichen (NBSP)
+  /// wie „(pl)"), nach korrekter Lösung das Original inkl. Klammerzusatz.
+  /// Zeichen innerhalb eines Wortes werden mit geschütztem Leerzeichen (NBSP)
   /// verbunden, damit Zeilenumbrüche Wörter nicht auseinanderreißen; die
   /// nächste freie Position wird hervorgehoben.
+  ///
+  /// [revealAll] deckt das ganze Wort auf (nur nach korrekter Lösung). Nach
+  /// einem Fehler bleibt das Wort verdeckt: Der getippte Präfix ist sichtbar,
+  /// das falsche Zeichen rot, die restlichen Positionen bleiben gedämpfte
+  /// Platzhalter (Ticket #111).
   TextSpan _buildAnswerSpans(String word, String userInput,
-      {required bool highlightNext}) {
+      {required bool highlightNext, required bool revealAll}) {
     final spans = <InlineSpan>[];
     final nextPos = highlightNext ? _nextInputPos(word, userInput) : -1;
 
@@ -93,8 +104,20 @@ class _DueWordScreenState extends State<DueWordScreen> {
       final ch = word[i];
       final isTyped = i < userInput.length;
       final isActive = i == nextPos;
+      final showLetter = isTyped || revealAll;
 
       if (ch == ' ') {
+        if (i == _wrongPos) {
+          // Fehlzeichen an einer erwarteten Leerstelle: rot zeigen und den
+          // Wortabstand beibehalten, damit die Platzhalter nicht ankleben.
+          spans.add(TextSpan(
+              text: userInput[i],
+              style: const TextStyle(color: AppTheme.red2)));
+          spans.add(const TextSpan(
+              text: ' ',
+              style: TextStyle(color: Colors.white, letterSpacing: 4)));
+          continue;
+        }
         // Leerstellen sind kein Platzhalter: Sie werden als Wortabstand
         // dargestellt. Etwas letterSpacing macht den Abstand sauber sichtbar,
         // statt dass die nächste Unterline direkt am Buchstaben klebt.
@@ -107,7 +130,11 @@ class _DueWordScreenState extends State<DueWordScreen> {
 
       String displayChar;
       Color color;
-      if (isTyped || !highlightNext) {
+      if (isTyped && i == _wrongPos) {
+        // Ticket #111: falsch getipptes Zeichen rot, statt es zu verschlucken.
+        displayChar = userInput[i];
+        color = AppTheme.red2;
+      } else if (showLetter) {
         displayChar = ch;
         color = Colors.white;
       } else if (isActive) {
@@ -128,8 +155,8 @@ class _DueWordScreenState extends State<DueWordScreen> {
       // anderen Fällen (ungelöste Slots bzw. Übergang Präfix → Slot) bleibt
       // genau ein Leerzeichen, damit die Anzahl fehlender Buchstaben sichtbar
       // bleibt.
-      final thisIsLetter = isTyped || !highlightNext;
-      final nextIsLetter = ((i + 1) < userInput.length) || !highlightNext;
+      final thisIsLetter = showLetter || i == _wrongPos;
+      final nextIsLetter = ((i + 1) < userInput.length) || revealAll;
       if (i < word.length - 1 &&
           word[i + 1] != ' ' &&
           !(thisIsLetter && nextIsLetter)) {
@@ -201,15 +228,15 @@ class _DueWordScreenState extends State<DueWordScreen> {
         // geschrieben steht. Jedes andere Zeichen gilt weiterhin als Fehler.
         setState(() => _userInput += ' $char');
       } else {
-        unawaited(_failWord(correctAnswer, word));
+        unawaited(_failWord(word, char));
       }
       _inputCtrl.clear();
       return;
     }
 
     if (char.toLowerCase() != expectedChar.toLowerCase()) {
-      // Wrong character – abort immediately
-      unawaited(_failWord(correctAnswer, word));
+      // Falsches Zeichen – Wort abbrechen, Fehler aber sichtbar lassen.
+      unawaited(_failWord(word, char));
       _inputCtrl.clear();
       return;
     }
@@ -243,15 +270,19 @@ class _DueWordScreenState extends State<DueWordScreen> {
     _inputCtrl.clear();
   }
 
-  Future<void> _failWord(String correctAnswer, VocabEntry word) async {
+  /// Ticket #111: Der Fehler bleibt sichtbar. Das falsch getippte Zeichen wird
+  /// an die bisherige Eingabe angehängt und rot markiert; das Wort wird NICHT
+  /// mehr sofort aufgedeckt – die richtige Lösung steht darunter.
+  Future<void> _failWord(VocabEntry word, String typedChar) async {
     final l10n = AppLocalizations.of(context);
     setState(() {
       _checked = true;
       _feedback = l10n.feedbackWrong;
       _feedbackColor = AppTheme.red2;
+      _wrongPos = _userInput.length;
+      _userInput = '$_userInput$typedChar';
       final fb = l10n.feedbackCorrectWouldBe;
       _correctDisplay = '$fb ${word.word}';
-      _userInput = correctAnswer; // Reveal full word
     });
     final uname = context.read<DataState>().appData.loggedUName;
     await context
@@ -269,12 +300,14 @@ class _DueWordScreenState extends State<DueWordScreen> {
         _checked = false;
         _feedback = '';
         _correctDisplay = '';
+        _wrongPos = -1;
         _inputCtrl.clear();
       } else {
         _checked = false;
         _userInput = '';
         _feedback = '';
         _correctDisplay = '';
+        _wrongPos = -1;
         _inputCtrl.clear();
         // Neues Wort: wieder ganz oben anzeigen und das versteckte Feld
         // fokussieren.
@@ -285,6 +318,41 @@ class _DueWordScreenState extends State<DueWordScreen> {
         });
       }
     });
+  }
+
+  /// Ticket #111: Wählt die grösstmögliche Schriftgrösse, bei der das längste
+  /// Einzelwort von [text] in [maxWidth] passt. Dadurch nutzt die Abfrage die
+  /// verfügbare Breite aus, ohne ein einzelnes Wort umzubrechen; mehrteilige
+  /// Texte dürfen an Leerzeichen umbrechen. Ergebnis liegt zwischen [minSize]
+  /// und [maxSize].
+  static double _fitFontSize(
+      String text, double maxWidth, double maxSize, TextStyle style,
+      {double minSize = 12.0}) {
+    if (maxWidth <= 0) return minSize;
+    final words = text.split(' ').where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return maxSize;
+
+    double widestAt(double size) {
+      var widest = 0.0;
+      for (final w in words) {
+        final painter = TextPainter(
+            text: TextSpan(text: w, style: style.copyWith(fontSize: size)),
+            textDirection: TextDirection.ltr,
+            maxLines: 1)
+          ..layout();
+        if (painter.width > widest) widest = painter.width;
+      }
+      return widest;
+    }
+
+    final widest = widestAt(maxSize);
+    if (widest <= maxWidth || widest == 0) return maxSize;
+    // Textbreiten skalieren linear mit der Schriftgrösse. Der Sicherheits-
+    // abschlag deckt die Rundung der Glyphenbreiten ab, damit auch sehr lange
+    // Einzelwörter garantiert in einer Zeile bleiben.
+    const safety = 0.96;
+    final fitted = maxSize * (maxWidth * safety) / widest;
+    return fitted.clamp(minSize, maxSize).toDouble();
   }
 
   @override
@@ -305,12 +373,21 @@ class _DueWordScreenState extends State<DueWordScreen> {
     // gleichzeitig sichtbar sind. Portrait und große Screens bleiben gleich.
     final size = mq.size;
     final compact = size.width > size.height && size.height < 500;
-    final outerPadding = compact ? 8.0 : 20.0;
-    final translationHeight = compact ? 40.0 : 80.0;
-    final translationFontSize = compact ? 22.0 : 32.0;
-    final answerFontSize = compact ? 24.0 : 28.0;
+    // Ticket #111: beidseitig mindestens 10 px Rand, damit die dynamisch
+    // skalierte Schrift nicht bis an den Bildschirmrand läuft.
+    final outerPadding = compact ? 10.0 : 20.0;
+    final promptMinHeight = compact ? 40.0 : 80.0;
+    // Obergrenzen der dynamischen Schriftskalierung (Variante C): das längste
+    // Einzelwort füllt die verfügbare Breite, höchstens bis zu diesen Werten.
+    final promptMaxFont = compact ? 28.0 : 56.0;
+    final answerMaxFont = compact ? 28.0 : 48.0;
+    final solutionMaxFont = compact ? 18.0 : 24.0;
+    final labelFontSize = compact ? 14.0 : 18.0;
+    final feedbackFontSize = compact ? 20.0 : 24.0;
     final gapSmall = compact ? 2.0 : 4.0;
     final gapMedium = compact ? 4.0 : 8.0;
+    // Fehlerfall: Wort bleibt verdeckt, Fehlzeichen rot (Ticket #111).
+    final failed = _wrongPos >= 0;
 
     return Scaffold(
       body: Column(children: [
@@ -351,76 +428,102 @@ class _DueWordScreenState extends State<DueWordScreen> {
             child: SingleChildScrollView(
                 controller: _scrollCtrl,
                 padding: EdgeInsets.all(outerPadding),
-                child: Column(children: [
-                  SizedBox(
-                      height: translationHeight,
-                      child: Center(
-                          child: Text(
-                              allDone
-                                  ? finishedToday
-                                      ? l10n.dueWordsDone
-                                      : l10n.noDueWords
-                                  : word!.translation,
-                              textAlign: TextAlign.center,
-                              style:
-                                  TextStyle(fontSize: translationFontSize)))),
-                  // Abfrage-/Feedback-Block nur bei aktiven Wörtern rendern.
-                  // Auf dem End-Screen (allDone) bleibt nur der Abschluss-Satz
-                  // und der Zurück-Button – kein „Übersetzung:“-Label, keine
-                  // leeren Antwortanzeigen mehr.
-                  if (!allDone) ...[
-                    SizedBox(height: gapSmall),
-                    Text(l10n.labLevel(word!.level),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: AppTheme.infFontSize,
-                            color: Colors.white60)),
-                    SizedBox(height: gapMedium),
-                    // Ticket #102: Bei Plural-Karten ist das Lemma die
-                    // Vorderseite – dann „Grundform" statt „Übersetzung".
-                    Text(
-                        isNounPluralKey(word.key)
-                            ? l10n.labBaseForm
-                            : l10n.translationLabel,
-                        style: const TextStyle(
-                            fontSize: AppTheme.infFontSize,
-                            color: Colors.white60)),
-                    SizedBox(height: gapSmall),
-                    Text.rich(
-                        _buildAnswerSpans(
-                            _checked
-                                ? word.word
-                                : _stripParenthetical(answerWord),
-                            _userInput,
-                            highlightNext: !_checked),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: answerFontSize)),
-                    SizedBox(height: gapSmall),
-                    if (_correctDisplay.isNotEmpty)
-                      Text(_correctDisplay,
+                child: LayoutBuilder(builder: (context, constraints) {
+                  // Verfügbare Textbreite: der Aussenrand ist bereits abgezogen.
+                  final textWidth = constraints.maxWidth;
+                  final baseStyle = DefaultTextStyle.of(context).style;
+                  final promptText = allDone
+                      ? (finishedToday ? l10n.dueWordsDone : l10n.noDueWords)
+                      : word!.translation;
+                  final promptStyle = baseStyle.copyWith(
+                      fontSize: _fitFontSize(promptText, textWidth,
+                          allDone ? 32.0 : promptMaxFont, baseStyle,
+                          minSize: compact ? 14.0 : 16.0));
+                  final answerFont = _fitFontSize(
+                      _stripParenthetical(answerWord),
+                      textWidth,
+                      answerMaxFont,
+                      baseStyle,
+                      minSize: compact ? 14.0 : 16.0);
+                  final solutionFont = _fitFontSize(
+                      _correctDisplay, textWidth, solutionMaxFont, baseStyle);
+                  return Column(children: [
+                    // Ticket #111: Level ganz oben, gleiches Format wie zuvor.
+                    if (!allDone) ...[
+                      Text(l10n.labLevel(word!.level),
+                          key: const Key('due-level'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              fontSize: AppTheme.lblFontSize,
-                              color: _feedbackColor)),
-                    if (_checked) ...[
+                              fontSize: labelFontSize, color: Colors.white60)),
                       SizedBox(height: gapMedium),
-                      SizedBox(
-                          height: 56,
-                          width: double.infinity,
-                          child: OutlinedButton(
-                              onPressed: _nextWord,
-                              child: Text(l10n.btnNext,
-                                  style: const TextStyle(
-                                      fontSize: AppTheme.btnFontSize)))),
                     ],
-                    if (_feedback.isNotEmpty)
-                      Text(_feedback,
+                    // Abgefragtes Wort (Vorderseite) – dynamisch skaliert, damit
+                    // die Anzeige die verfügbare Breite nutzt. Einzelwörter
+                    // werden nie umgebrochen; mehrteilige Einträge dürfen an
+                    // Leerzeichen umbrechen.
+                    ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: promptMinHeight),
+                        child: Center(
+                            child: Text(promptText,
+                                key: const Key('due-prompt'),
+                                textAlign: TextAlign.center,
+                                style: promptStyle))),
+                    // Abfrage-/Feedback-Block nur bei aktiven Wörtern rendern.
+                    // Auf dem End-Screen (allDone) bleibt nur der Abschluss-Satz
+                    // und der Zurück-Button – kein „Übersetzung:“-Label, keine
+                    // leeren Antwortanzeigen mehr.
+                    if (!allDone) ...[
+                      SizedBox(height: gapSmall),
+                      // Ticket #102: Bei Plural-Karten ist das Lemma die
+                      // Vorderseite – dann „Grundform" statt „Übersetzung".
+                      Text(
+                          isNounPluralKey(word!.key)
+                              ? l10n.labBaseForm
+                              : l10n.translationLabel,
+                          style: TextStyle(
+                              fontSize: labelFontSize, color: Colors.white60)),
+                      SizedBox(height: gapSmall),
+                      Text.rich(
+                          _buildAnswerSpans(
+                              _checked && !failed
+                                  ? word.word
+                                  : _stripParenthetical(answerWord),
+                              _userInput,
+                              highlightNext: !_checked,
+                              revealAll: _checked && !failed),
+                          key: const Key('due-answer'),
                           textAlign: TextAlign.center,
-                          style:
-                              TextStyle(fontSize: 20, color: _feedbackColor)),
-                  ],
-                  SizedBox(height: compact ? 4.0 : AppTheme.contentSpacing),
-                ]))),
+                          style: TextStyle(fontSize: answerFont)),
+                      SizedBox(height: gapSmall),
+                      if (_correctDisplay.isNotEmpty)
+                        Text(_correctDisplay,
+                            key: const Key('due-solution'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: solutionFont,
+                                color: AppTheme.green2)),
+                      if (_checked) ...[
+                        SizedBox(height: gapMedium),
+                        SizedBox(
+                            height: 56,
+                            width: double.infinity,
+                            child: OutlinedButton(
+                                onPressed: _nextWord,
+                                child: Text(l10n.btnNext,
+                                    style: const TextStyle(
+                                        fontSize: AppTheme.btnFontSize)))),
+                      ],
+                      if (_feedback.isNotEmpty)
+                        Text(_feedback,
+                            key: const Key('due-feedback'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: feedbackFontSize,
+                                color: _feedbackColor)),
+                    ],
+                    SizedBox(height: compact ? 4.0 : AppTheme.contentSpacing),
+                  ]);
+                }))),
         // Bodenleiste im Querformat ausblenden, solange die Bildschirmtastatur
         // sichtbar ist – so bleibt Platz für die Eingabe.
         if (!keyboardOpen)
