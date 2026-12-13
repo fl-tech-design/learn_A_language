@@ -151,6 +151,7 @@ class FakeAudioService implements AudioService {
   bool hasNounPlural = true;
   bool hasFunction = true;
   bool hasExample = true;
+  bool hasVerbExample = true;
 
   @override
   Future<void> playAdjective(
@@ -250,6 +251,26 @@ class FakeAudioService implements AudioService {
       required int index}) async {
     calls.add('hasExample:$langCode:$category:$id:$index');
     return hasExample;
+  }
+
+  @override
+  Future<void> playVerbExampleAudio(
+      {required String langCode,
+      required String verbKey,
+      required String tense,
+      required int person,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('verbExample:$langCode:$verbKey:$tense:$person:$tempo');
+  }
+
+  @override
+  Future<bool> hasVerbExampleAudio(
+      {required String langCode,
+      required String verbKey,
+      required String tense,
+      required int person}) async {
+    calls.add('hasVerbExample:$langCode:$verbKey:$tense:$person');
+    return hasVerbExample;
   }
 
   @override

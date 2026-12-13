@@ -13,6 +13,11 @@ import 'file_service.dart';
 /// relativ zum App-Datenverzeichnis (z. B. `audio/de/verbs/de_audio_to_work/audio_ich_arbeite_m.mp3`)
 /// und werden über [DeviceFileSource] direkt vom App-Speicher abgespielt.
 ///
+/// **Verb-Beispielsätze (Ticket #115):** Jeder Zeitform-Block führt optional
+/// `examples_audio` (`{male: [pfad, …], female: [pfad, …]}`, Index = Person
+/// 0..5 – identisch zur `translations`-Reihenfolge). [playVerbExampleAudio] /
+/// [hasVerbExampleAudio] adressieren ihn über Verb, Zeitform und Person.
+///
 /// **Adjektive (Ticket #90):** Einträge führen `audio` als Map
 /// `{male, female}` (je ein Pfad, keine Personen/Zeitformen). Dafür gibt es
 /// [playAdjective]/[hasAdjectiveAudio] – eigener Ladepfad (Kategorie
@@ -131,6 +136,53 @@ class AudioService {
     if (verbKey.isEmpty) return;
     final (m, f) = await _bothPaths(langCode, verbKey, tense, person);
     await _playOneOf(m, f, tempo);
+  }
+
+  /// True, wenn für Beispielsatz [person] des Verbs [verbKey] in [tense]
+  /// Audio existiert (Ticket #115).
+  Future<bool> hasVerbExampleAudio({
+    required String langCode,
+    required String verbKey,
+    required String tense,
+    required int person,
+  }) async {
+    final (m, f) = await _verbExamplePaths(langCode, verbKey, tense, person);
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt Beispielsatz [person] eines Verbs ab (Ticket #115); Stimme
+  /// zufällig m/f mit Fallback, fehlende Datei = Stille.
+  Future<void> playVerbExampleAudio({
+    required String langCode,
+    required String verbKey,
+    required String tense,
+    required int person,
+    double tempo = normalTempo,
+  }) async {
+    final (m, f) = await _verbExamplePaths(langCode, verbKey, tense, person);
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// Stimmen-Pfade eines Verb-Beispielsatzes
+  /// (`examples_audio.male[person]` / `.female[person]`); '' = keine Datei.
+  Future<(String, String)> _verbExamplePaths(
+      String lang, String verbKey, String tense, int person) async {
+    if (verbKey.isEmpty || tense.isEmpty) return ('', '');
+    final verb = await _loadVerb(lang, verbKey);
+    final tenseData = verb[tense];
+    if (tenseData is! Map) return ('', '');
+    final examples = tenseData['examples_audio'];
+    if (examples is! Map) return ('', '');
+    String at(String voice) {
+      final list = examples[voice];
+      if (list is List && person >= 0 && person < list.length) {
+        final p = list[person];
+        if (p is String) return p;
+      }
+      return '';
+    }
+
+    return (at('male'), at('female'));
   }
 
   /// True, wenn für das Adjektiv [lemma] in [langCode] mindestens ein Audio existiert.

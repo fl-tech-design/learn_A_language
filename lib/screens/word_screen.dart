@@ -253,7 +253,8 @@ class _WordScreenState extends State<WordScreen> {
   }
 
   /// Prüft nach einem Wortwechsel, ob Plural- bzw. Beispielsatz-Audio
-  /// existiert (Ticket #106). Verben/Adjektive bleiben ohne Zusatz-Buttons.
+  /// existiert (Ticket #106). Adjektive bleiben ohne Zusatz-Buttons; Verben
+  /// erhalten den Beispielsatz-Button aus `examples_audio` (Ticket #115).
   Future<void> _refreshAuxAudio(AudioService audio, VocabEntry word) async {
     final category = _audioCategory(word.key);
     final id = _audioEntryId(word.key);
@@ -268,6 +269,18 @@ class _WordScreenState extends State<WordScreen> {
             ? false
             : await audio.hasExampleAudio(
                 langCode: _lang, category: category, id: id, index: i));
+      }
+    } else if (!isNonConjugationKey(word.key)) {
+      // Verben (Ticket #115): je Karte ist nur Satz-Slot 0 belegt; die
+      // Personen-Zuordnung kommt aus dem Vocab-Key (…_<tense>_<person>).
+      for (var i = 0; i < word.examples.length; i++) {
+        examples.add(i != 0 || word.examples[i].isEmpty
+            ? false
+            : await audio.hasVerbExampleAudio(
+                langCode: _lang,
+                verbKey: vocabVerbKey(word.key),
+                tense: vocabTenseKey(word.key),
+                person: vocabPersonIndex(word.key)));
       }
     }
     if (!mounted) return;
@@ -341,16 +354,25 @@ class _WordScreenState extends State<WordScreen> {
     unawaited(audio.playNounPlural(langCode: _lang, id: id));
   }
 
-  /// Spielt Beispielsatz [index] des aktuellen Eintrags (Ticket #106).
+  /// Spielt Beispielsatz [index] des aktuellen Eintrags (Ticket #106) bzw.
+  /// den Verb-Beispielsatz der Karte ab (Ticket #115, nur Index 0).
   void _playExample(int index) {
     final audio = _audio;
     final w = _currentWord;
     if (audio == null || w == null) return;
     final category = _audioCategory(w.key);
     final id = _audioEntryId(w.key);
-    if (category == null || id == null) return;
-    unawaited(audio.playExampleAudio(
-        langCode: _lang, category: category, id: id, index: index));
+    if (category != null && id != null) {
+      unawaited(audio.playExampleAudio(
+          langCode: _lang, category: category, id: id, index: index));
+      return;
+    }
+    if (index != 0 || isNonConjugationKey(w.key)) return;
+    unawaited(audio.playVerbExampleAudio(
+        langCode: _lang,
+        verbKey: vocabVerbKey(w.key),
+        tense: vocabTenseKey(w.key),
+        person: vocabPersonIndex(w.key)));
   }
 
   /// Wiederholt die Aussprache des aktuellen Wortes (Replay-Button).
