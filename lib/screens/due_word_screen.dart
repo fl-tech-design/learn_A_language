@@ -95,10 +95,17 @@ class _DueWordScreenState extends State<DueWordScreen> {
   /// einem Fehler bleibt das Wort verdeckt: Der getippte Präfix ist sichtbar,
   /// das falsche Zeichen rot, die restlichen Positionen bleiben gedämpfte
   /// Platzhalter (Ticket #111).
+  ///
+  /// [wordGap] ist der Zusatzabstand einer Leerstelle in Pixeln. Er wird so
+  /// berechnet, dass die Wortlücke doppelt so breit ist wie die Lücke zwischen
+  /// zwei Unterstrichen (Folgekorrektur zu Ticket #111).
   TextSpan _buildAnswerSpans(String word, String userInput,
-      {required bool highlightNext, required bool revealAll}) {
+      {required bool highlightNext,
+      required bool revealAll,
+      required double wordGap}) {
     final spans = <InlineSpan>[];
     final nextPos = highlightNext ? _nextInputPos(word, userInput) : -1;
+    final spaceStyle = TextStyle(color: Colors.white, letterSpacing: wordGap);
 
     for (var i = 0; i < word.length; i++) {
       final ch = word[i];
@@ -113,18 +120,15 @@ class _DueWordScreenState extends State<DueWordScreen> {
           spans.add(TextSpan(
               text: userInput[i],
               style: const TextStyle(color: AppTheme.red2)));
-          spans.add(const TextSpan(
-              text: ' ',
-              style: TextStyle(color: Colors.white, letterSpacing: 4)));
+          spans.add(TextSpan(text: ' ', style: spaceStyle));
           continue;
         }
         // Leerstellen sind kein Platzhalter: Sie werden als Wortabstand
-        // dargestellt. Etwas letterSpacing macht den Abstand sauber sichtbar,
-        // statt dass die nächste Unterline direkt am Buchstaben klebt.
-        // Gilt für getippte und ungetippte Leerstellen gleichermaßen.
-        spans.add(const TextSpan(
-            text: ' ',
-            style: TextStyle(color: Colors.white, letterSpacing: 4)));
+        // dargestellt. Das zusätzliche letterSpacing (Breite einer Leerstelle)
+        // verdoppelt die Wortlücke gegenüber der Lücke zwischen zwei
+        // Unterstrichen. Gilt für getippte und ungetippte Leerstellen
+        // gleichermaßen.
+        spans.add(TextSpan(text: ' ', style: spaceStyle));
         continue;
       }
 
@@ -320,6 +324,16 @@ class _DueWordScreenState extends State<DueWordScreen> {
     });
   }
 
+  /// Breite von [text] in [style] (eine Zeile, kein Umbruch).
+  static double _textWidth(String text, TextStyle style) {
+    final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        maxLines: 1)
+      ..layout();
+    return painter.width;
+  }
+
   /// Ticket #111: Wählt die grösstmögliche Schriftgrösse, bei der das längste
   /// Einzelwort von [text] in [maxWidth] passt. Dadurch nutzt die Abfrage die
   /// verfügbare Breite aus, ohne ein einzelnes Wort umzubrechen; mehrteilige
@@ -335,12 +349,8 @@ class _DueWordScreenState extends State<DueWordScreen> {
     double widestAt(double size) {
       var widest = 0.0;
       for (final w in words) {
-        final painter = TextPainter(
-            text: TextSpan(text: w, style: style.copyWith(fontSize: size)),
-            textDirection: TextDirection.ltr,
-            maxLines: 1)
-          ..layout();
-        if (painter.width > widest) widest = painter.width;
+        final width = _textWidth(w, style.copyWith(fontSize: size));
+        if (width > widest) widest = width;
       }
       return widest;
     }
@@ -445,6 +455,11 @@ class _DueWordScreenState extends State<DueWordScreen> {
                       answerMaxFont,
                       baseStyle,
                       minSize: compact ? 14.0 : 16.0);
+                  // Wortlücke = 2 × Lücke zwischen zwei Unterstrichen: der
+                  // Zusatzabstand entspricht genau einer Leerstellen-Breite
+                  // (Folgekorrektur zu Ticket #111).
+                  final wordGap =
+                      _textWidth(' ', baseStyle.copyWith(fontSize: answerFont));
                   final solutionFont = _fitFontSize(
                       _correctDisplay, textWidth, solutionMaxFont, baseStyle);
                   return Column(children: [
@@ -490,7 +505,8 @@ class _DueWordScreenState extends State<DueWordScreen> {
                                   : _stripParenthetical(answerWord),
                               _userInput,
                               highlightNext: !_checked,
-                              revealAll: _checked && !failed),
+                              revealAll: _checked && !failed,
+                              wordGap: wordGap),
                           key: const Key('due-answer'),
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: answerFont)),

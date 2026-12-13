@@ -507,4 +507,39 @@ void main() {
     expect(rect.width, lessThanOrEqualTo(760.0));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Wortlücke doppelt so breit wie die Lücke zwischen Unterstrichen (Ticket #111)',
+      (tester) async {
+    await _pumpDueWordScreen(tester, [
+      _dueWord('can_present_1', 'can do', 'kann machen'),
+    ]);
+
+    final answer = _answerWidget(tester);
+    final style = answer.style!;
+
+    // Lücke zwischen zwei Unterstrichen = Breite des NBSP-Glyphs.
+    double advance(String ch) {
+      final painter = TextPainter(
+          text: TextSpan(text: ch, style: style.copyWith(letterSpacing: 0)),
+          textDirection: TextDirection.ltr)
+        ..layout();
+      return painter.width;
+    }
+
+    final letterGap = advance('\u00A0');
+    var wordGap = -1.0;
+    answer.textSpan?.visitChildren((span) {
+      if (span is TextSpan &&
+          span.text == ' ' &&
+          (span.style?.letterSpacing ?? 0) > 0) {
+        wordGap = advance(' ') + (span.style?.letterSpacing ?? 0);
+      }
+      return true;
+    });
+
+    expect(letterGap, greaterThan(0));
+    expect(wordGap, closeTo(letterGap * 2, letterGap * 0.1),
+        reason: 'Wortlücke muss doppelt so breit sein wie die Buchstabenlücke');
+  });
 }
