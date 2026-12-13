@@ -1044,13 +1044,15 @@ class _CourseDetailView extends StatelessWidget {
 }
 
 /// Section showing available new language courses, grouped by language with
-/// foldable levels. Die Muttersprache ist kein auswählbares Lernziel und
-/// erscheint als eigene, nicht klickbare Zeile (Ticket #104).
+/// foldable levels. Die Muttersprache ist kein auswählbares Lernziel und wird
+/// hier vollständig ausgeblendet (Ticket #104, #110); ihre Packs werden im
+/// Hintergrund gepflegt.
 class _NewLanguagesSection extends StatelessWidget {
   final List<LanguageCourse> courses;
   final List<String> allLangCodes;
 
-  /// Sprachcode der Muttersprache (nicht auswählbar, Pakete bleiben Pflicht).
+  /// Sprachcode der Muttersprache – wird aus der Liste ausgeblendet
+  /// (Ticket #110). Ihre Pack-Pflege läuft im Hintergrund.
   final String? motherTongue;
 
   /// Installierte Kurs-Packs (`<lang>_<level>`).
@@ -1107,19 +1109,12 @@ class _NewLanguagesSection extends StatelessWidget {
             style: const TextStyle(
                 fontSize: AppTheme.lblFontSize, color: AppTheme.colorPrimary)),
         const SizedBox(height: 8),
-        // Muttersprache: nicht auswählbar, aber Paket-Buttons pro Level.
-        if (motherTongue != null && allLangCodes.contains(motherTongue))
-          _languageGroup(context, motherTongue!, const [],
-              subtitle: l10n.mLang),
         // Pro Kurssprache: aufklappbare Kurs-Gruppe mit Buttons pro Paket.
+        // Ticket #110: Die Muttersprache erscheint hier nicht (skip oben).
         ...rows,
       ],
     );
   }
-
-  /// true, wenn für [code] mindestens ein Kurs-Pack installiert ist.
-  bool _hasInstalledPack(String code) =>
-      installedPackIds.any((id) => id.startsWith('${code}_'));
 
   /// Level, die für [code] angezeigt werden: im Manifest vorhanden oder
   /// bereits installiert. Reihenfolge = [courseLevels] (A1 … C2).
@@ -1146,18 +1141,16 @@ class _NewLanguagesSection extends StatelessWidget {
 
   /// Sprachgruppe: Header mit aufklappbaren Level-Zeilen. Jede Zeile zeigt die
   /// Buttons ihres Kurs-Packs (Installieren/Aktualisieren/Deinstallieren).
-  /// [subtitle] markiert die Muttersprache (Ticket #104).
   Widget _languageGroup(BuildContext context, String code,
-      List<LanguageCourse> langCourses, {String? subtitle}) {
+      List<LanguageCourse> langCourses) {
     final l10n = AppLocalizations.of(context);
-    // Sprachen ohne installiertes Kurs-Pack bleiben aufgeklappt, damit die
-    // Install-Buttons pro Level direkt sichtbar sind.
-    final expanded =
-        expandedLanguages.contains(code) || !_hasInstalledPack(code);
+    // Ticket #110: Jede Gruppe verhält sich gleich – der Header toggelt den
+    // Zustand ausschließlich über [expandedLanguages]. Auch Sprachen ohne
+    // installiertes Kurs-Pack bleiben damit einklappbar; die Install-Buttons
+    // erscheinen nach dem Aufklappen.
+    final expanded = expandedLanguages.contains(code);
     final levels = _levelsFor(code);
-    final title = subtitle == null
-        ? courseLanguageName(code)
-        : '${courseLanguageName(code)} · $subtitle';
+    final title = courseLanguageName(code);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(children: [

@@ -297,15 +297,62 @@ void main() {
     expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
     expect(find.text('Englisch'), findsOneWidget);
 
-    // Ticket #104/#108: Die Muttersprache ist nicht auswählbar, hat aber
-    // Kurs-Packs pro Level (Install/Update/Deinstallieren je Paket).
-    expect(find.text('Deutsch · Muttersprache'), findsOneWidget);
-    // Installierte Sprachgruppen sind zugeklappt (keine Level sichtbar).
+    // Ticket #104/#110: Die Muttersprache ist kein wählbares Lernziel und
+    // wird in „Neue Sprachen“ vollständig ausgeblendet.
+    expect(find.text('Deutsch · Muttersprache'), findsNothing);
+    expect(find.text('Deutsch'), findsNothing);
+    // Alle Sprachgruppen starten zugeklappt (keine Level/Buttons sichtbar).
+    expect(find.text('A1'), findsNothing);
     expect(find.byIcon(Icons.delete_outline), findsNothing);
-    await tester.tap(find.text('Deutsch · Muttersprache'));
+    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+    // Englisch aufklappen: Level-Zeile und „+“ erscheinen.
+    await tester.tap(find.text('Englisch'));
     await tester.pumpAndSettle();
     expect(find.text('A1'), findsWidgets);
     expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);
+  });
+
+  testWidgets(
+      'nicht installierte Sprache laesst sich auf- und zuklappen (Ticket #110)',
+      (tester) async {
+    _useLandscapeSize(tester);
+    refreshAvailableCourses(const {'de', 'en', 'fr'});
+    final um = FakeUserManager();
+    _seedAlice(um);
+    final dataState = DataState(FakeFileService(store: _appDataStore()));
+    await dataState.loadAppData();
+    final navState = NavigationState();
+
+    await tester.pumpWidget(_app(
+      userManager: um,
+      vocabManager: FakeVocabManager(),
+      dataState: dataState,
+      navState: navState,
+    ));
+    await tester.pumpAndSettle();
+
+    // Französisch hat kein installiertes Pack und startet zugeklappt.
+    expect(find.text('Französisch'), findsOneWidget);
+    expect(find.text('Installieren'), findsNothing);
+    expect(find.byIcon(Icons.expand_more), findsNothing);
+
+    // Aufklappen: Install-Button und Chevron-Zustand wechseln.
+    await tester.tap(find.text('Französisch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Installieren'), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
+
+    // Rebuild ohne Zustandsänderung darf den Zustand nicht zurücksetzen.
+    await dataState.loadAppData();
+    await tester.pumpAndSettle();
+    expect(find.text('Installieren'), findsOneWidget);
+
+    // Zuklappen: Install-Button verschwindet trotz fehlendem Pack.
+    await tester.tap(find.text('Französisch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Installieren'), findsNothing);
+    expect(find.byIcon(Icons.expand_more), findsNothing);
   });
 
   testWidgets('zeigt den Installations-Schritttext links neben dem Spinner',
@@ -330,6 +377,10 @@ void main() {
 
     // Ersten Install-Button in „Neue Kurse“ antippen (de/en sind bereits
     // installiert, die übrigen Sprachen zeigen einen „Installieren“-Button).
+    // Ticket #110: Nicht installierte Sprachen starten zugeklappt – erst die
+    // Sprachgruppe aufklappen.
+    await tester.tap(find.text('Französisch'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Installieren').first);
     await tester.pump();
 
@@ -385,7 +436,9 @@ void main() {
     // Ticket #104: Das Muttersprachen-Paket wurde automatisch aktualisiert.
     expect(pack.installCount, 1);
     expect(pack.updatable, isEmpty);
-    expect(find.text('Deutsch · Muttersprache'), findsOneWidget);
+    // Ticket #110: Die Muttersprache ist in „Neue Sprachen“ ausgeblendet.
+    expect(find.text('Deutsch · Muttersprache'), findsNothing);
+    expect(find.text('Deutsch'), findsNothing);
     expect(find.text('Aktualisieren'), findsNothing);
 
     // SnackBar-Timer abwarten, damit am Testende kein Timer offen ist.

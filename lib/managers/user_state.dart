@@ -183,10 +183,16 @@ class UserState extends ChangeNotifier {
   }
 
   /// Courses NOT yet selected by the user.
+  ///
+  /// Die Muttersprache ist kein wählbares Lernziel und wird deshalb nicht
+  /// angeboten (Ticket #110); ihre Packs werden im Hintergrund gepflegt.
   List<LanguageCourse> get availableNewCourses {
     final selected = selectedCourseIds.toSet();
+    final motherTongue = _userData?.mLang;
     return availableCourses.entries
-        .where((e) => !selected.contains(e.key))
+        .where((e) =>
+            !selected.contains(e.key) &&
+            e.value.languageCode != motherTongue)
         .map((e) => e.value)
         .toList()
       ..sort((a, b) {

@@ -154,7 +154,8 @@ void main() {
       expect(state.selectedCourseIds, deCourses);
     });
 
-    test('availableNewCourses schließt selektierte aus', () async {
+    test('availableNewCourses schließt selektierte und Muttersprache aus',
+        () async {
       final um = FakeUserManager();
       um.seed('alice', _userData(selectedCourses: ['de_verben_a1']));
       final state = UserState(userManager: um, vocabManager: FakeVocabManager());
@@ -163,8 +164,12 @@ void main() {
       expect(state.selectedCourseIds, ['de_verben_a1']);
       final newIds = state.availableNewCourses.map((c) => c.id).toList();
       expect(newIds, isNot(contains('de_verben_a1')));
+      // Ticket #110: Keine Kurse der Muttersprache (mLang 'de') anbieten.
+      expect(newIds.any((id) => id.startsWith('de_')), isFalse);
       expect(newIds, contains('en_verben_a1'));
-      expect(newIds.length, availableCourses.length - 1);
+      final deCourseCount =
+          availableCourses.keys.where((id) => id.startsWith('de_')).length;
+      expect(newIds.length, availableCourses.length - deCourseCount);
     });
 
     test('ohne Vokabeln und Kurse bleibt die Liste leer', () async {
