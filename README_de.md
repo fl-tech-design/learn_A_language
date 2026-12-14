@@ -160,3 +160,7 @@ installiert und abgespielt.
 ## Lizenz
 
 Dieses Projekt wird als werbefreie, offline-first Anwendung entwickelt und dient dem Fokus auf effektives, ungestörtes Lernen.
+
+Es steht unter der **GNU General Public License, Version 3 oder später (GPL-3.0-or-later)** – siehe [`LICENSE`](LICENSE).
+
+Die Sprachdaten (Wörterbücher, Grammatik, Dialoge, Lesetexte) stehen unter **CC BY-SA 4.0**. Drittanbieter-Bestandteile, TTS-Modelle und Namensnennungen sind in [`NOTICE`](NOTICE) aufgeführt; das Lizenzinventar mit offenen Fragen steht in [`LICENSES.md`](LICENSES.md).

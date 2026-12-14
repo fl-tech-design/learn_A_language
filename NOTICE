@@ -1,0 +1,63 @@
+# Third-party notices / Hinweise zu Drittinhalten
+
+Diese Datei fasst Herkunft und Lizenzen der Bestandteile zusammen, die nicht unter der
+Projektlizenz (GPL-3.0-or-later, siehe `LICENSE`) stehen. Vollständiges Inventar mit
+Belegen und offenen Fragen: `LICENSES.md`.
+
+## 1. Anwendungscode
+
+Copyright (C) 2024–2026 fl-tech-design
+Lizenz: GNU General Public License v3.0 oder später (GPL-3.0-or-later), vollständiger
+Text in `LICENSE`.
+
+## 2. Sprachdaten (Wörterbücher, Grammatik, Dialoge, Lesetexte)
+
+Lizenz: **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**
+<https://creativecommons.org/licenses/by-sa/4.0/>
+
+Namensnennung: „learn_A_language / fl-tech-design“
+
+Hinweis: Die Text- und JSON-Inhalte wurden nach Angabe des Projektinhabers mit
+Unterstützung von **DeepSeek** und **Qwen-4** erstellt bzw. übersetzt. Die
+Nutzungsbedingungen dieser Modelle wurden noch nicht geprüft (`LICENSES.md`, Q11).
+
+## 3. Audiodateien – verwendete Text-to-Speech-Modelle
+
+| Modell | Lizenz | Verwendete Stimmen |
+|---|---|---|
+| hexgrad/Kokoro-82M | Apache-2.0 | `af_heart`, `am_adam` (en); `ef_dora`, `em_alex` (es); `if_sara`, `im_nicola` (it); `pf_dora`, `pm_alex` (pt); `ff_siwis` (fr, trainiert auf SIWIS, CC BY) |
+| Thorsten-Voice/Kokoro | Apache-2.0 (Fine-Tune auf Thorsten-Voice, CC0) | `thorsten` (de) |
+| kikiri-tts/kikiri-german-victoria | Apache-2.0 | `victoria` (de) |
+| zaakirio/kokoro-ru | Weights OpenRAIL, Code Apache-2.0 | `sveta`, `dima` (ru) |
+| ComputationalLinguisticsPlatform/tiny-voca-gr | CC BY 4.0 | `F`, `M` (el) |
+| rhasspy/piper-voices | Modelle MIT, Datensätze je Stimme | `fr_FR-tom-medium`, `el_GR-joy-medium` |
+
+**Zitationspflicht (tiny-voca-gr, CC BY 4.0):** Perifanos, Konstantinos (2026),
+tiny-voca-gr: Greek M/F text-to-speech; Raptakis, Pantazis, Angelakis: STOMA – A
+Multi-Speaker Greek Speech Corpus; Nazeem, Muhammed (2026): tiny-voca.
+
+**Ungeklärte Fälle:**
+- `fr_FR-tom-medium`: Datensatz-Lizenz laut Model Card **AGPLv3**, Repo-Angabe dagegen MIT.
+- `el_GR-joy-medium`: Datensatz-Lizenz **CC BY-NC 4.0** (Sprecherin Chara Kaltsou);
+  NC erfüllt keine freie Lizenz.
+
+Beide Fälle sind nicht abschliessend bewertet – siehe `LICENSES.md` (Q13) und
+Ticket #141 bzw. #140.
+
+## 4. Bilder
+
+Erzeugt mit dem Qwen-Bildmodell (`Qwen/Qwen-Image`, Apache-2.0).
+Herkunft von `logo_main.png` und `icon.png` ist nicht mehr nachvollziehbar.
+
+## 5. Gebündelte Schriften
+
+- Jura, Copyright 2009–2011 Daniel Johnson – SIL Open Font License
+- Liberation Serif, Copyright 2010 Google / 2012 Red Hat – SIL Open Font License 1.1
+- `BOYCOTT_.ttf`, `cmunobx.ttf` – keine Lizenzangabe in den Dateien; Entfernung ist in
+  Ticket #112 vorgesehen.
+
+## 6. Dart-/Flutter-Pakete
+
+Flutter bündelt die vollständigen Lizenztexte aller Pub-Abhängigkeiten bei jedem Build in
+`flutter_assets/NOTICES.Z`. Im Projekt ist derzeit keine Lizenzseite in der App
+eingebunden (`showLicensePage`).

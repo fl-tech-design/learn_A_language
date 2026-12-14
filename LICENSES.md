@@ -8,7 +8,7 @@ Repositories selbst belegt (Datei:Zeile). Was nicht belegt ist, steht als
 - Stand: 2026-12-14
 - Aktualisiert: 2026-12-14 – Q1–Q3 entschieden, Audio-Herkunft (Q6) belegt (Abschnitt 6)
 - Geprüfter Code-Stand: `main` @ `5966116` (Version 1.32.1+67); dieses Dokument selbst
-  wird mit Version 1.32.4+70 ausgeliefert.
+  wird mit Version 1.33.0+71 ausgeliefert.
 - Vorgehen: reine Lese-Prüfung, keine Änderung an Code, Daten oder Lizenzen.
 
 Legende: `BELEGT` = im Repo nachweisbar · `TEILWEISE` = teilweise nachweisbar ·

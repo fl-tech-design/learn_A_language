@@ -174,3 +174,7 @@ Linux build, so language packs install and play identically.
 ## License
 
 This project is developed as an ad-free, offline-first application, focused on effective and undisturbed learning.
+
+It is licensed under the **GNU General Public License, version 3 or later (GPL-3.0-or-later)** – see [`LICENSE`](LICENSE).
+
+The language data (dictionaries, grammar, dialogues, reading texts) is licensed under **CC BY-SA 4.0**. Third-party components, TTS models and attributions are listed in [`NOTICE`](NOTICE); the licence inventory with open questions is in [`LICENSES.md`](LICENSES.md).
