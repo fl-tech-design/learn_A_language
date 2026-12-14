@@ -1,11 +1,30 @@
+import java.util.Properties
+import org.gradle.api.GradleException
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Release-Signierung (Ticket #128): Die Zugangsdaten liegen in android/key.properties
+// und werden nie im Repository gespeichert (siehe .gitignore).
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+val keystoreProperties = Properties().apply {
+    if (hasReleaseKeystore) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+// Liest einen Pflichtwert aus key.properties und bricht mit klarer Meldung ab,
+// falls die Datei unvollständig ist.
+fun releaseProperty(name: String): String =
+    keystoreProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("android/key.properties: Eintrag '$name' fehlt.")
+
 android {
-    namespace = "com.example.learn_a_language"
+    namespace = "io.github.fltechdesign.learn_a_language"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +34,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.learn_a_language"
+        // Endgültige Application ID (Ticket #128, vom Projektinhaber freigegeben).
+        // Nach einer Veröffentlichung nicht mehr änderbar.
+        applicationId = "io.github.fltechdesign.learn_a_language"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +49,44 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = rootProject.file(releaseProperty("storeFile"))
+                storePassword = releaseProperty("storePassword")
+                keyAlias = releaseProperty("keyAlias")
+                keyPassword = releaseProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Mit vorhandenem Release-Keystore echt signieren. Ohne key.properties
+            // bleibt der Development-Workflow (Release-APK via `flutter build apk
+            // --release`, siehe README) wie bisher debug-signiert nutzbar.
+            // AAB-Builds werden ohne Keystore abgelehnt (siehe unten).
+            signingConfig =
+                if (hasReleaseKeystore) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
+        }
+    }
+}
+
+// Store-Artefakt (AAB) nur mit echtem Release-Keystore bauen: Ohne
+// android/key.properties wäre das Bundle debug-signiert und für Play/F-Droid
+// unbrauchbar (Ticket #128).
+tasks.matching { it.name.startsWith("bundle") && it.name.endsWith("Release") }.configureEach {
+    doFirst {
+        if (!hasReleaseKeystore) {
+            throw GradleException(
+                "AAB-Build abgelehnt: android/key.properties fehlt. " +
+                    "Bitte Release-Keystore anlegen und key.properties befüllen " +
+                    "(Anleitung: RELEASE_SIGNING.md).",
+            )
         }
     }
 }

@@ -116,7 +116,8 @@ explicitly required.
 > keystore** (`android/app/build.gradle.kts`), so release and debug APKs share
 > the same signature and can be installed over each other without losing data.
 > For Play/F-Droid distribution a real release keystore must be configured
-> later.
+> later — the Gradle setup is prepared and reads `android/key.properties`;
+> see [RELEASE_SIGNING.md](RELEASE_SIGNING.md) for the step-by-step guide.
 
 Works on Android 11+ with **Wireless debugging** enabled. The pairing port is
 **dynamic** — always use the IP/port shown on the phone.
