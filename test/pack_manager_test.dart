@@ -53,6 +53,15 @@ List<int> validZip(String packId) {
   });
 }
 
+/// Gültiges Kurs-ZIP mit frei wählbaren Dateien (ohne eigenen `pack.json`-
+/// Eintrag in [files] – der wird automatisch ergänzt).
+List<int> zipWithFiles(String packId, Map<String, String> files) {
+  return buildZip({
+    'pack.json': utf8.encode(jsonEncode(packJson(packId))),
+    for (final e in files.entries) e.key: utf8.encode(e.value),
+  });
+}
+
 /// Manifest (Schema 2) für beliebige Kurs-Packs.
 Map<String, dynamic> manifestFor(Map<String, List<int>> zips) => {
       'schema_version': 2,
@@ -293,6 +302,8 @@ void main() {
       expect(decoded['id'], 'de_a1');
       expect(decoded['version'], '1.0.0');
       expect(decoded['files'], hasLength(2));
+      expect(decoded['txn_id'], isA<String>());
+      expect((decoded['txn_id'] as String).isNotEmpty, isTrue);
 
       expect(await manager.installStatus('de_a1'), PackInstallStatus.installed);
       expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
@@ -452,6 +463,306 @@ void main() {
             .having((e) => e.kind, 'kind', PackErrorKind.invalidPack)),
       );
       expect(await File('${tempDir.parent.path}/evil.txt').exists(), isFalse);
+    });
+  });
+
+  group('Transaktionssicherheit (Ticket #127)', () {
+    /// Altes Kurs-Pack `de_a1` v1.0.0 mit unterscheidbaren Inhalten.
+    List<int> oldZip() => zipWithFiles('de_a1', {
+          'language_dict/de_verbs/de_verbs_a1/de_to_be.json':
+              '{"infinitive":"sein","v":1}',
+          'audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3': 'old-audio',
+        });
+
+    /// Installiert das alte Kurs-Pack v1.0.0 und liefert dessen Manager.
+    Future<PackManagerImpl> installOld() async {
+      final zip = oldZip();
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zip,
+          manifest:
+              buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length),
+        ),
+      );
+      await manager.install('de_a1');
+      return manager;
+    }
+
+    File dictFile() => File(
+        '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json');
+    File audioFile() => File(
+        '${tempDir.path}/audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3');
+
+    Future<void> writeTxnFile(String packId, Map<String, dynamic> txn) async {
+      final file = File('${tempDir.path}/.pack_tmp/$packId/txn.json');
+      await file.parent.create(recursive: true);
+      await file.writeAsString(jsonEncode(txn));
+    }
+
+    test('Downloadfehler lässt das installierte Paket unangetastet', () async {
+      await installOld();
+      final manifest = buildManifest('de_a1',
+          sha256: List.filled(64, 'a').join(), size: 10, version: '1.1.0');
+      final client = MockClient((request) async {
+        if (request.url.toString().contains('/manifest/')) {
+          return http.Response(jsonEncode(manifest), 200);
+        }
+        return http.Response('kaputt', 500);
+      });
+      final manager =
+          PackManagerImpl(fileService: fileService, httpClient: client);
+
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.downloadFailed)),
+      );
+      expect(await dictFile().readAsString(), '{"infinitive":"sein","v":1}');
+      expect(await audioFile().readAsString(), 'old-audio');
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('korruptes ZIP lässt das installierte Paket unangetastet', () async {
+      await installOld();
+      // Defekter Kompressionsstrom im payload von pack.json: decodeBytes
+      // liefert noch ein Archiv, der Inhaltszugriff schlägt fehl.
+      final raw = buildZip({
+        'pack.json': utf8.encode(jsonEncode(packJson('de_a1'))),
+      });
+      final garbage = List<int>.of(raw);
+      final nameLen = garbage[26] | (garbage[27] << 8);
+      final extraLen = garbage[28] | (garbage[29] << 8);
+      garbage[30 + nameLen + extraLen + 1] ^= 0xFF;
+      final manifest = buildManifest('de_a1',
+          sha256: sha256Hex(garbage), size: garbage.length, version: '1.1.0');
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: garbage, manifest: manifest),
+      );
+
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>().having((e) => e.kind, 'kind',
+            anyOf(PackErrorKind.corruptZip, PackErrorKind.invalidPack))),
+      );
+      expect(await dictFile().readAsString(), '{"infinitive":"sein","v":1}');
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test(
+        'Schreibfehler beim Entpacken (z. B. Speicherplatzmangel) lässt das '
+        'alte Paket intakt', () async {
+      await installOld();
+      // Zweiter Eintrag kollidiert mit der zuvor geschriebenen Datei
+      // (Elternpfad ist eine Datei) → Schreibfehler im Staging.
+      final newZip = zipWithFiles('de_a1', {
+        'language_dict/de_verbs/de_verbs_a1/de_to_be.json': '{"v":2}',
+        'language_dict/de_verbs/de_verbs_a1/de_to_be.json/nested.json': '{}',
+      });
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: newZip,
+          manifest: buildManifest('de_a1',
+              sha256: sha256Hex(newZip), size: newZip.length, version: '1.1.0'),
+        ),
+      );
+
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.ioError)),
+      );
+      // Alte Dateien wurden nie angefasst, Marker bleibt v1.0.0.
+      expect(await dictFile().readAsString(), '{"infinitive":"sein","v":1}');
+      expect(await audioFile().readAsString(), 'old-audio');
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('Fehler während der Aktivierung stellt den alten Zustand wieder her',
+        () async {
+      await installOld();
+      // Zielpfad des neuen Adjektiv-Files ist ein Verzeichnis → rename
+      // schlägt fehl, NACHDEM das Wörterbuch schon ersetzt wurde.
+      final blockedDir = Directory(
+          '${tempDir.path}/language_dict/de_adjectives/de_adjectives_a1.json');
+      await blockedDir.create(recursive: true);
+      final newZip = zipWithFiles('de_a1', {
+        'language_dict/de_verbs/de_verbs_a1/de_to_be.json': '{"v":2}',
+        'language_dict/de_adjectives/de_adjectives_a1.json': '{}',
+      });
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: newZip,
+          manifest: buildManifest('de_a1',
+              sha256: sha256Hex(newZip), size: newZip.length, version: '1.1.0'),
+        ),
+      );
+
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.ioError)),
+      );
+      // Rollback: v1-Wörterbuch und v1-Audio wieder an ihrem Platz …
+      expect(await dictFile().readAsString(), '{"infinitive":"sein","v":1}');
+      expect(await audioFile().readAsString(), 'old-audio');
+      expect(await blockedDir.exists(), isTrue);
+      // … Marker unverändert v1.0.0, keine tmp-Reste.
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('Start-Recovery rollt eine abgebrochene Installation zurück',
+        () async {
+      final manager = await installOld();
+      const relDict = 'language_dict/de_verbs/de_verbs_a1/de_to_be.json';
+      const relAudio = 'audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3';
+      const relNew = 'language_dict/de_adjectives/de_adjectives_a1.json';
+
+      // Aktivierung mittendrin abgebrochen: alte Dateien im Backup, neue
+      // Wörterbuchdatei schon platziert, neues Adjektiv noch nicht.
+      final backupDict =
+          File('${tempDir.path}/.pack_tmp/de_a1/backup/$relDict');
+      await backupDict.parent.create(recursive: true);
+      await dictFile().rename(backupDict.path);
+      final backupAudio =
+          File('${tempDir.path}/.pack_tmp/de_a1/backup/$relAudio');
+      await backupAudio.parent.create(recursive: true);
+      await audioFile().rename(backupAudio.path);
+      await dictFile().parent.create(recursive: true);
+      await dictFile().writeAsString('{"v":2}');
+      final newTarget = File('${tempDir.path}/$relNew');
+      await newTarget.parent.create(recursive: true);
+      await newTarget.writeAsString('{}');
+
+      await writeTxnFile('de_a1', {
+        'mode': 'install',
+        'pack_id': 'de_a1',
+        'txn_id': 'abgebrochen-1',
+        'version': '1.1.0',
+        'new_files': [relDict, relNew],
+        'backup_files': [relDict, relAudio],
+        'delete_files': [],
+      });
+
+      await manager.recoverInterruptedOperations();
+
+      expect(await dictFile().readAsString(), '{"infinitive":"sein","v":1}');
+      expect(await audioFile().readAsString(), 'old-audio');
+      expect(await newTarget.exists(), isFalse);
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('Start-Recovery räumt eine bereits committete Installation nur auf',
+        () async {
+      final manager = await installOld();
+      final markerFile = File('${tempDir.path}/.pack_marker/de_a1.json');
+      final marker =
+          json.decode(await markerFile.readAsString()) as Map<String, dynamic>;
+      final txnId = marker['txn_id'] as String;
+      // Crash nach Marker-Commit: Backup/Journal liegen noch herum.
+      final leftover =
+          File('${tempDir.path}/.pack_tmp/de_a1/backup/irrelevant.txt');
+      await leftover.parent.create(recursive: true);
+      await leftover.writeAsString('alt');
+      await writeTxnFile('de_a1', {
+        'mode': 'install',
+        'pack_id': 'de_a1',
+        'txn_id': txnId,
+        'version': '1.0.0',
+        'new_files': ['language_dict/de_verbs/de_verbs_a1/de_to_be.json'],
+        'backup_files': ['language_dict/de_verbs/de_verbs_a1/de_to_be.json'],
+        'delete_files': [],
+      });
+
+      await manager.recoverInterruptedOperations();
+
+      // Kein Rollback: neue Dateien und Marker bleiben, tmp ist weg.
+      expect(await dictFile().readAsString(), '{"infinitive":"sein","v":1}');
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('Start-Recovery entfernt verwaiste temporäre Dateien', () async {
+      final manager = await installOld();
+      final legacyZip = File('${tempDir.path}/.pack_tmp/en_a1.zip');
+      await legacyZip.parent.create(recursive: true);
+      await legacyZip.writeAsBytes([1, 2, 3]);
+      final orphanDir = Directory('${tempDir.path}/.pack_tmp/de_a2');
+      await orphanDir.create(recursive: true);
+      await File('${orphanDir.path}/download.zip').writeAsBytes([1, 2, 3]);
+
+      await manager.recoverInterruptedOperations();
+
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+      expect(await dictFile().exists(), isTrue);
+    });
+
+    test('Start-Recovery stellt eine abgebrochene Deinstallation fertig',
+        () async {
+      final zipA1 = validZip('de_a1');
+      const sharedAudio = 'audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3';
+      final zipA2 = buildZip({
+        'pack.json': utf8.encode(jsonEncode(packJson('de_a2'))),
+        'language_dict/de_adjectives/de_adjectives_a2.json': utf8.encode('{}'),
+        sharedAudio: utf8.encode('fake-audio'),
+      });
+      final zips = {'de_a1': zipA1, 'de_a2': zipA2};
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: _client(zips, manifestFor(zips)),
+      );
+      await manager.install('de_a1');
+      await manager.install('de_a2');
+
+      // Crash nach Marker-Entfernung: Marker weg, Wörterbuch noch da,
+      // Journal listet nur die kurs-eigenen Dateien (ohne geteiltes Audio).
+      const dictPath = 'language_dict/de_verbs/de_verbs_a1/de_to_be.json';
+      await File('${tempDir.path}/.pack_marker/de_a1.json').delete();
+      await writeTxnFile('de_a1', {
+        'mode': 'uninstall',
+        'pack_id': 'de_a1',
+        'txn_id': 'uninstall-1',
+        'version': '',
+        'new_files': [],
+        'backup_files': [],
+        'delete_files': [dictPath],
+      });
+
+      await manager.recoverInterruptedOperations();
+
+      expect(await File('${tempDir.path}/$dictPath').exists(), isFalse);
+      expect(await File('${tempDir.path}/$sharedAudio').exists(), isTrue);
+      expect(await manager.installedPacks(), {'de_a2'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('Start-Recovery verwirft eine nicht committete Deinstallation',
+        () async {
+      final manager = await installOld();
+      await writeTxnFile('de_a1', {
+        'mode': 'uninstall',
+        'pack_id': 'de_a1',
+        'txn_id': 'uninstall-2',
+        'version': '',
+        'new_files': [],
+        'backup_files': [],
+        'delete_files': ['language_dict/de_verbs/de_verbs_a1/de_to_be.json'],
+      });
+
+      await manager.recoverInterruptedOperations();
+
+      // Marker existiert noch → nichts wurde gelöscht, Journal aufgeräumt.
+      expect(await dictFile().exists(), isTrue);
+      expect(await manager.installedPackVersions(), {'de_a1': '1.0.0'});
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
     });
   });
 

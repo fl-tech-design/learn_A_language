@@ -131,6 +131,9 @@ void main() {
     // Ticket #125: Die Layout-Migration läuft genau einmal, bevor
     // DataState.initialize() die Sprachen entdeckt.
     expect(packManager.ensureLayoutCount, 1);
+    // Ticket #127: Die Recovery abgebrochener Paket-Operationen läuft beim
+    // Start ebenfalls genau einmal.
+    expect(packManager.recoverCount, 1);
   });
 
   testWidgets('Bootstrap navigiert ohne Login nach /start', (tester) async {

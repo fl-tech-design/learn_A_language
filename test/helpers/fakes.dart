@@ -466,6 +466,7 @@ class FakePackManager implements PackManager {
   int uninstallCount = 0;
   int manifestLoadCount = 0;
   int ensureLayoutCount = 0;
+  int recoverCount = 0;
 
   /// Optionaler Fehler, den die nächste [install] wirft (für Fehlerpfad-Tests).
   Object? nextInstallError;
@@ -514,6 +515,11 @@ class FakePackManager implements PackManager {
   @override
   Future<void> ensureDictLayout() async {
     ensureLayoutCount++;
+  }
+
+  @override
+  Future<void> recoverInterruptedOperations() async {
+    recoverCount++;
   }
 
   @override

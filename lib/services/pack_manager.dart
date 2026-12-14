@@ -212,6 +212,14 @@ class PackInstallation {
 /// installierten Dateien, damit Update/Deinstallieren nur Dateien entfernen,
 /// die kein ANDERER installierter Kurs nutzt. Benutzerdaten werden von
 /// install/uninstall NIE angefasst.
+///
+/// Installation und Deinstallation sind transaktional abgesichert
+/// (Ticket #127): Neue Dateien werden zuerst in ein Staging-Verzeichnis unter
+/// `.pack_tmp/<packId>/` entpackt und geprüft. Die Aktivierung sichert
+/// bestehende Zieldateien in ein Backup und verschiebt die neuen Dateien an
+/// ihren Platz; der atomar geschriebene Marker ist der Commit-Punkt. Bricht
+/// eine Operation ab (Fehler oder App-Abbruch), wird der alte Zustand beim
+/// nächsten Start über `recoverInterruptedOperations()` wiederhergestellt.
 abstract class PackManager {
   /// Lädt und parst die Manifeste ALLER Sprach-Repos und führt sie zu einem
   /// Kurskatalog zusammen.
@@ -237,6 +245,21 @@ abstract class PackManager {
   /// die Marker zuerst invalidiert werden, bleibt der Zustand „nicht
   /// installiert“ – nie ein stiller Halbzustand.
   Future<void> ensureDictLayout();
+
+  /// Erkennt abgebrochene Paket-Operationen (Install/Update/Uninstall) aus
+  /// früheren Läufen und stellt einen konsistenten Zustand wieder her
+  /// (Ticket #127).
+  ///
+  /// Läuft beim Start vor der Sprach-Discovery und ist idempotent:
+  /// * Eine angefangene Installation ohne Marker-Commit wird aus dem Backup
+  ///   zurückgerollt – alte Dateien und alter Marker bleiben erhalten.
+  /// * Eine bereits committete Installation wird nur noch aufgeräumt.
+  /// * Eine angefangene Deinstallation wird – falls der Marker schon entfernt
+  ///   ist – fertiggestellt, sonst verworfen (es wurde noch nichts gelöscht).
+  /// * Verwaiste temporäre Dateien/Ordner unter `.pack_tmp/` werden entfernt.
+  ///
+  /// Fehler werden protokolliert und führen bewusst NICHT zum App-Abbruch.
+  Future<void> recoverInterruptedOperations();
 
   /// Aktuelle App-Version als SemVer-String (z. B. `1.26.0` oder `1.26.0+56`),
   /// ermittelt über `package_info_plus`.
@@ -287,21 +310,33 @@ abstract class PackManager {
   /// zeigt dann einfach keinen Update-Hinweis (kein Fehlerdialog beim Start).
   Future<Set<String>> packsWithUpdates();
 
-  /// Installiert das Kurs-Pack [packId]: Manifest laden, ZIP von der
-  /// unveränderlichen URL laden, Dateigrösse und SHA-256 gegen das Manifest
-  /// prüfen, in das App-Datenverzeichnis entpacken, Marker setzen.
+  /// Installiert (oder aktualisiert) das Kurs-Pack [packId] transaktional:
+  /// Manifest laden, ZIP von der unveränderlichen URL in den tmp-Bereich
+  /// laden, Dateigrösse und SHA-256 gegen das Manifest prüfen, ZIP-Inhalt
+  /// validieren, in ein Staging-Verzeichnis entpacken und vollständig prüfen,
+  /// erst danach aktivieren (bestehende Zieldateien ins Backup, neue Dateien
+  /// an ihren Platz) und den Marker atomar schreiben.
+  ///
+  /// Schlägt ein Schritt fehl, bleibt die bestehende Installation erhalten
+  /// (Rollback). Bricht der Prozess ab, stellt
+  /// [recoverInterruptedOperations] beim nächsten Start den alten Zustand
+  /// wieder her.
   ///
   /// [onProgress] wird – sofern gesetzt – unmittelbar vor jeder Phase
   /// aufgerufen: `downloading` vor dem Download, `verifying` vor der
-  /// SHA-256-Prüfung, `extracting` vor dem Entpacken.
+  /// SHA-256-Prüfung, `extracting` vor dem Entpacken ins Staging.
   ///
-  /// Wirft [PackException] bei Netzwerk-, Prüfsummen- oder Paketfehlern.
+  /// Wirft [PackException] bei Netzwerk-, Prüfsummen-, Paket- oder
+  /// Dateisystemfehlern.
   Future<PackInstallation> install(String packId,
       {void Function(PackInstallStep)? onProgress});
 
-  /// Deinstalliert das Kurs-Pack [packId]: Marker und die zugehörigen Dateien
-  /// werden gelöscht, sofern kein anderer installierter Kurs sie nutzt.
-  /// Benutzerdaten bleiben unberührt.
+  /// Deinstalliert das Kurs-Pack [packId] transaktional: Die zu löschenden
+  /// Dateien werden zuerst bestimmt (ohne Dateien, die ein anderer
+  /// installierter Kurs nutzt) und in einem Journal festgehalten, dann wird
+  /// der Marker als Commit-Punkt entfernt und erst danach werden die Dateien
+  /// gelöscht. Ein Abbruch wird von [recoverInterruptedOperations] beim
+  /// nächsten Start bereinigt. Benutzerdaten bleiben unberührt.
   Future<void> uninstall(String packId);
 }
 
@@ -321,6 +356,18 @@ class PackManagerImpl implements PackManager {
 
   static const String _markerDirName = '.pack_marker';
   static const String _tmpDirName = '.pack_tmp';
+
+  /// Journal-Dateiname der laufenden Transaktion unter `.pack_tmp/<packId>/`.
+  static const String _txnFileName = 'txn.json';
+
+  /// Staging-Unterordner (neu entpackte Dateien vor der Aktivierung).
+  static const String _stagingDirName = 'staging';
+
+  /// Backup-Unterordner (gesicherte Zieldateien während der Aktivierung).
+  static const String _backupDirName = 'backup';
+
+  /// Dateiname des heruntergeladenen ZIP im tmp-Bereich.
+  static const String _zipFileName = 'download.zip';
 
   /// Ablage-Layout der Sprachdaten, das diese App-Version versteht
   /// (Ticket #125: `language_dict/<lang>_<category>/…`).
@@ -477,6 +524,10 @@ class PackManagerImpl implements PackManager {
   Future<void> ensureDictLayout() => _ensureLayoutCurrent();
 
   @override
+  Future<void> recoverInterruptedOperations() =>
+      _recoverInterruptedOperations();
+
+  @override
   Future<Set<String>> installedPacks() async {
     final markerDir = Directory('${await _fileService.appDir}/$_markerDirName');
     if (!await markerDir.exists()) return {};
@@ -550,6 +601,7 @@ class PackManagerImpl implements PackManager {
   Future<PackInstallation> install(String packId,
       {void Function(PackInstallStep)? onProgress}) async {
     await _ensureLayoutCurrent();
+    await _recoverInterruptedOperations();
     if (parseCoursePackId(packId) == null) {
       throw PackException(PackErrorKind.packNotFound, packId);
     }
@@ -571,28 +623,30 @@ class PackManagerImpl implements PackManager {
     }
 
     final appDir = await _fileService.appDir;
-    final tmpFile = File('$appDir/$_tmpDirName/$packId.zip');
+    final packTmpDir = Directory('$appDir/$_tmpDirName/$packId');
+    final zipFile = File('${packTmpDir.path}/$_zipFileName');
 
-    // 1) ZIP von der unveränderlichen URL laden.
+    // 1) ZIP von der unveränderlichen URL in den tmp-Bereich laden
+    //    (Live-Daten bleiben dabei unberührt).
     final http.Response response;
     try {
       onProgress?.call(PackInstallStep.downloading);
-      await tmpFile.parent.create(recursive: true);
+      await packTmpDir.create(recursive: true);
       response =
           await _httpClient.get(Uri.parse(entry.url)).timeout(downloadTimeout);
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.downloadFailed, packId, e);
     }
     if (response.statusCode != 200) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(
           PackErrorKind.downloadFailed, packId, 'HTTP ${response.statusCode}');
     }
     try {
-      await tmpFile.writeAsBytes(response.bodyBytes, flush: true);
+      await zipFile.writeAsBytes(response.bodyBytes, flush: true);
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.ioError, packId, e);
     }
 
@@ -600,13 +654,13 @@ class PackManagerImpl implements PackManager {
     //     unvollständigem Download, noch VOR der aufwendigen SHA-256-Prüfung.
     final int actualBytes;
     try {
-      actualBytes = await tmpFile.length();
+      actualBytes = await zipFile.length();
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.ioError, packId, e);
     }
     if (actualBytes != entry.sizeBytes) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(
         PackErrorKind.sizeMismatch,
         packId,
@@ -620,33 +674,34 @@ class PackManagerImpl implements PackManager {
     final String digest;
     try {
       onProgress?.call(PackInstallStep.verifying);
-      zipBytes = await tmpFile.readAsBytes();
+      zipBytes = await zipFile.readAsBytes();
       digest = sha256.convert(zipBytes).toString();
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.ioError, packId, e);
     }
     if (digest.toLowerCase() != entry.sha256.toLowerCase()) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.checksumMismatch, packId,
           'erwartet ${entry.sha256}, berechnet $digest');
     }
 
-    // 3) Entpacken mit Pfad-Sicherheit.
+    // 3) ZIP decodieren.
     final Archive archive;
     try {
-      onProgress?.call(PackInstallStep.extracting);
       archive = ZipDecoder().decodeBytes(zipBytes);
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.corruptZip, packId, e);
     }
 
-    // 4) pack.json VOR jedem Schreiben validieren: die id muss zur Kurs-ID
-    //    passen. Erst danach werden bestehende Pack-Dateien entfernt – ein
-    //    fehlerhaftes ZIP kann ein installiertes Pack also nie beschädigen.
+    // 4) Inhalt VOR jedem Schreiben validieren: pack.json-id, sichere Pfade
+    //    und keine doppelten Ziele. Ein fehlerhaftes ZIP kann ein bestehendes
+    //    Paket dadurch nie beschädigen.
     String? packJsonId;
+    final entries = <({String path, List<int> bytes})>[];
     try {
+      final seen = <String>{};
       for (final f in archive) {
         if (!f.isFile) continue;
         final name = _zipEntryName(f.name);
@@ -654,16 +709,23 @@ class PackManagerImpl implements PackManager {
           packJsonId = _parsePackJsonId(f.content as List<int>);
           continue;
         }
-        // Alle Pfade VOR dem Löschen bestehender Pack-Daten validieren, damit
-        // ein manipuliertes ZIP kein installiertes Pack entfernt.
-        _assertSafeRelativePath(name);
+        final safePath = _assertSafeRelativePath(name);
+        if (!seen.add(safePath)) {
+          throw FormatException('doppelter ZIP-Pfad: $safePath');
+        }
+        entries.add((path: safePath, bytes: f.content as List<int>));
       }
     } on FormatException catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.invalidPack, packId, e);
+    } catch (e) {
+      // Beschädigter ZIP-Inhalt (z. B. defekter Kompressionsstrom) – fällt
+      // erst beim Lesen des Dateiinhalts auf.
+      await _cleanupPackTmp(packTmpDir);
+      throw PackException(PackErrorKind.corruptZip, packId, e);
     }
     if (packJsonId != packId) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(
           PackErrorKind.invalidPack,
           packId,
@@ -671,74 +733,185 @@ class PackManagerImpl implements PackManager {
           '"${packJsonId ?? 'kein pack.json im ZIP'}"');
     }
 
-    // 5) Alte Dateien DIESES Kurses entfernen (Update ohne Altlasten), aber
-    //    nur solche, die kein anderer installierter Kurs nutzt – gemeinsame
-    //    Audio-Dateien liegen in mehreren Kurs-Packs.
+    // 5) In ein separates Staging-Verzeichnis entpacken (Ticket #127): Die
+    //    Live-Daten bleiben unangetastet, bis das neue Paket vollständig
+    //    extrahiert und geprüft ist.
+    final stagingRoot = Directory('${packTmpDir.path}/$_stagingDirName');
+    final newFiles = <String>[for (final e in entries) e.path];
     try {
-      await _deleteOwnFiles(packId);
+      onProgress?.call(PackInstallStep.extracting);
+      for (final e in entries) {
+        final staged = File('${stagingRoot.path}/${e.path}');
+        await staged.parent.create(recursive: true);
+        await staged.writeAsBytes(e.bytes, flush: true);
+      }
+      // Vollständigkeitsprüfung: Jede Datei muss im Staging existieren und
+      // exakt die erwartete Grösse haben.
+      for (final e in entries) {
+        final staged = File('${stagingRoot.path}/${e.path}');
+        if (!await staged.exists() || await staged.length() != e.bytes.length) {
+          throw StateError('Staging unvollständig: ${e.path}');
+        }
+      }
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.ioError, packId, e);
     }
 
-    // 6) Entpacken mit Pfad-Sicherheit.
-    final extracted = <String>[];
-    try {
-      for (final f in archive) {
-        if (!f.isFile) continue; // Verzeichnisse werden implizit angelegt.
-        final name = _zipEntryName(f.name);
-        if (name == 'pack.json') {
-          // Pack-Metadaten: bereits validiert, werden NICHT in den App-Bereich
-          // geschrieben (kollidiert sonst über Kurse hinweg).
-          continue;
-        }
-        final safePath = _assertSafeRelativePath(name);
-        final target = File('$appDir/$safePath');
-        await target.parent.create(recursive: true);
-        await target.writeAsBytes(f.content as List<int>, flush: true);
-        extracted.add(safePath);
+    // 6) Transaktionsplan: Frühere Dateien dieses Kurses werden nur angefasst,
+    //    wenn kein anderer installierter Kurs sie nutzt (gemeinsames Audio).
+    final marker = await _markerFile(packId);
+    final oldFiles = await _readMarkerDictLayout(marker) == dictLayoutVersion
+        ? await _readMarkerFiles(marker)
+        : const <String>[];
+    final others = await _filesOfOtherPacks(packId);
+    final newSet = newFiles.toSet();
+    final obsolete = <String>{
+      for (final rel in oldFiles)
+        if (!others.contains(rel) && !newSet.contains(rel)) rel,
+    };
+
+    // Vorhandene Zieldateien, die überschrieben oder entfernt werden, kommen
+    // vor der Aktivierung ins Backup – Grundlage für Rollback und Recovery.
+    final backupFiles = <String>[];
+    for (final rel in <String>{...newFiles, ...obsolete}) {
+      try {
+        final safe = _assertSafeRelativePath(rel);
+        if (await File('$appDir/$safe').exists()) backupFiles.add(safe);
+      } on FormatException catch (e) {
+        log('pack_manager: ungültiger Marker-Pfad "$rel" ignoriert ($e)');
       }
-    } on PackException {
-      await _cleanupTmp(tmpFile);
-      rethrow;
-    } catch (e) {
-      await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.invalidPack, packId, e);
     }
 
-    // 7) Marker setzen (Status, installierte Version und Dateiliste).
+    final txn = _PackTransaction(
+      mode: _TxnMode.install,
+      packId: packId,
+      txnId: '${DateTime.now().microsecondsSinceEpoch}',
+      version: entry.version,
+      newFiles: newFiles,
+      backupFiles: backupFiles,
+    );
     try {
-      final marker = await _markerFile(packId);
+      await _writeTxn(packTmpDir, txn);
+    } catch (e) {
+      await _cleanupPackTmp(packTmpDir);
+      throw PackException(PackErrorKind.ioError, packId, e);
+    }
+
+    // 7) Aktivierung: Bestehende Zieldateien ins Backup verschieben, danach
+    //    die neuen Dateien aus dem Staging an ihren Platz verschieben
+    //    (rename innerhalb desselben Dateisystems). Bei einem Fehler wird der
+    //    alte Zustand vollständig wiederhergestellt.
+    try {
+      for (final rel in backupFiles) {
+        final target = File('$appDir/$rel');
+        final backup = File('${packTmpDir.path}/$_backupDirName/$rel');
+        await backup.parent.create(recursive: true);
+        await target.rename(backup.path);
+      }
+      for (final rel in newFiles) {
+        final staged = File('${stagingRoot.path}/$rel');
+        final target = File('$appDir/$rel');
+        await target.parent.create(recursive: true);
+        await staged.rename(target.path);
+      }
+    } catch (e) {
+      final rolledBack = await _rollbackInstall(appDir, packTmpDir, txn);
+      log('pack_manager: Aktivierung von "$packId" fehlgeschlagen ($e), '
+          'Rollback ${rolledBack ? 'erfolgreich' : 'unvollständig'}');
+      if (rolledBack) await _cleanupPackTmp(packTmpDir);
+      throw PackException(PackErrorKind.ioError, packId, e);
+    }
+
+    // 8) Commit-Punkt: Marker atomar schreiben (tmp + rename). Erst danach
+    //    gilt die neue Installation; davor bleibt der alte Zustand intakt.
+    try {
+      final markerTmp = File('${marker.path}.tmp');
       await marker.parent.create(recursive: true);
-      await marker.writeAsString(
+      await markerTmp.writeAsString(
           json.encode({
             'id': packId,
             'version': entry.version,
             'dict_layout': dictLayoutVersion,
             'installed_at': DateTime.now().toIso8601String(),
-            'files': extracted,
+            'files': newFiles,
+            'txn_id': txn.txnId,
           }),
           flush: true);
+      await markerTmp.rename(marker.path);
     } catch (e) {
-      await _cleanupTmp(tmpFile);
+      await _deleteFileQuietly(File('${marker.path}.tmp'));
+      final rolledBack = await _rollbackInstall(appDir, packTmpDir, txn);
+      log('pack_manager: Marker für "$packId" nicht schreibbar ($e), '
+          'Rollback ${rolledBack ? 'erfolgreich' : 'unvollständig'}');
+      if (rolledBack) await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.ioError, packId, e);
     }
 
-    // 8) Temporäre Datei entfernen.
-    await _cleanupTmp(tmpFile);
+    // 9) Nach dem Commit: Staging, Backup und Journal entfernen. Fehler hier
+    //    sind unkritisch – die Start-Recovery räumt Reste auf.
+    await _cleanupPackTmp(packTmpDir);
 
     log('pack_manager: Kurs-Pack "$packId" (${entry.version}) installiert '
-        '(${extracted.length} Dateien)');
-    return PackInstallation(entry: entry, extractedFiles: extracted);
+        '(${newFiles.length} Dateien)');
+    return PackInstallation(entry: entry, extractedFiles: newFiles);
   }
 
   @override
   Future<void> uninstall(String packId) async {
     await _ensureLayoutCurrent();
+    await _recoverInterruptedOperations();
+    final appDir = await _fileService.appDir;
+    final marker = await _markerFile(packId);
+    final packTmpDir = Directory('$appDir/$_tmpDirName/$packId');
+
     try {
-      await _deleteOwnFiles(packId);
-      await _deleteIfExists(await _markerFile(packId));
+      // Zu löschende Dateien VOR dem Marker-Entfernen bestimmen: nur Dateien
+      // dieses Kurses, die kein anderer installierter Kurs nutzt.
+      final own = await _readMarkerDictLayout(marker) == dictLayoutVersion
+          ? await _readMarkerFiles(marker)
+          : const <String>[];
+      final others = await _filesOfOtherPacks(packId);
+      final toDelete = <String>[
+        for (final rel in own.toSet())
+          if (!others.contains(rel)) rel,
+      ];
+
+      // Journal schreiben, damit ein Abbruch nach dem Marker-Entfernen beim
+      // nächsten Start fertiggestellt wird (Ticket #127).
+      final txn = _PackTransaction(
+        mode: _TxnMode.uninstall,
+        packId: packId,
+        txnId: '${DateTime.now().microsecondsSinceEpoch}',
+        version: '',
+        deleteFiles: toDelete,
+      );
+      await packTmpDir.create(recursive: true);
+      await _writeTxn(packTmpDir, txn);
+
+      // Commit-Punkt: Marker entfernen → der Kurs gilt als nicht installiert.
+      await _deleteIfExists(marker);
+
+      var allDeleted = true;
+      for (final rel in toDelete) {
+        try {
+          await _fileService.deleteFile(rel);
+        } catch (e) {
+          allDeleted = false;
+          log('pack_manager: Löschen von "$rel" fehlgeschlagen ($e)');
+        }
+      }
+      if (allDeleted) {
+        await _cleanupPackTmp(packTmpDir);
+      } else {
+        // Journal behalten: die Start-Recovery versucht das Löschen erneut.
+        log('pack_manager: Deinstallation "$packId" unvollständig – Journal '
+            'bleibt für die Recovery');
+      }
+    } on PackException {
+      rethrow;
     } catch (e) {
+      await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.uninstallFailed, packId, e);
     }
     log('pack_manager: Kurs-Pack "$packId" deinstalliert');
@@ -828,37 +1001,215 @@ class PackManagerImpl implements PackManager {
     return result;
   }
 
-  /// Löscht die eigenen Dateien eines Kurs-Packs, sofern kein anderer
-  /// installierter Kurs sie nutzt (gemeinsames Audio).
-  Future<void> _deleteOwnFiles(String packId) async {
-    final marker = await _markerFile(packId);
-    // Nur aktuelle Marker kennen die flache Ablage; Altlasten aus der
-    // Doppelstruktur räumt [_ensureLayoutCurrent] auf.
-    if (await _readMarkerDictLayout(marker) != dictLayoutVersion) return;
-    final own = await _readMarkerFiles(marker);
-    if (own.isEmpty) return;
-    final others = await _filesOfOtherPacks(packId);
-    for (final rel in own) {
-      if (others.contains(rel)) continue;
-      // Zentraler Pfadschutz (Ticket #43) – Marker-Inhalte sind nicht
-      // vertrauenswürdiger als ZIP-Pfade.
-      await _fileService.deleteFile(rel);
-    }
-  }
-
   Future<void> _deleteIfExists(File file) async {
     if (await file.exists()) await file.delete();
   }
 
-  Future<void> _cleanupTmp(File tmpFile) async {
+  // ── Transaktion: Journal, Rollback, Recovery (Ticket #127) ──
+
+  /// Schreibt das Transaktions-Journal atomar (tmp + rename).
+  Future<void> _writeTxn(Directory packTmpDir, _PackTransaction txn) async {
+    final file = File('${packTmpDir.path}/$_txnFileName');
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(json.encode(txn.toJson()), flush: true);
+    await tmp.rename(file.path);
+  }
+
+  /// Liest das Journal; `null` bei fehlender/unlesbarer Datei.
+  Future<_PackTransaction?> _readTxn(File txnFile) async {
     try {
-      if (await tmpFile.exists()) await tmpFile.delete();
-      // Leeren tmp-Ordner mitentfernen; nicht leer (z. B. paralleler
-      // Download) bleibt er bestehen und wird von Directory.delete geworfen.
-      final parent = tmpFile.parent;
-      if (await parent.exists()) await parent.delete();
+      final decoded = json.decode(await txnFile.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        return _PackTransaction.fromJson(decoded);
+      }
+    } catch (e) {
+      log('pack_manager: Journal ${txnFile.path} unlesbar ($e)');
+    }
+    return null;
+  }
+
+  /// `txn_id` aus einem Marker; `null` bei fehlender/unlesbarer Datei.
+  Future<String?> _readMarkerTxnId(File marker) async {
+    try {
+      final decoded = json.decode(await marker.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        final txnId = decoded['txn_id'];
+        if (txnId is String) return txnId;
+      }
+    } catch (e) {
+      log('pack_manager: Marker ${marker.path} unlesbar ($e)');
+    }
+    return null;
+  }
+
+  /// Stellt den alten Zustand einer nicht committeten Installation wieder
+  /// her: neu platzierte Dateien ohne Backup werden gelöscht, gesicherte
+  /// Dateien zurück an ihren Platz verschoben.
+  ///
+  /// Rückgabe `true`, wenn alle Schritte fehlerfrei waren. Ist sie `false`,
+  /// bleibt das Journal für einen weiteren Recovery-Versuch liegen.
+  Future<bool> _rollbackInstall(
+      String appDir, Directory packTmpDir, _PackTransaction txn) async {
+    var ok = true;
+    final backupSet = txn.backupFiles.toSet();
+    for (final rel in txn.newFiles) {
+      if (backupSet.contains(rel)) continue;
+      try {
+        final safe = _assertSafeRelativePath(rel);
+        await _fileService.deleteFile(safe);
+      } catch (e) {
+        ok = false;
+        log('pack_manager: Rollback: Löschen von "$rel" fehlgeschlagen ($e)');
+      }
+    }
+    for (final rel in txn.backupFiles) {
+      try {
+        final safe = _assertSafeRelativePath(rel);
+        final backup = File('${packTmpDir.path}/$_backupDirName/$safe');
+        if (!await backup.exists()) continue;
+        final target = File('$appDir/$safe');
+        await target.parent.create(recursive: true);
+        await backup.rename(target.path);
+      } catch (e) {
+        ok = false;
+        log('pack_manager: Rollback: Wiederherstellen von "$rel" '
+            'fehlgeschlagen ($e)');
+      }
+    }
+    return ok;
+  }
+
+  /// Löscht die im Uninstall-Journal gelisteten Dateien nach.
+  Future<bool> _finishUninstallFiles(_PackTransaction txn) async {
+    var ok = true;
+    for (final rel in txn.deleteFiles) {
+      try {
+        final safe = _assertSafeRelativePath(rel);
+        await _fileService.deleteFile(safe);
+      } catch (e) {
+        ok = false;
+        log('pack_manager: Recovery: Löschen von "$rel" fehlgeschlagen ($e)');
+      }
+    }
+    return ok;
+  }
+
+  /// Räumt abgebrochene Paket-Operationen aus früheren Läufen auf (Ticket
+  /// #127). Fehler werden geloggt und nie an den Aufrufer geworfen.
+  Future<void> _recoverInterruptedOperations() async {
+    try {
+      final appDir = await _fileService.appDir;
+      final tmpRoot = Directory('$appDir/$_tmpDirName');
+      if (!await tmpRoot.exists()) return;
+
+      final entities = await tmpRoot.list(followLinks: false).toList();
+      for (final entity in entities) {
+        final name = _lastSegment(entity.path);
+        if (entity is! Directory || parseCoursePackId(name) == null) {
+          // Fremd-/Altlast (z. B. `.pack_tmp/<packId>.zip`): gefahrlos weg.
+          if (entity is Directory) {
+            await _deleteDirectoryQuietly(entity);
+          } else if (entity is File) {
+            await _deleteFileQuietly(entity);
+          }
+          continue;
+        }
+        await _recoverPackTmp(appDir, name, entity);
+      }
+      await _removeTmpRootIfEmpty(tmpRoot);
+    } catch (e) {
+      log('pack_manager: Recovery fehlgeschlagen ($e)');
+    }
+  }
+
+  /// Recovery für den tmp-Bereich EINES Kurs-Packs.
+  Future<void> _recoverPackTmp(
+      String appDir, String packId, Directory packTmpDir) async {
+    final txnFile = File('${packTmpDir.path}/$_txnFileName');
+    if (!await txnFile.exists()) {
+      // Ohne Journal wurde in die Live-Daten nie geschrieben (die Aktivierung
+      // beginnt erst nach dem Journal) – reine Altlast.
+      await _deleteDirectoryQuietly(packTmpDir);
+      return;
+    }
+    final txn = await _readTxn(txnFile);
+    if (txn == null || txn.packId != packId) {
+      log('pack_manager: Journal ${txnFile.path} unbrauchbar – tmp wird '
+          'verworfen');
+      await _deleteDirectoryQuietly(packTmpDir);
+      return;
+    }
+
+    final marker = await _markerFile(packId);
+    switch (txn.mode) {
+      case _TxnMode.install:
+        final markerTxn = await _readMarkerTxnId(marker);
+        if (markerTxn != null && markerTxn == txn.txnId) {
+          // Marker-Commit war bereits erfolgreich → nur noch aufräumen.
+          log('pack_manager: Installation "$packId" war aktiviert – räume '
+              'nur auf');
+        } else {
+          final rolledBack = await _rollbackInstall(appDir, packTmpDir, txn);
+          if (!rolledBack) {
+            log('pack_manager: Rollback von "$packId" unvollständig – '
+                'Journal bleibt für den nächsten Start');
+            return;
+          }
+          log('pack_manager: abgebrochene Installation "$packId" '
+              'zurückgerollt');
+        }
+        break;
+      case _TxnMode.uninstall:
+        if (await marker.exists()) {
+          // Marker existiert noch: Deinstallation war nicht committet → es
+          // wurde noch keine Datei gelöscht.
+          log('pack_manager: abgebrochene Deinstallation "$packId" verworfen');
+        } else {
+          final done = await _finishUninstallFiles(txn);
+          if (!done) {
+            log('pack_manager: Deinstallation "$packId" weiterhin '
+                'unvollständig – Journal bleibt für den nächsten Start');
+            return;
+          }
+          log('pack_manager: Deinstallation "$packId" abgeschlossen');
+        }
+        break;
+    }
+    await _deleteDirectoryQuietly(packTmpDir);
+  }
+
+  Future<void> _cleanupPackTmp(Directory packTmpDir) async {
+    try {
+      await _deleteDirectoryQuietly(packTmpDir);
+      await _removeTmpRootIfEmpty(packTmpDir.parent);
     } catch (e) {
       log('pack_manager: tmp-Cleanup fehlgeschlagen: $e');
+    }
+  }
+
+  Future<void> _deleteDirectoryQuietly(Directory dir) async {
+    try {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (e) {
+      log('pack_manager: Löschen von ${dir.path} fehlgeschlagen: $e');
+    }
+  }
+
+  Future<void> _deleteFileQuietly(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (e) {
+      log('pack_manager: Löschen von ${file.path} fehlgeschlagen: $e');
+    }
+  }
+
+  Future<void> _removeTmpRootIfEmpty(Directory tmpRoot) async {
+    try {
+      if (await tmpRoot.exists() && await tmpRoot.list().isEmpty) {
+        await tmpRoot.delete();
+      }
+    } catch (e) {
+      log('pack_manager: tmp-Ordner nicht entfernbar ($e)');
     }
   }
 
@@ -990,5 +1341,83 @@ class PackManagerImpl implements PackManager {
       hasCategoryDir = true;
     }
     return hasCategoryDir;
+  }
+}
+
+/// Modus einer Paket-Transaktion (Ticket #127).
+enum _TxnMode { install, uninstall }
+
+/// Journal einer Paket-Transaktion (Ticket #127).
+///
+/// Liegt unter `.pack_tmp/<packId>/txn.json` und beschreibt, wie eine
+/// unterbrochene Operation fortgesetzt oder zurückgerollt wird.
+class _PackTransaction {
+  final _TxnMode mode;
+  final String packId;
+
+  /// Eindeutige Transaktions-ID; steht nach dem Commit auch im Marker.
+  final String txnId;
+  final String version;
+
+  /// Beim Install: alle neuen Dateien (Zielpfade relativ zum appDir).
+  final List<String> newFiles;
+
+  /// Beim Install: Dateien, die vor der Aktivierung ins Backup verschoben
+  /// wurden (Überschreibungen und veraltete Dateien dieses Kurses).
+  final List<String> backupFiles;
+
+  /// Beim Uninstall: zu löschende Dateien (ohne gemeinsam genutzte).
+  final List<String> deleteFiles;
+
+  const _PackTransaction({
+    required this.mode,
+    required this.packId,
+    required this.txnId,
+    required this.version,
+    this.newFiles = const [],
+    this.backupFiles = const [],
+    this.deleteFiles = const [],
+  });
+
+  Map<String, dynamic> toJson() => {
+        'mode': mode.name,
+        'pack_id': packId,
+        'txn_id': txnId,
+        'version': version,
+        'new_files': newFiles,
+        'backup_files': backupFiles,
+        'delete_files': deleteFiles,
+      };
+
+  static _PackTransaction? fromJson(Map<String, dynamic> json) {
+    final modeName = json['mode'];
+    final packId = json['pack_id'];
+    final txnId = json['txn_id'];
+    if (modeName is! String || packId is! String || txnId is! String) {
+      return null;
+    }
+    if (packId.isEmpty || txnId.isEmpty) return null;
+    final _TxnMode mode;
+    if (modeName == _TxnMode.install.name) {
+      mode = _TxnMode.install;
+    } else if (modeName == _TxnMode.uninstall.name) {
+      mode = _TxnMode.uninstall;
+    } else {
+      return null;
+    }
+    List<String> stringList(Object? raw) => [
+          if (raw is List)
+            for (final e in raw)
+              if (e is String && e.isNotEmpty) e,
+        ];
+    return _PackTransaction(
+      mode: mode,
+      packId: packId,
+      txnId: txnId,
+      version: json['version'] is String ? json['version'] as String : '',
+      newFiles: stringList(json['new_files']),
+      backupFiles: stringList(json['backup_files']),
+      deleteFiles: stringList(json['delete_files']),
+    );
   }
 }

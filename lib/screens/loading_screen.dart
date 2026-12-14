@@ -49,6 +49,12 @@ class _LoadingScreenState extends State<LoadingScreen> {
     // ersten Start nach dem Update unsichtbar. Die Migration invalidiert
     // Alt-Marker und räumt die Altordner auf; Fehler sind dort gekapselt.
     await packManager.ensureDictLayout();
+    // Ticket #127: Abgebrochene Paket-Operationen aus früheren Läufen
+    // bereinigen (Rollback unvollständiger Installationen, Abschluss
+    // angefangener Deinstallationen, verwaiste tmp-Reste entfernen) – VOR
+    // der Discovery, damit nur konsistente Zustände geladen werden. Fehler
+    // sind dort gekapselt.
+    await packManager.recoverInterruptedOperations();
     if (!mounted) return;
 
     // Schritt 1: Dateisystem + App-Daten (Asset-Kopien, App/Player-Daten).
