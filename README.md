@@ -112,12 +112,15 @@ lib/
 as a fallback when a release build cannot be installed or when debugging is
 explicitly required.
 
-> This project currently signs the release build with the Android **debug
-> keystore** (`android/app/build.gradle.kts`), so release and debug APKs share
-> the same signature and can be installed over each other without losing data.
-> For Play/F-Droid distribution a real release keystore must be configured
-> later — the Gradle setup is prepared and reads `android/key.properties`;
-> see [RELEASE_SIGNING.md](RELEASE_SIGNING.md) for the step-by-step guide.
+> Release builds are signed with the project's **release keystore**, read from
+> `android/key.properties` (never committed; see
+> [RELEASE_SIGNING.md](RELEASE_SIGNING.md) for setup, backup and store notes).
+> Debug builds keep using the Android **debug keystore**. Release and debug
+> builds therefore have *different* signatures: a release APK cannot be
+> installed over a debug build — or over older debug-signed `com.example…`
+> builds — without uninstalling it first (uninstalling deletes local user data).
+> Without `android/key.properties`, release APKs fall back to debug signing and
+> bundle (AAB) builds are rejected.
 
 Works on Android 11+ with **Wireless debugging** enabled. The pairing port is
 **dynamic** — always use the IP/port shown on the phone.
