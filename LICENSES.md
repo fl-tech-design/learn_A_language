@@ -8,7 +8,7 @@ Repositories selbst belegt (Datei:Zeile). Was nicht belegt ist, steht als
 - Stand: 2026-12-14
 - Aktualisiert: 2026-12-14 – Q1–Q3 entschieden, Audio-Herkunft (Q6) belegt (Abschnitt 6)
 - Geprüfter Code-Stand: `main` @ `5966116` (Version 1.32.1+67); dieses Dokument selbst
-  wird mit Version 1.32.3+69 ausgeliefert.
+  wird mit Version 1.32.4+70 ausgeliefert.
 - Vorgehen: reine Lese-Prüfung, keine Änderung an Code, Daten oder Lizenzen.
 
 Legende: `BELEGT` = im Repo nachweisbar · `TEILWEISE` = teilweise nachweisbar ·
@@ -117,12 +117,14 @@ spielt ausschliesslich vorhandene MP3 über `audioplayers` ab.
 
 ## 7. Weitere gebündelte Assets
 
-| Asset | Fundstelle | Quelle / Lizenz im Repo | Status |
+| Asset | Fundstelle | Quelle / Lizenz (belegt) | Status |
 |---|---|---|---|
-| Schriften | `assets/fonts/Jura-{Light,Medium,DemiBold}.otf`, `BOYCOTT_.ttf`, `cmunobx.ttf`, `LiberationSerif-Regular.ttf` (in `pubspec.yaml` als Familien `Jura`, `Boycott`, `Cmunobx`, `LiberationSerif` eingebunden) | Keine Lizenzdatei neben den Schriften, keine Angabe in README | OFFEN |
-| Flaggen | `assets/images/flag_{germany,uk,spa,fra,gre,ita,por,rus}.png`, referenziert über `flagAsset` in `assets/data_app/languages.json` | Keine Angabe | OFFEN |
-| Sonstige Bilder | `assets/images/{icon,logo_main,spl_start}.png`; `assets/game_assets/{clock,heart,heart_empty,trophy}.png` | Keine Angabe | OFFEN |
-| App-Daten | `assets/data_app/{app_data,languages}.json`, `assets/data_base/base_data.json` (Nutzerzustand, Sprachkatalog, Farben/Startzustand) | Eigene Projektdateien, keine Fremdinhalte erkennbar; keine gesonderte Lizenzangabe | TEILWEISE |
+| Schriften – Jura | `assets/fonts/Jura-{Light,Medium,DemiBold}.otf` | Metadaten in den Dateien: „Copyright 2009, 2010, 2011 by Daniel Johnson. Released under the terms of the Open Font License.“ → **SIL OFL** | BELEGT |
+| Schrift – LiberationSerif | `assets/fonts/LiberationSerif-Regular.ttf` | Metadaten: „Licensed under the SIL Open Font License, Version 1.1“ (Digitalisierung: Google 2010, Red Hat 2012) → **OFL 1.1** | BELEGT |
+| Schriften – Boycott, Cmunobx | `assets/fonts/BOYCOTT_.ttf`, `assets/fonts/cmunobx.ttf` | Keine Lizenz-/Copyright-Angabe in den Dateien; laut Inhaber von einer Free-Font-Seite geladen. Entfernung erfolgt mit Ticket #112 (native Schriftarten) | OFFEN – entfällt mit #112 |
+| Flaggen, Splash, Spiel-Assets | `assets/images/flag_*.png`, `spl_start.png`; `assets/game_assets/{clock,heart,heart_empty,trophy}.png` | PNG-Chunk „Created with GIMP“; Erzeugung laut Inhaber mit dem Qwen-Bildmodell; Qwen-Image ist laut Model Card **Apache-2.0** | TEILWEISE |
+| Logo | `assets/images/logo_main.png`, `assets/images/icon.png` | Herkunft laut Inhaber nicht mehr nachvollziehbar; nur GIMP-Chunk in der Datei | OFFEN |
+| App-Daten | `assets/data_app/{app_data,languages}.json`, `assets/data_base/base_data.json` | Eigene Projektdateien, keine Fremdinhalte erkennbar | TEILWEISE |
 
 ## 8. Drittanbieter-Abhängigkeiten
 
@@ -134,7 +136,7 @@ dev: `flutter_test` (SDK), `flutter_lints`.
 
 | Punkt | Befund | Status |
 |---|---|---|
-| Lizenzdokumentation der Abhängigkeiten | Keine `THIRD_PARTY`-/`NOTICE`-Datei, kein Lizenz-Scan, keine Zusammenstellung im Repo | OFFEN |
+| Lizenzdokumentation der Abhängigkeiten | Flutter erzeugt bei jedem Build `flutter_assets/NOTICES.Z` mit den Lizenztexten aller Pub-Pakete inklusive transitiver Abhängigkeiten (lokaler Build: 100 006 Bytes). In der App ist keine Lizenzseite eingebunden (`showLicensePage` wird nicht verwendet). Eine manuelle THIRD_PARTY-Datei ist damit nicht erforderlich (Entscheid Q9) | BELEGT |
 
 ## 9. Betroffene Repositories (Umfang der Dokumentation)
 
@@ -148,27 +150,28 @@ Damit betrifft dieses Ticket **10 Repositories**.
 
 ## 10. Offene Fragen und Entscheidungen
 
-**Entschieden am 2026-12-14 (Umsetzung noch ausstehend):**
+**Beantwortet bzw. entschieden am 2026-12-14 (Umsetzung noch ausstehend):**
 
 - **Q1 – Code-Lizenz:** GPL-3.0-or-later für das App-Repo.
 - **Q2 – Packs-Repo/Build-Code:** GPL-3.0-or-later.
 - **Q3 – Dateninhalte** (Wortschatz, Beispielsätze, Grammatik, Dialoge, Lesetexte): CC BY-SA 4.0.
-- **Q6 – Audio/TTS:** beantwortet, siehe Abschnitt 6 – Modelle, Stimmen und Lizenzen belegt.
-  Offen bleibt allein die Rechtsfolge der zwei Fälle `el_GR-joy-medium` (CC BY-NC 4.0) und
-  `fr_FR-tom-medium` (AGPLv3-Datensatz, im Widerspruch zur MIT-Repo-Angabe).
+- **Q4/Q5 – Herkunft aller Textinhalte:** Sämtliche Text- und JSON-Inhalte wurden laut
+  Projektinhaber mit **DeepSeek** und **Qwen-4** erstellt bzw. übersetzt.
+- **Q6 – Audio/TTS:** belegt, siehe Abschnitt 6 (Modelle, Stimmen, Lizenzen).
+- **Q7 – Schriften:** Jura und LiberationSerif sind belegt OFL (Abschnitt 7); Boycott und
+  Cmunobx ohne Angabe – entfällt durch Ticket #112.
+- **Q8 – Bilder:** laut Projektinhaber mit dem Qwen-Bildmodell erzeugt; Qwen-Image ist
+  Apache-2.0. Logo-Herkunft weiterhin unklar.
+- **Q9 – Abhängigkeiten:** Flutter-Automatik `NOTICES.Z` genügt; keine manuelle Datei.
+- **Q10 – Veröffentlichungsvoraussetzungen:** dokumentiert in Abschnitt 12.
 
 **Weiterhin offen:**
 
-- **Q4 – Herkunft Übersetzungen/Beispielsätze:** Wer/was hat die Inhalte erzeugt oder geliefert
-  (Eigenarbeit, Übersetzungsdienst, KI-Modell)? Falls KI: welches Modell, welche Bedingungen?
-- **Q5 – Herkunft Dialoge/Lesetexte:** Eigenarbeit oder Fremdquelle? Bei Fremdquelle: Quelle und
-  Erlaubnis.
-- **Q7 – Schriften:** Herkunft und Lizenz der sechs eingebundenen Schriftdateien.
-- **Q8 – Bilder/Flaggen:** Herkunft und Lizenz der Flaggen-, Logo- und Spiel-Assets.
-- **Q9 – Abhängigkeiten:** Soll eine Lizenzübersicht der Pub-Abhängigkeiten (inkl. transitive
-  Pakete) als eigene Datei geführt werden?
-- **Q10 – Veröffentlichungsvoraussetzungen:** Welche Nachweise werden für F-Droid und Google Play
-  konkret verlangt, und sollen diese im Repo dokumentiert werden?
+- **Q11 – Nutzungsbedingungen DeepSeek/Qwen:** Ob die Bedingungen der beiden Modelle die
+  Rechte an den erzeugten Texten vollständig auf das Projekt übertragen, ist nicht geprüft.
+- **Q12 – Logo-Herkunft:** `logo_main.png` und `icon.png` sind nicht mehr nachvollziehbar.
+- **Q13 – Rechtsfolge der zwei Audio-Fälle:** `el_GR-joy-medium` (CC BY-NC 4.0) und
+  `fr_FR-tom-medium` (AGPLv3-Datensatz); Bearbeitung in Ticket #141 und #140.
 
 ## 11. Status der Akzeptanzkriterien von Ticket #132
 
@@ -176,22 +179,60 @@ Damit betrifft dieses Ticket **10 Repositories**.
 |---|---|
 | App-Lizenz eindeutig dokumentiert | 🟡 entschieden (GPL-3.0-or-later), Lizenzdatei noch nicht angelegt |
 | Sprachpaket-Lizenz eindeutig dokumentiert | 🟡 entschieden (Code GPL-3.0-or-later, Inhalte CC BY-SA 4.0), `pack.json`-Platzhalter noch nicht ersetzt |
-| Audio-Lizenz und Herkunft dokumentiert | 🟡 Herkunft vollständig belegt (Abschnitt 6), zwei Lizenzfälle offen |
-| Drittanbieter-Abhängigkeiten berücksichtigt | ❌ nicht erfüllt (keine Übersicht, kein Scan) |
-| Offene Lizenzfragen ausdrücklich gekennzeichnet | ✅ erfüllt durch Abschnitte 6.1 und 10 |
-| Veröffentlichungsvoraussetzungen F-Droid/Google Play nachvollziehbar | ❌ nicht erfüllt (keine `fastlane`-/Store-Metadaten im Repo) |
+| Audio-Lizenz und Herkunft dokumentiert | 🟡 Herkunft vollständig belegt (Abschnitt 6), zwei Lizenzfälle offen (Q13) |
+| Drittanbieter-Abhängigkeiten berücksichtigt | ✅ erfüllt – `NOTICES.Z` mit allen Paketlizenzen, automatisch bei jedem Build |
+| Offene Lizenzfragen ausdrücklich gekennzeichnet | ✅ erfüllt durch Abschnitte 6.1, 7 und 10 |
+| Veröffentlichungsvoraussetzungen F-Droid/Google Play nachvollziehbar | ✅ dokumentiert in Abschnitt 12 (Einordnung der zwei Audio-Fälle offen) |
 
-**Gesamtstand:** 1 von 6 Kriterien vollständig erfüllt, 3 teilweise (jeweils Entscheidung
-liegt vor bzw. Herkunft belegt), 2 offen.
+**Gesamtstand:** 3 von 6 Kriterien vollständig erfüllt, 3 teilweise (Entscheidungen liegen vor,
+Lizenzdateien und `pack.json`-Angaben noch nicht umgesetzt).
 
-## 12. Nächste Schritte (erst nach Freigabe)
+## 12. Veröffentlichungsvoraussetzungen (F-Droid und Google Play)
 
-1. Offen bleiben Q4, Q5, Q7, Q8, Q9, Q10 (Angaben des Projektinhabers).
-2. Umsetzung der Entscheidungen: `LICENSE` (GPL-3.0-or-later) im App-Repo anlegen,
-   Inhalte-Attribution (CC BY-SA 4.0) und Audio-Attributionen aus Abschnitt 6.1 als
-   NOTICE beilegen, README-Lizenzabschnitte mit echtem Lizenztext ersetzen.
-3. `pack.json`-Platzhalter `See repository / app license` ersetzen (alle acht Packs),
+### 12.1 F-Droid – Inclusion Policy
+
+Quelle: <https://f-droid.org/docs/Inclusion_Policy/> (abgerufen 2026-12-14)
+
+| Anforderung (Policy) | Bedeutung für dieses Projekt |
+|---|---|
+| „All applications in the repository must be Free, Libre and Open Source Software (FLOSS) – for example, released under a GPL or Apache license.“ Maßstab sind DFSG, FSF, GNU und OSI (SPDX) | GPL-3.0-or-later (Entscheid Q1/Q2) erfüllt das |
+| „All assets need to have valid legal licenses or be in the public domain while being free of copyright infringement.“ | CC BY-SA 4.0 (Q3) und Apache-2.0/CC BY der Audios erfüllen das; zwei Audio-Fälle bleiben offen (Q13) |
+| „Non-functional assets including artwork and fonts can utilize less restrictive licenses … but must allow redistribution when using non-commercial licenses.“ | Einordnung, ob Audio als „non-functional asset“ gilt, ist nicht entschieden → offen (Ticket #141) |
+| Verbot proprietärer Tracking-/Werbebibliotheken (Google Play Services, Firebase, Crashlytics, Ad-SDKs) | Dieses Projekt nutzt keine davon (Abhängigkeiten siehe Abschnitt 8) |
+| Build aus öffentlichem Quellcode, 100 % FLOSS-Toolchain; Flutter-SDK darf offizielle Prebuilt-Binaries nutzen | Flutter/Dart erfüllt die Ausnahme für das Flutter-SDK |
+| Eigene Application ID; Library-Abhängigkeiten aus Quellcode oder vertrauenswürdigem Maven-Repo | Application ID ist projektspezifisch gesetzt (Ticket #128) |
+
+### 12.2 Google Play
+
+Quellen: Data-Safety-Pflicht <https://support.google.com/googleplay/android-developer/answer/10787469>,
+Policy-Center (u. a. „Intellectual Property“) <https://support.google.com/googleplay/android-developer/answer/9888076>
+
+| Anforderung | Bedeutung für dieses Projekt |
+|---|---|
+| Data-Safety-Formular ist für **jede** App Pflicht (Angaben zu Erhebung/Weitergabe von Nutzerdaten, auch über SDKs) | Muss vor Veröffentlichung ausgefüllt werden. Die App speichert lokal; Angaben zu Netzwerkzugriffen (Paket-Download) sind zu deklarieren |
+| Play-Programmrichtlinien inklusive „Intellectual Property“: Rechte an allen Inhalten müssen vorliegen | Nachweise: Herkunft und Lizenzen in diesem Dokument; externe Modellbedingungen (Q11) und die zwei Audio-Fälle (Q13) sind noch zu klären |
+| Keine Pflicht zu einer Lizenzdatei im Repo | Trotzdem sinnvoll: `LICENSE` (GPL-3.0-or-later) und NOTICE für Inhalte/Audio |
+
+### 12.3 Einordnung der einzelnen Lizenzen für die Veröffentlichung
+
+| Lizenz | F-Droid | Google Play |
+|---|---|---|
+| GPL-3.0-or-later (Code) | ✅ FLOSS | ✅ |
+| CC BY-SA 4.0 (Inhalte) | ✅ freie Lizenz, Attribution/Share-Alike erfüllen | ✅ |
+| Apache-2.0 (Audio de/en/es/it/pt, Bilder) | ✅ | ✅ |
+| CC BY 4.0 (tiny-voca-gr, el) und CC BY (SIWIS, fr weiblich) | ✅ mit Namensnennung | ✅ mit Namensnennung |
+| OpenRAIL (ru-Weights) | ⚠️ nicht in DFSG/FSF/OSI-Listen; betrifft nur Trainings-Weights, ausgeliefert werden MP3s – Rechtsfolge offen | ⚠️ offen |
+| CC BY-NC 4.0 (`el_GR-joy`, 313 Dialoge) | ⚠️ NC; Policy lässt NC für non-functional assets zu, wenn Weitergabe erlaubt – Einordnung offen (Ticket #141) | ⚠️ offen |
+| AGPLv3-Datensatz (`fr_FR-tom`, 1280 MP3) | ⚠️ ungeklärt (Ticket #141/#140) | ⚠️ ungeklärt |
+
+## 13. Nächste Schritte (erst nach Freigabe)
+
+1. Umsetzung der Entscheidungen: `LICENSE` (GPL-3.0-or-later), NOTICE mit Inhalte-Attribution
+   (CC BY-SA 4.0) und Audio-Attributionen aus Abschnitt 6.1; README-Lizenzabschnitte mit
+   echtem Lizenztext ersetzen.
+2. `pack.json`-Platzhalter `See repository / app license` ersetzen (alle acht Packs),
    Versionierung der Repos erst nach Freigabe.
-4. Nicht Teil dieses Tickets: Bereinigung oder Neu-Erzeugung der Audio-Dateien mit den
-   zwei offenen Lizenzfällen (separates Vorhaben).
+3. Offen: Q11 (Nutzungsbedingungen DeepSeek/Qwen), Q12 (Logo-Herkunft), Q13 (Audio-Fälle
+   in #141/#140), Data-Safety-Formular für Google Play.
+4. Nicht Teil dieses Tickets: Bereinigung oder Neu-Erzeugung der Audio-Dateien.
 
