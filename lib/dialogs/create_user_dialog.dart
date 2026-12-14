@@ -53,20 +53,23 @@ Future<Map<String, String>?> showCreateUserDialog(
               Text(nativeLangLabel,
                   style: const TextStyle(fontSize: 16, color: Colors.white)),
               const SizedBox(height: 8),
-              Row(
+              // Wrap statt Row+Expanded: Bei vielen Muttersprachen (acht
+              // Kandidaten) blieb pro Chip fast keine Breite, wodurch die
+              // Labels unsichtbar wurden (Ticket #138). Wrap bricht bei Bedarf
+              // in mehrere Zeilen um.
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
                 children: [
-                  for (var i = 0; i < motherTongueCodes.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(
-                      child: ChoiceChip(
-                        label:
-                            Text(toBeginningOfSentenceCase(motherTongueLabels[i])),
-                        selected: mLang == motherTongueCodes[i],
-                        onSelected: (_) =>
-                            setState(() => mLang = motherTongueCodes[i]),
-                      ),
+                  for (var i = 0; i < motherTongueCodes.length; i++)
+                    ChoiceChip(
+                      label:
+                          Text(toBeginningOfSentenceCase(motherTongueLabels[i])),
+                      selected: mLang == motherTongueCodes[i],
+                      onSelected: (_) =>
+                          setState(() => mLang = motherTongueCodes[i]),
                     ),
-                  ],
                 ],
               ),
             ],
