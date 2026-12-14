@@ -6,8 +6,9 @@ Repositories selbst belegt (Datei:Zeile). Was nicht belegt ist, steht als
 `OFFEN` und ist unten als offene Frage (Q-ID) geführt.
 
 - Stand: 2026-12-14
+- Aktualisiert: 2026-12-14 – Q1–Q3 entschieden, Audio-Herkunft (Q6) belegt (Abschnitt 6)
 - Geprüfter Code-Stand: `main` @ `5966116` (Version 1.32.1+67); dieses Dokument selbst
-  wird mit Version 1.32.2+68 ausgeliefert.
+  wird mit Version 1.32.3+69 ausgeliefert.
 - Vorgehen: reine Lese-Prüfung, keine Änderung an Code, Daten oder Lizenzen.
 
 Legende: `BELEGT` = im Repo nachweisbar · `TEILWEISE` = teilweise nachweisbar ·
@@ -71,16 +72,48 @@ Belegte Mengen (Stand lokal, zentrales Packs-Verzeichnis `Project_lAl/packs_<lan
 |---|---|---|
 | Ablage | `packs_<lang>/audio/<lang>/{nouns,adjectives,verbs,functions,dialogues}/…mp3` | BELEGT |
 | Datei-Metadaten | Stichprobe (`ffprobe`): nur Encoder-Kennung `Lavf60.16.100` / `Lavc60.31` (ffmpeg); keine ID3-Angaben zu Sprecher, TTS-Engine, Urheber, Rechteinhaber | OFFEN |
-| Sprecher / Stimmen | Weder im Repo noch in den Datei-Metadaten dokumentiert | OFFEN |
-| Lizenz / Weiterverbreitung | Keine Angabe im Repo | OFFEN |
-| Namensnennung | Keine Angabe im Repo | OFFEN |
+| Sprecher / Stimmen | Belegt, siehe Abschnitt 6 (Matrix Sprache → Modell → Stimme) | BELEGT |
+| Lizenz / Weiterverbreitung | Siehe Abschnitt 6; zwei Fälle rechtlich offen (CC BY-NC, AGPLv3-Datensatz) | TEILWEISE |
+| Namensnennung | Pflichten in Abschnitt 6.1 aufgelistet; im Repo nicht erfüllt (keine NOTICE) | OFFEN |
 
-## 6. TTS-Modelle
+## 6. TTS-Modelle und Audio-Herkunft
 
-| Punkt | Befund | Status |
+Belege: Projekt `~/project_lal_audiocreator` (Skripte `Scripts/scripts_*/`), virtuelles
+Environment (`.venv`: `kokoro 0.9.4`, `tiny-voca 0.2.0`, `tiny-voca-gr-inference 0.1.0`),
+lokale Modelldateien (`kokoro-ru-local/`, `~/piper-voices/`). Die Skripte erzeugen die MP3s
+lokal und schreiben direkt in die Ordner der Packs.
+
+| Sprache | Stimme weiblich | Stimme männlich | Engine / Modell | Lizenz (belegt) |
+|---|---|---|---|---|
+| de | `victoria` | `thorsten` | kikiri-tts/kikiri-german-victoria; Thorsten-Voice/Kokoro | Apache-2.0 (Thorsten-Dataset CC0) |
+| en | `af_heart` | `am_adam` | hexgrad/Kokoro-82M | Apache-2.0 |
+| es | `ef_dora` | `em_alex` | hexgrad/Kokoro-82M | Apache-2.0 |
+| it | `if_sara` | `im_nicola` | hexgrad/Kokoro-82M | Apache-2.0 |
+| pt | `pf_dora` | `pm_alex` | hexgrad/Kokoro-82M | Apache-2.0 |
+| fr | `ff_siwis` | Piper `fr_FR-tom-medium` | hexgrad/Kokoro-82M; rhasspy/piper-voices | `ff_siwis`: CC BY (SIWIS); `tom`: Datensatz **AGPLv3** (Model Card) bei Repo-Angabe MIT – Widerspruch |
+| ru | `sveta` | `dima` | zaakirio/kokoro-ru (Kokoro-82M-Port) | Weights **OpenRAIL**, Code Apache-2.0; Stimmen von „consented studio actors“ (Dialogs-Korpus) |
+| el | Speaker A: Piper `el_GR-joy-medium`; sonst tiny-voca-gr `F` | tiny-voca-gr `M` | rhasspy/piper-voices; ComputationalLinguisticsPlatform/tiny-voca-gr | `joy`: **CC BY-NC 4.0** (Sprecherin Chara Kaltsou); tiny-voca-gr: CC BY 4.0 |
+
+### 6.1 Erfüllungspflichten aus diesen Lizenzen
+
+| Lizenz | Pflicht | Status im Repo |
 |---|---|---|
-| TTS in der App | Kein TTS-Modul, keine TTS-Abhängigkeit; `lib/services/audio_service.dart` spielt nur vorhandene MP3 über `audioplayers` ab | BELEGT |
-| TTS bei der Datenerzeugung | Im Repo nicht dokumentiert; kein Erzeugungsskript, keine Konfiguration, kein Modell- oder Stimmenname | OFFEN |
+| Apache-2.0 | Lizenztext + NOTICE beilegen, Änderungen kennzeichnen, keinen Endorsement-Anschein erwecken | keine NOTICE vorhanden |
+| CC BY 4.0 (tiny-voca-gr) | Namensnennung + Zitation laut Model Card: Perifanos 2026, STOMA-Korpus (Raptakis/Pantazis/Angelakis), tiny-voca (Nazeem 2026), Lizenz-URI, Hinweis auf Änderungen | nicht vorhanden |
+| CC BY (SIWIS / `ff_siwis`) | Namensnennung des SIWIS-Datensatzes | nicht vorhanden |
+| OpenRAIL (`zaakirio/kokoro-ru`) | Attribution + Weitergabe der Use-Restrictions, keine kommerzielle Nutzung im Widerspruch zu den Restrictions | nicht vorhanden |
+| CC BY-NC 4.0 (`el_GR-joy`) | Namensnennung **und** Beschränkung auf nicht-kommerzielle Nutzung → keine freie Lizenz | nicht vorhanden; Rechtsfolge für F-Droid/Play offen |
+| AGPLv3-Datensatz (`fr_FR-tom`) | Rechtslage ungeklärt (Model Card AGPLv3 vs. Repo MIT) | offen |
+| Tools (espeak-ng, piper, ffmpeg) | Nur Werkzeuge, nicht mitverteilt; keine Weitergabepflicht der Programme | zutreffend |
+
+**Betroffene Dateien bei den zwei offenen Fällen** (nur zur Kenntnis, keine Änderung erfolgt):
+`packs_el/audio/el/dialogues` = 313 MP3 (Piper Joy, CC BY-NC 4.0);
+`packs_fr/audio/.../_m.mp3` = 1280 MP3 (Piper Tom, AGPLv3-Datensatz).
+
+### 6.2 TTS in der App
+
+Kein TTS-Modul und keine TTS-Abhängigkeit in der App; `lib/services/audio_service.dart`
+spielt ausschliesslich vorhandene MP3 über `audioplayers` ab.
 
 ## 7. Weitere gebündelte Assets
 
@@ -113,43 +146,52 @@ dev: `flutter_test` (SDK), `flutter_lints`.
 
 Damit betrifft dieses Ticket **10 Repositories**.
 
-## 10. Offene Fragen (ausdrücklich gekennzeichnet, nicht entschieden)
+## 10. Offene Fragen und Entscheidungen
 
-- **Q1 – Code-Lizenz:** Welche Lizenz erhält der Flutter-Code (App-Repo)?
-- **Q2 – Paket-Lizenz:** Welche Lizenz erhalten die Sprachpakete inkl. `pack.json`-Feld?
-- **Q3 – Inhaltelizenz:** Welche Lizenz gilt für Wortschatz, Beispielsätze, Grammatik,
-  Dialoge und Lesetexte (Inhalte getrennt von Code)?
-- **Q4 – Herkunft Übersetzungen/Beispielsätze:** Wer/was hat diese erzeugt oder geliefert
-  (Eigenarbeit, Übersetzungsdienst, KI-Modell)? Falls KI: welches Modell, welche
-  Nutzungsbedingungen?
-- **Q5 – Herkunft Dialoge/Lesetexte:** Eigenarbeit oder Fremdquelle? Bei Fremdquelle: Quelle
-  und Erlaubnis.
-- **Q6 – Audio/TTS:** Welche TTS-Engine, welches Modell und welche Stimmen wurden verwendet?
-  Welche Lizenz erlaubt Weiterverbreitung der MP3s (kommerziell und F-Droid)?
+**Entschieden am 2026-12-14 (Umsetzung noch ausstehend):**
+
+- **Q1 – Code-Lizenz:** GPL-3.0-or-later für das App-Repo.
+- **Q2 – Packs-Repo/Build-Code:** GPL-3.0-or-later.
+- **Q3 – Dateninhalte** (Wortschatz, Beispielsätze, Grammatik, Dialoge, Lesetexte): CC BY-SA 4.0.
+- **Q6 – Audio/TTS:** beantwortet, siehe Abschnitt 6 – Modelle, Stimmen und Lizenzen belegt.
+  Offen bleibt allein die Rechtsfolge der zwei Fälle `el_GR-joy-medium` (CC BY-NC 4.0) und
+  `fr_FR-tom-medium` (AGPLv3-Datensatz, im Widerspruch zur MIT-Repo-Angabe).
+
+**Weiterhin offen:**
+
+- **Q4 – Herkunft Übersetzungen/Beispielsätze:** Wer/was hat die Inhalte erzeugt oder geliefert
+  (Eigenarbeit, Übersetzungsdienst, KI-Modell)? Falls KI: welches Modell, welche Bedingungen?
+- **Q5 – Herkunft Dialoge/Lesetexte:** Eigenarbeit oder Fremdquelle? Bei Fremdquelle: Quelle und
+  Erlaubnis.
 - **Q7 – Schriften:** Herkunft und Lizenz der sechs eingebundenen Schriftdateien.
 - **Q8 – Bilder/Flaggen:** Herkunft und Lizenz der Flaggen-, Logo- und Spiel-Assets.
 - **Q9 – Abhängigkeiten:** Soll eine Lizenzübersicht der Pub-Abhängigkeiten (inkl. transitive
   Pakete) als eigene Datei geführt werden?
-- **Q10 – Veröffentlichungsvoraussetzungen:** Welche Nachweise werden für F-Droid und Google
-  Play konkret verlangt, und sollen diese im Repo dokumentiert werden?
+- **Q10 – Veröffentlichungsvoraussetzungen:** Welche Nachweise werden für F-Droid und Google Play
+  konkret verlangt, und sollen diese im Repo dokumentiert werden?
 
 ## 11. Status der Akzeptanzkriterien von Ticket #132
 
 | Kriterium | Status |
 |---|---|
-| App-Lizenz eindeutig dokumentiert | ❌ nicht erfüllt (keine Lizenzdatei, README ohne Lizenztext) |
-| Sprachpaket-Lizenz eindeutig dokumentiert | ❌ nicht erfüllt (`pack.json` nur Platzhalter in allen 8 Packs) |
-| Audio-Lizenz und Herkunft dokumentiert | ❌ nicht erfüllt (keine Angaben, Metadaten ohne Urheber) |
+| App-Lizenz eindeutig dokumentiert | 🟡 entschieden (GPL-3.0-or-later), Lizenzdatei noch nicht angelegt |
+| Sprachpaket-Lizenz eindeutig dokumentiert | 🟡 entschieden (Code GPL-3.0-or-later, Inhalte CC BY-SA 4.0), `pack.json`-Platzhalter noch nicht ersetzt |
+| Audio-Lizenz und Herkunft dokumentiert | 🟡 Herkunft vollständig belegt (Abschnitt 6), zwei Lizenzfälle offen |
 | Drittanbieter-Abhängigkeiten berücksichtigt | ❌ nicht erfüllt (keine Übersicht, kein Scan) |
-| Offene Lizenzfragen ausdrücklich gekennzeichnet | ✅ erfüllt durch Abschnitt 10 (Q1–Q10) |
+| Offene Lizenzfragen ausdrücklich gekennzeichnet | ✅ erfüllt durch Abschnitte 6.1 und 10 |
 | Veröffentlichungsvoraussetzungen F-Droid/Google Play nachvollziehbar | ❌ nicht erfüllt (keine `fastlane`-/Store-Metadaten im Repo) |
 
-**Gesamtstand: 1 von 6 Kriterien erfüllt.** Die verbleibenden Punkte hängen an den
-Entscheidungen Q1–Q10 und können nicht aus dem Code abgeleitet werden.
+**Gesamtstand:** 1 von 6 Kriterien vollständig erfüllt, 3 teilweise (jeweils Entscheidung
+liegt vor bzw. Herkunft belegt), 2 offen.
 
 ## 12. Nächste Schritte (erst nach Freigabe)
 
-1. Q1–Q10 beantworten (durch den Projektinhaber).
-2. Danach Lizenztexte und Herkunftsangaben ergänzen – getrennt nach Code, Inhalten und Audio.
-3. Erst dann `pack.json`-Platzhalter ersetzen (alle acht Packs, Versionierung nach Freigabe).
+1. Offen bleiben Q4, Q5, Q7, Q8, Q9, Q10 (Angaben des Projektinhabers).
+2. Umsetzung der Entscheidungen: `LICENSE` (GPL-3.0-or-later) im App-Repo anlegen,
+   Inhalte-Attribution (CC BY-SA 4.0) und Audio-Attributionen aus Abschnitt 6.1 als
+   NOTICE beilegen, README-Lizenzabschnitte mit echtem Lizenztext ersetzen.
+3. `pack.json`-Platzhalter `See repository / app license` ersetzen (alle acht Packs),
+   Versionierung der Repos erst nach Freigabe.
+4. Nicht Teil dieses Tickets: Bereinigung oder Neu-Erzeugung der Audio-Dateien mit den
+   zwei offenen Lizenzfällen (separates Vorhaben).
 
