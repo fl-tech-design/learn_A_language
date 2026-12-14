@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Not enough storage space: the language pack needs about {requiredMiB} MiB, but only {availableMiB} MiB are available. Free up space and try again.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Could not uninstall language pack: {reason}",
   "@packUninstallFailed": {
     "placeholders": {

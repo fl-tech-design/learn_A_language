@@ -1334,6 +1334,12 @@ abstract class AppLocalizations {
   /// **'The downloaded language pack is incomplete: {expected} bytes expected, but only {actual} bytes received. Please try again.'**
   String packInstallSizeMismatch(int expected, int actual);
 
+  /// No description provided for @packInstallInsufficientSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough storage space: the language pack needs about {requiredMiB} MiB, but only {availableMiB} MiB are available. Free up space and try again.'**
+  String packInstallInsufficientSpace(int requiredMiB, int availableMiB);
+
   /// No description provided for @packUninstallFailed.
   ///
   /// In en, this message translates to:

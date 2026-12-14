@@ -11,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:learn_a_language/models/language_registry.dart';
 import 'package:learn_a_language/services/pack_manager.dart';
 import 'package:learn_a_language/services/pack_paths.dart';
+import 'package:learn_a_language/services/storage_space.dart';
 
 import 'helpers/fakes.dart';
 
@@ -149,6 +150,38 @@ MockClient httpClientFor({
     }
     return http.Response('not found', 404);
   });
+}
+
+/// Liefert einen festen freien Speicherplatz (oder `null` = keine Abfrage).
+class _FakeStorageSpace implements StorageSpace {
+  final int? available;
+
+  const _FakeStorageSpace({required this.available});
+
+  @override
+  Future<int?> availableBytes(String path) async => available;
+}
+
+/// HTTP-Client, der das ZIP in mehreren Chunks ausliefert (Ticket #133).
+class _ChunkedClient extends http.BaseClient {
+  final Map<String, dynamic> manifest;
+  final List<List<int>> chunks;
+
+  _ChunkedClient({required this.manifest, required this.chunks});
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final url = request.url.toString();
+    if (url.contains('/manifest/')) {
+      return http.StreamedResponse(
+          Stream.value(utf8.encode(jsonEncode(manifest))), 200);
+    }
+    return http.StreamedResponse(
+      Stream.fromIterable(chunks),
+      200,
+      contentLength: chunks.fold<int>(0, (sum, c) => sum + c.length),
+    );
+  }
 }
 
 void main() {
@@ -1280,4 +1313,98 @@ void main() {
       }
     });
   });
+  group('Speicherplatz und Streaming (Ticket #133)', () {
+    test('requiredFreeBytes: 2 × ZIP + 10 % Reserve', () {
+      expect(PackManagerImpl.requiredFreeBytes(1000), 2200);
+      expect(PackManagerImpl.requiredFreeBytes(0), 0);
+    });
+
+    test('bricht VOR dem Download ab, wenn der Platz nicht reicht', () async {
+      final zip = validZip('de_a1');
+      var zipRequests = 0;
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        storageSpace: const _FakeStorageSpace(available: 100),
+        httpClient: MockClient((request) async {
+          final url = request.url.toString();
+          if (url.contains('/manifest/')) {
+            return http.Response(
+                jsonEncode(buildManifest('de_a1',
+                    sha256: sha256Hex(zip), size: zip.length)),
+                200);
+          }
+          zipRequests++;
+          return http.Response.bytes(zip, 200);
+        }),
+      );
+
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.insufficientStorage)
+            .having((e) => e.cause, 'cause',
+                isA<({int required, int available})>())),
+      );
+      expect(zipRequests, 0, reason: 'kein Download bei zu wenig Platz');
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('ohne Platzabfrage (null) läuft die Installation normal', () async {
+      final zip = validZip('de_a1');
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        storageSpace: const _FakeStorageSpace(available: null),
+        httpClient: httpClientFor(zipBytes: zip),
+      );
+
+      await manager.install('de_a1');
+
+      expect(await manager.installStatus('de_a1'), PackInstallStatus.installed);
+    });
+
+    test('lädt streamend in mehreren Chunks und prüft die SHA-256', () async {
+      final zip = validZip('de_a1');
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
+      final third = zip.length ~/ 3;
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        storageSpace: const _FakeStorageSpace(available: null),
+        httpClient: _ChunkedClient(manifest: manifest, chunks: [
+          zip.sublist(0, third),
+          zip.sublist(third, 2 * third),
+          zip.sublist(2 * third),
+        ]),
+      );
+
+      final result = await manager.install('de_a1');
+
+      expect(result.extractedFiles, hasLength(2));
+      expect(
+          await File('${tempDir.path}/language_dict/de_verbs/'
+                  'de_verbs_a1/de_to_be.json')
+              .readAsString(),
+          '{"infinitive":"sein"}');
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+
+    test('bricht ab, sobald der Server mehr Bytes liefert als im Manifest',
+        () async {
+      final zip = validZip('de_a1');
+      final manifest = buildManifest('de_a1', sha256: sha256Hex(zip), size: 10);
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        storageSpace: const _FakeStorageSpace(available: null),
+        httpClient: _ChunkedClient(manifest: manifest, chunks: [zip]),
+      );
+
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.sizeMismatch)),
+      );
+      expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+  });
+
 }

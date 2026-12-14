@@ -647,6 +647,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String packInstallInsufficientSpace(int requiredMiB, int availableMiB) {
+    return 'Spazio di archiviazione insufficiente: il pacchetto linguistico richiede circa $requiredMiB MiB, ma sono disponibili solo $availableMiB MiB. Libera spazio e riprova.';
+  }
+
+  @override
   String packUninstallFailed(String reason) {
     return 'Impossibile disinstallare il pacchetto linguistico: $reason';
   }

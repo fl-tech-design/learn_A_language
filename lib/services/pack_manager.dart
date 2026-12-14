@@ -11,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../models/language_registry.dart';
 import 'file_service.dart';
 import 'pack_paths.dart';
+import 'storage_space.dart';
 
 /// Basis-URL der Sprach-Repos: je Sprache ein eigenes Repository
 /// (`fl-tech-design/learn_A_language_packs_<lang>`, Ticket #108).
@@ -53,6 +54,9 @@ enum PackErrorKind {
   downloadFailed,
   checksumMismatch,
   sizeMismatch,
+
+  /// Zu wenig freier Speicherplatz für Download und Installation (Ticket #133).
+  insufficientStorage,
   corruptZip,
   invalidPack,
   uninstallFailed,
@@ -311,11 +315,17 @@ abstract class PackManager {
   Future<Set<String>> packsWithUpdates();
 
   /// Installiert (oder aktualisiert) das Kurs-Pack [packId] transaktional:
-  /// Manifest laden, ZIP von der unveränderlichen URL in den tmp-Bereich
-  /// laden, Dateigrösse und SHA-256 gegen das Manifest prüfen, ZIP-Inhalt
+  /// Manifest laden, freien Speicherplatz prüfen, ZIP von der unveränderlichen
+  /// URL streamend in den tmp-Bereich laden (Prüfsumme entsteht dabei),
+  /// Dateigrösse und SHA-256 gegen das Manifest prüfen, ZIP-Inhalt
   /// validieren, in ein Staging-Verzeichnis entpacken und vollständig prüfen,
   /// erst danach aktivieren (bestehende Zieldateien ins Backup, neue Dateien
   /// an ihren Platz) und den Marker atomar schreiben.
+  ///
+  /// Ticket #133: Download und Entpacken laufen streamend – die RAM-Spitze
+  /// hängt an der grössten Einzeldatei, nicht an der Paketgrösse. Reicht der
+  /// freie Speicherplatz nicht (2 × ZIP + 10 %), bricht die Installation mit
+  /// [PackErrorKind.insufficientStorage] ab, BEVOR Daten geladen werden.
   ///
   /// Schlägt ein Schritt fehl, bleibt die bestehende Installation erhalten
   /// (Rollback). Bricht der Prozess ab, stellt
@@ -347,6 +357,9 @@ abstract class PackManager {
 class PackManagerImpl implements PackManager {
   final FileService _fileService;
   final http.Client _httpClient;
+
+  /// Abfrage des freien Speicherplatzes für die Vorab-Prüfung (Ticket #133).
+  final StorageSpace _storageSpace;
 
   /// Manifest-URLs aller Sprach-Repos (eine pro Kurssprache).
   final List<String> manifestUrls;
@@ -383,8 +396,10 @@ class PackManagerImpl implements PackManager {
     required FileService fileService,
     http.Client? httpClient,
     List<String>? manifestUrls,
+    StorageSpace? storageSpace,
   })  : _fileService = fileService,
         _httpClient = httpClient ?? http.Client(),
+        _storageSpace = storageSpace ?? const PlatformStorageSpace(),
         manifestUrls = manifestUrls ?? defaultPackManifestUrls();
 
   @override
@@ -626,32 +641,17 @@ class PackManagerImpl implements PackManager {
     final packTmpDir = Directory('$appDir/$_tmpDirName/$packId');
     final zipFile = File('${packTmpDir.path}/$_zipFileName');
 
+    // 0b) Speicherplatz-Vorabprüfung (Ticket #133) – VOR jedem Download.
+    await _ensureFreeSpace(appDir, entry);
+
     // 1) ZIP von der unveränderlichen URL in den tmp-Bereich laden
-    //    (Live-Daten bleiben dabei unberührt).
-    final http.Response response;
-    try {
-      onProgress?.call(PackInstallStep.downloading);
-      await packTmpDir.create(recursive: true);
-      response =
-          await _httpClient.get(Uri.parse(entry.url)).timeout(downloadTimeout);
-    } catch (e) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(PackErrorKind.downloadFailed, packId, e);
-    }
-    if (response.statusCode != 200) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(
-          PackErrorKind.downloadFailed, packId, 'HTTP ${response.statusCode}');
-    }
-    try {
-      await zipFile.writeAsBytes(response.bodyBytes, flush: true);
-    } catch (e) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(PackErrorKind.ioError, packId, e);
-    }
+    //    (Live-Daten bleiben dabei unberührt). Der Download läuft streamend:
+    //    kein Chunk wird im RAM gehalten, die SHA-256 entsteht unterwegs.
+    final digest =
+        await _downloadToFile(entry, packTmpDir, zipFile, onProgress);
 
     // 1b) Grössenprüfung gegen das Manifest – schneller Fehlerfall bei
-    //     unvollständigem Download, noch VOR der aufwendigen SHA-256-Prüfung.
+    //     unvollständigem Download, noch VOR der SHA-256-Auswertung.
     final int actualBytes;
     try {
       actualBytes = await zipFile.length();
@@ -669,94 +669,47 @@ class PackManagerImpl implements PackManager {
     }
 
     // 2) SHA-256 gegen das Manifest prüfen – erst danach wird irgendetwas
-    //    im App-Bereich verändert.
-    final List<int> zipBytes;
-    final String digest;
-    try {
-      onProgress?.call(PackInstallStep.verifying);
-      zipBytes = await zipFile.readAsBytes();
-      digest = sha256.convert(zipBytes).toString();
-    } catch (e) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(PackErrorKind.ioError, packId, e);
-    }
+    //    im App-Bereich verändert. Der Digest ist beim Download entstanden
+    //    (Ticket #133); hier wird er nur noch verglichen.
+    onProgress?.call(PackInstallStep.verifying);
     if (digest.toLowerCase() != entry.sha256.toLowerCase()) {
       await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.checksumMismatch, packId,
           'erwartet ${entry.sha256}, berechnet $digest');
     }
 
-    // 3) ZIP decodieren.
-    final Archive archive;
+    // 3) ZIP aus der DATEI decodieren (Ticket #133): Nur die Verzeichnis-
+    //    struktur landet im RAM, die Inhalte werden beim Entpacken einzeln
+    //    gelesen und sofort wieder freigegeben.
+    final InputStream zipInput;
     try {
-      archive = ZipDecoder().decodeBytes(zipBytes);
-    } catch (e) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(PackErrorKind.corruptZip, packId, e);
-    }
-
-    // 4) Inhalt VOR jedem Schreiben validieren: pack.json-id, sichere Pfade
-    //    und keine doppelten Ziele. Ein fehlerhaftes ZIP kann ein bestehendes
-    //    Paket dadurch nie beschädigen.
-    String? packJsonId;
-    final entries = <({String path, List<int> bytes})>[];
-    try {
-      final seen = <String>{};
-      for (final f in archive) {
-        if (!f.isFile) continue;
-        final name = _zipEntryName(f.name);
-        if (name == 'pack.json') {
-          packJsonId = _parsePackJsonId(f.content as List<int>);
-          continue;
-        }
-        final safePath = _assertSafeRelativePath(name);
-        if (!seen.add(safePath)) {
-          throw FormatException('doppelter ZIP-Pfad: $safePath');
-        }
-        entries.add((path: safePath, bytes: f.content as List<int>));
-      }
-    } on FormatException catch (e) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(PackErrorKind.invalidPack, packId, e);
-    } catch (e) {
-      // Beschädigter ZIP-Inhalt (z. B. defekter Kompressionsstrom) – fällt
-      // erst beim Lesen des Dateiinhalts auf.
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(PackErrorKind.corruptZip, packId, e);
-    }
-    if (packJsonId != packId) {
-      await _cleanupPackTmp(packTmpDir);
-      throw PackException(
-          PackErrorKind.invalidPack,
-          packId,
-          'pack.json-id erwartet "$packId", gefunden '
-          '"${packJsonId ?? 'kein pack.json im ZIP'}"');
-    }
-
-    // 5) In ein separates Staging-Verzeichnis entpacken (Ticket #127): Die
-    //    Live-Daten bleiben unangetastet, bis das neue Paket vollständig
-    //    extrahiert und geprüft ist.
-    final stagingRoot = Directory('${packTmpDir.path}/$_stagingDirName');
-    final newFiles = <String>[for (final e in entries) e.path];
-    try {
-      onProgress?.call(PackInstallStep.extracting);
-      for (final e in entries) {
-        final staged = File('${stagingRoot.path}/${e.path}');
-        await staged.parent.create(recursive: true);
-        await staged.writeAsBytes(e.bytes, flush: true);
-      }
-      // Vollständigkeitsprüfung: Jede Datei muss im Staging existieren und
-      // exakt die erwartete Grösse haben.
-      for (final e in entries) {
-        final staged = File('${stagingRoot.path}/${e.path}');
-        if (!await staged.exists() || await staged.length() != e.bytes.length) {
-          throw StateError('Staging unvollständig: ${e.path}');
-        }
-      }
+      zipInput = InputFileStream(zipFile.path);
     } catch (e) {
       await _cleanupPackTmp(packTmpDir);
       throw PackException(PackErrorKind.ioError, packId, e);
     }
+    final List<String> newFiles;
+    final stagingRoot = Directory('${packTmpDir.path}/$_stagingDirName');
+    try {
+      newFiles = await _extractValidatedZip(
+        packId: packId,
+        zipInput: zipInput,
+        stagingRoot: stagingRoot,
+        onProgress: onProgress,
+      );
+    } on PackException {
+      await _closeQuietly(zipInput);
+      await _cleanupPackTmp(packTmpDir);
+      rethrow;
+    } catch (e) {
+      await _closeQuietly(zipInput);
+      await _cleanupPackTmp(packTmpDir);
+      throw PackException(PackErrorKind.corruptZip, packId, e);
+    }
+    await _closeQuietly(zipInput);
+
+    // 4)+5) Inhalt validieren und in das Staging-Verzeichnis entpacken –
+    //       beides passiert in _extractValidatedZip (Ticket #127/#133).
 
     // 6) Transaktionsplan: Frühere Dateien dieses Kurses werden nur angefasst,
     //    wenn kein anderer installierter Kurs sie nutzt (gemeinsames Audio).
@@ -855,6 +808,218 @@ class PackManagerImpl implements PackManager {
     log('pack_manager: Kurs-Pack "$packId" (${entry.version}) installiert '
         '(${newFiles.length} Dateien)');
     return PackInstallation(entry: entry, extractedFiles: newFiles);
+  }
+
+  /// Prüft VOR dem Download, ob der freie Platz für ZIP und Installation
+  /// reicht (Ticket #133).
+  ///
+  /// Ist die Abfrage auf der Plattform nicht möglich (`null`), wird die
+  /// Prüfung still übersprungen – sie darf eine Installation nie blockieren.
+  Future<void> _ensureFreeSpace(String appDir, PackEntry entry) async {
+    final available = await _storageSpace.availableBytes(appDir);
+    if (available == null) return;
+    final required = requiredFreeBytes(entry.sizeBytes);
+    if (available < required) {
+      throw PackException(PackErrorKind.insufficientStorage, entry.id,
+          (required: required, available: available));
+    }
+  }
+
+  /// Benötigter freier Platz für eine Installation (Ticket #133).
+  ///
+  /// ZIP + entpackte Dateien (≈ ZIP-Grösse, weil Audio bereits komprimiert
+  /// ist) plus 10 % Reserve für Backup, Journal und Staging-Reste.
+  static int requiredFreeBytes(int zipBytes) => (zipBytes * 2.2).ceil();
+
+  /// Lädt [entry] streamend nach [zipFile] und berechnet dabei die SHA-256
+  /// (Ticket #133).
+  ///
+  /// Kein Chunk wird vollständig im RAM gehalten: Jeder Block geht direkt in
+  /// die Datei UND in die laufende Prüfsummen-Berechnung. Liefert der Server
+  /// mehr Bytes als im Manifest angekündigt, wird sofort abgebrochen.
+  ///
+  /// Rückgabe: Hex-Digest des Downloads.
+  Future<String> _downloadToFile(
+    PackEntry entry,
+    Directory packTmpDir,
+    File zipFile,
+    void Function(PackInstallStep)? onProgress,
+  ) async {
+    final digestSink = _DigestSink();
+    final shaSink = sha256.startChunkedConversion(digestSink);
+    IOSink? sink;
+    var received = 0;
+    try {
+      onProgress?.call(PackInstallStep.downloading);
+      await packTmpDir.create(recursive: true);
+      sink = zipFile.openWrite();
+      final response = await _httpClient
+          .send(http.Request('GET', Uri.parse(entry.url)))
+          .timeout(downloadTimeout);
+      if (response.statusCode != 200) {
+        throw PackException(PackErrorKind.downloadFailed, entry.id,
+            'HTTP ${response.statusCode}');
+      }
+      await for (final chunk in response.stream.timeout(downloadTimeout)) {
+        received += chunk.length;
+        if (received > entry.sizeBytes) {
+          // Mehr Daten als angekündigt: abbrechen statt den Rest zu laden.
+          throw PackException(PackErrorKind.sizeMismatch, entry.id,
+              (expected: entry.sizeBytes, actual: received));
+        }
+        sink.add(chunk);
+        shaSink.add(chunk);
+      }
+      await sink.flush();
+      await sink.close();
+      sink = null;
+      shaSink.close();
+    } on PackException {
+      await _closeSinkQuietly(sink);
+      await _cleanupPackTmp(packTmpDir);
+      rethrow;
+    } on FileSystemException catch (e) {
+      await _closeSinkQuietly(sink);
+      await _cleanupPackTmp(packTmpDir);
+      throw _ioPackException(entry.id, e);
+    } catch (e) {
+      await _closeSinkQuietly(sink);
+      await _cleanupPackTmp(packTmpDir);
+      throw PackException(PackErrorKind.downloadFailed, entry.id, e);
+    }
+    final digest = digestSink.value;
+    if (digest == null) {
+      await _cleanupPackTmp(packTmpDir);
+      throw PackException(
+          PackErrorKind.ioError, entry.id, 'SHA-256 nicht berechnet');
+    }
+    return digest.toString();
+  }
+
+  /// Validiert das ZIP und entpackt es streamend ins Staging-Verzeichnis
+  /// (Ticket #127/#133).
+  ///
+  /// Reihenfolge: erst alle Eintragsnamen prüfen (sichere Pfade, keine
+  /// Duplikate) und `pack.json` lesen, erst danach schreiben. Jeder Eintrag
+  /// wird einzeln dekomprimiert und sofort aus dem Speicher freigegeben – die
+  /// RAM-Spitze hängt damit an der GRÖSSTEN Einzeldatei, nicht an der
+  /// Paketgrösse.
+  Future<List<String>> _extractValidatedZip({
+    required String packId,
+    required InputStream zipInput,
+    required Directory stagingRoot,
+    void Function(PackInstallStep)? onProgress,
+  }) async {
+    final Archive archive;
+    try {
+      // throwOnError prüft zusätzlich die CRC32 jedes Eintrags.
+      archive = ZipDecoder().decodeStream(zipInput, throwOnError: true);
+    } catch (e) {
+      throw PackException(PackErrorKind.corruptZip, packId, e);
+    }
+
+    // Inhalt VOR jedem Schreiben validieren: pack.json-id, sichere Pfade und
+    // keine doppelten Ziele. Ein fehlerhaftes ZIP kann ein bestehendes Paket
+    // dadurch nie beschädigen.
+    String? packJsonId;
+    final entries = <({String path, ArchiveFile file})>[];
+    try {
+      final seen = <String>{};
+      for (final f in archive) {
+        if (!f.isFile) continue;
+        final name = _zipEntryName(f.name);
+        if (name == 'pack.json') {
+          packJsonId = _parsePackJsonId(f.content);
+          f.clear();
+          continue;
+        }
+        final safePath = _assertSafeRelativePath(name);
+        if (!seen.add(safePath)) {
+          throw FormatException('doppelter ZIP-Pfad: $safePath');
+        }
+        entries.add((path: safePath, file: f));
+      }
+    } on FormatException catch (e) {
+      throw PackException(PackErrorKind.invalidPack, packId, e);
+    } catch (e) {
+      // Beschädigter ZIP-Inhalt (z. B. defekter Kompressionsstrom) – fällt
+      // erst beim Lesen des Dateiinhalts auf.
+      throw PackException(PackErrorKind.corruptZip, packId, e);
+    }
+    if (packJsonId != packId) {
+      throw PackException(
+          PackErrorKind.invalidPack,
+          packId,
+          'pack.json-id erwartet "$packId", gefunden '
+          '"${packJsonId ?? 'kein pack.json im ZIP'}"');
+    }
+
+    // In ein separates Staging-Verzeichnis entpacken (Ticket #127): Die
+    // Live-Daten bleiben unangetastet, bis das neue Paket vollständig
+    // extrahiert und geprüft ist.
+    final newFiles = <String>[for (final e in entries) e.path];
+    try {
+      onProgress?.call(PackInstallStep.extracting);
+      for (final e in entries) {
+        final staged = File('${stagingRoot.path}/${e.path}');
+        await staged.parent.create(recursive: true);
+        final out = OutputFileStream(staged.path);
+        try {
+          e.file.decompress(out);
+        } finally {
+          await out.close();
+          // Inhalt sofort freigeben: Der nächste Eintrag braucht den Platz.
+          e.file.clear();
+        }
+        // Vollständigkeitsprüfung: Die Datei muss exakt die im ZIP-Header
+        // angekündigte (entpackte) Grösse haben.
+        if (await staged.length() != e.file.size) {
+          throw StateError('Staging unvollständig: ${e.path}');
+        }
+      }
+    } on ArchiveException catch (e) {
+      throw PackException(PackErrorKind.corruptZip, packId, e);
+    } on FileSystemException catch (e) {
+      throw _ioPackException(packId, e);
+    } catch (e) {
+      throw PackException(PackErrorKind.ioError, packId, e);
+    }
+    return newFiles;
+  }
+
+  /// Ordnet einen Dateisystemfehler ein: „kein Platz" bekommt eine eigene
+  /// Kategorie (Ticket #133), alles andere bleibt [PackErrorKind.ioError].
+  static PackException _ioPackException(
+      String packId, FileSystemException e) {
+    final code = e.osError?.errorCode;
+    // ENOSPC (Linux/Android 28), EDQUOT (122), Windows ERROR_DISK_FULL (112).
+    final noSpace = code == 28 || code == 122 || code == 112;
+    return PackException(
+        noSpace ? PackErrorKind.insufficientStorage : PackErrorKind.ioError,
+        packId,
+        e);
+  }
+
+  /// Schliesst einen ZIP-Eingabestrom ohne Fehler nach aussen.
+  ///
+  /// Wichtig vor jedem Aufräumen des tmp-Bereichs: Unter Windows lässt sich
+  /// eine noch offene Datei nicht löschen.
+  static Future<void> _closeQuietly(InputStream input) async {
+    try {
+      await input.close();
+    } catch (e) {
+      log('pack_manager: ZIP-Strom nicht schliessbar ($e)');
+    }
+  }
+
+  /// Schliesst einen Datei-Sink ohne Fehler nach aussen.
+  static Future<void> _closeSinkQuietly(IOSink? sink) async {
+    if (sink == null) return;
+    try {
+      await sink.close();
+    } catch (e) {
+      log('pack_manager: Download-Sink nicht schliessbar ($e)');
+    }
   }
 
   @override
@@ -1420,4 +1585,19 @@ class _PackTransaction {
       deleteFiles: stringList(json['delete_files']),
     );
   }
+}
+
+/// Sammelt das Ergebnis einer laufenden Hash-Berechnung (Ticket #133).
+///
+/// Wird von [PackManagerImpl._downloadToFile] als Sink an
+/// `sha256.startChunkedConversion` übergeben: Der Digest steht nach
+/// `close()` des Chunked-Sinks in [value].
+class _DigestSink implements Sink<Digest> {
+  Digest? value;
+
+  @override
+  void add(Digest data) => value = data;
+
+  @override
+  void close() {}
 }

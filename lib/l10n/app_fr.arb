@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Espace de stockage insuffisant : le pack de langue nécessite environ {requiredMiB} MiB, mais seulement {availableMiB} MiB sont disponibles. Libérez de l'espace et réessayez.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Impossible de désinstaller le pack de langue : {reason}",
   "@packUninstallFailed": {
     "placeholders": {

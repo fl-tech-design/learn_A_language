@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Zu wenig Speicherplatz: Das Sprachpaket benötigt ca. {requiredMiB} MiB, verfügbar sind {availableMiB} MiB. Bitte gib Speicher frei und versuche es erneut.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Sprachpaket konnte nicht deinstalliert werden: {reason}",
   "@packUninstallFailed": {
     "placeholders": {

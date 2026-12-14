@@ -647,6 +647,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String packInstallInsufficientSpace(int requiredMiB, int availableMiB) {
+    return 'Δεν υπάρχει αρκετός χώρος αποθήκευσης: το γλωσσικό πακέτο χρειάζεται περίπου $requiredMiB MiB, αλλά διατίθενται μόνο $availableMiB MiB. Ελευθερώστε χώρο και δοκιμάστε ξανά.';
+  }
+
+  @override
   String packUninstallFailed(String reason) {
     return 'Δεν ήταν δυνατή η απεγκατάσταση του γλωσσικού πακέτου: $reason';
   }

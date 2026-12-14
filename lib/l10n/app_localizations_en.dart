@@ -644,6 +644,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String packInstallInsufficientSpace(int requiredMiB, int availableMiB) {
+    return 'Not enough storage space: the language pack needs about $requiredMiB MiB, but only $availableMiB MiB are available. Free up space and try again.';
+  }
+
+  @override
   String packUninstallFailed(String reason) {
     return 'Could not uninstall language pack: $reason';
   }

@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Недостаточно места для хранения: языковому пакету требуется около {requiredMiB} МиБ, а доступно только {availableMiB} МиБ. Освободите место и повторите попытку.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Не удалось удалить языковой пакет: {reason}",
   "@packUninstallFailed": {
     "placeholders": {

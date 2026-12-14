@@ -649,6 +649,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String packInstallInsufficientSpace(int requiredMiB, int availableMiB) {
+    return 'Zu wenig Speicherplatz: Das Sprachpaket benötigt ca. $requiredMiB MiB, verfügbar sind $availableMiB MiB. Bitte gib Speicher frei und versuche es erneut.';
+  }
+
+  @override
   String packUninstallFailed(String reason) {
     return 'Sprachpaket konnte nicht deinstalliert werden: $reason';
   }

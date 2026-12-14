@@ -246,6 +246,16 @@ class _StartScreenState extends State<StartScreen> {
       } else if (e.kind == PackErrorKind.appVersionTooLow) {
         // App zu alt: erforderliche min_app_version aus dem Manifest anzeigen.
         errorText = l10n.packInstallVersionTooLow(e.cause?.toString() ?? '');
+      } else if (e.kind == PackErrorKind.insufficientStorage) {
+        // Ticket #133: benötigten/verfügbaren Platz aus dem `cause`-Record
+        // anzeigen (in MiB, damit die Zahl lesbar bleibt).
+        final space = e.cause;
+        if (space is ({int required, int available})) {
+          errorText = l10n.packInstallInsufficientSpace(
+              _toMiB(space.required), _toMiB(space.available));
+        } else {
+          errorText = l10n.packInstallFailed(e.toString());
+        }
       } else {
         errorText = l10n.packInstallFailed(e.toString());
       }
@@ -267,6 +277,9 @@ class _StartScreenState extends State<StartScreen> {
     if (parsed == null) return packId;
     return '${courseLanguageName(parsed.lang)} ${parsed.level.toUpperCase()}';
   }
+
+  /// Bytes als aufgerundete MiB (für Fehlermeldungen, Ticket #133).
+  static int _toMiB(int bytes) => (bytes / (1024 * 1024)).ceil();
 
   /// Deinstalliert das Kurs-Pack [packId] nach Bestätigung.
   Future<void> _uninstallPack(String packId) async {

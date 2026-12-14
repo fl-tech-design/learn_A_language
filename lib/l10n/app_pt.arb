@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Espaço de armazenamento insuficiente: o pacote de idiomas precisa de cerca de {requiredMiB} MiB, mas só há {availableMiB} MiB disponíveis. Liberte espaço e tente novamente.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Não foi possível desinstalar o pacote de idiomas: {reason}",
   "@packUninstallFailed": {
     "placeholders": {

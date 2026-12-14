@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Δεν υπάρχει αρκετός χώρος αποθήκευσης: το γλωσσικό πακέτο χρειάζεται περίπου {requiredMiB} MiB, αλλά διατίθενται μόνο {availableMiB} MiB. Ελευθερώστε χώρο και δοκιμάστε ξανά.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Δεν ήταν δυνατή η απεγκατάσταση του γλωσσικού πακέτου: {reason}",
   "@packUninstallFailed": {
     "placeholders": {

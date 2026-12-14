@@ -255,6 +255,17 @@
       }
     }
   },
+  "packInstallInsufficientSpace": "Spazio di archiviazione insufficiente: il pacchetto linguistico richiede circa {requiredMiB} MiB, ma sono disponibili solo {availableMiB} MiB. Libera spazio e riprova.",
+  "@packInstallInsufficientSpace": {
+    "placeholders": {
+      "requiredMiB": {
+        "type": "int"
+      },
+      "availableMiB": {
+        "type": "int"
+      }
+    }
+  },
   "packUninstallFailed": "Impossibile disinstallare il pacchetto linguistico: {reason}",
   "@packUninstallFailed": {
     "placeholders": {

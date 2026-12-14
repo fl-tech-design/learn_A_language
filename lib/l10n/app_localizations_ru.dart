@@ -648,6 +648,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String packInstallInsufficientSpace(int requiredMiB, int availableMiB) {
+    return 'Недостаточно места для хранения: языковому пакету требуется около $requiredMiB МиБ, а доступно только $availableMiB МиБ. Освободите место и повторите попытку.';
+  }
+
+  @override
   String packUninstallFailed(String reason) {
     return 'Не удалось удалить языковой пакет: $reason';
   }
