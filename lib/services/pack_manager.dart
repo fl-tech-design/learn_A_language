@@ -201,10 +201,11 @@ class PackInstallation {
 /// (Download → Grössenprüfung → SHA-256-Prüfung → Entpacken) und
 /// deinstallieren.
 ///
-/// Installierte Packs liegen wie bisher unter `language_dict/<lang>/`,
-/// `audio/<lang>/` und `grammar/grammar_<lang>/` im App-Datenverzeichnis. Ein
-/// Kurs-Pack enthält nur die Dateien seines Levels; gemeinsame Audio-Dateien
-/// können in mehreren Packs liegen (byte-identisch).
+/// Installierte Packs liegen unter `language_dict/<lang>_<category>/`,
+/// `audio/<lang>/` und `grammar/grammar_<lang>/` im App-Datenverzeichnis
+/// (flache Ablage aus Ticket #125). Ein Kurs-Pack enthält nur die Dateien
+/// seines Levels; gemeinsame Audio-Dateien können in mehreren Packs liegen
+/// (byte-identisch).
 ///
 /// Der Installationsstatus wird über Marker-Dateien unter
 /// `.pack_marker/<packId>.json` geführt. Jeder Marker speichert die
@@ -222,6 +223,20 @@ abstract class PackManager {
 
   /// Installationsstatus von [packId] (ohne Netzwerkzugriff).
   Future<PackInstallStatus> installStatus(String packId);
+
+  /// Bringt die Sprachdaten-Ablage auf das flache Layout aus Ticket #125
+  /// (`language_dict/<lang>_<category>/…`).
+  ///
+  /// Läuft einmalig beim Start (vor der Sprach-Discovery) und ist idempotent:
+  /// * Marker aus der früheren Doppelstruktur (`language_dict/<lang>/…`) werden
+  ///   invalidiert – die betroffenen Kurse gelten danach als NICHT installiert
+  ///   und werden gegen das neue Manifest neu installiert.
+  /// * Zurückgebliebene Altordner `language_dict/<lang>/` werden entfernt.
+  ///
+  /// Fehler werden protokolliert und führen bewusst NICHT zum App-Abbruch: Da
+  /// die Marker zuerst invalidiert werden, bleibt der Zustand „nicht
+  /// installiert“ – nie ein stiller Halbzustand.
+  Future<void> ensureDictLayout();
 
   /// Aktuelle App-Version als SemVer-String (z. B. `1.26.0` oder `1.26.0+56`),
   /// ermittelt über `package_info_plus`.
@@ -281,8 +296,8 @@ abstract class PackManager {
   /// SHA-256-Prüfung, `extracting` vor dem Entpacken.
   ///
   /// Wirft [PackException] bei Netzwerk-, Prüfsummen- oder Paketfehlern.
-  Future<PackInstallation> install(
-      String packId, {void Function(PackInstallStep)? onProgress});
+  Future<PackInstallation> install(String packId,
+      {void Function(PackInstallStep)? onProgress});
 
   /// Deinstalliert das Kurs-Pack [packId]: Marker und die zugehörigen Dateien
   /// werden gelöscht, sofern kein anderer installierter Kurs sie nutzt.
@@ -307,8 +322,15 @@ class PackManagerImpl implements PackManager {
   static const String _markerDirName = '.pack_marker';
   static const String _tmpDirName = '.pack_tmp';
 
-  /// Guard-Datei: Alt-Marker der Sprachpakete (v1) wurden bereits migriert.
-  static const String _migrationGuardName = '.migrated_course_packs_v108';
+  /// Ablage-Layout der Sprachdaten, das diese App-Version versteht
+  /// (Ticket #125: `language_dict/<lang>_<category>/…`).
+  ///
+  /// Marker ohne diese Kennung stammen aus der früheren Doppelstruktur
+  /// (`language_dict/<lang>/<lang>_<category>/…`) und werden invalidiert.
+  static const int dictLayoutVersion = 2;
+
+  /// Guard-Datei: Alt-Layout wurde bereits invalidiert/aufgeräumt.
+  static const String _layoutGuardName = '.migrated_dict_layout_v125';
 
   PackManagerImpl({
     required FileService fileService,
@@ -439,21 +461,23 @@ class PackManagerImpl implements PackManager {
     final rankA = langA < 0 ? order.length : langA;
     final rankB = langB < 0 ? order.length : langB;
     if (rankA != rankB) return rankA.compareTo(rankB);
-    return dictLevelTokens.indexOf(a.level)
+    return dictLevelTokens
+        .indexOf(a.level)
         .compareTo(dictLevelTokens.indexOf(b.level));
   }
 
   @override
   Future<PackInstallStatus> installStatus(String packId) async {
-    await _ensureMigrated();
-    return await (await _markerFile(packId)).exists()
+    return await _isCurrentLayoutMarker(await _markerFile(packId))
         ? PackInstallStatus.installed
         : PackInstallStatus.notInstalled;
   }
 
   @override
+  Future<void> ensureDictLayout() => _ensureLayoutCurrent();
+
+  @override
   Future<Set<String>> installedPacks() async {
-    await _ensureMigrated();
     final markerDir = Directory('${await _fileService.appDir}/$_markerDirName');
     if (!await markerDir.exists()) return {};
     final result = <String>{};
@@ -461,6 +485,7 @@ class PackManagerImpl implements PackManager {
       if (entity is! File) continue;
       final stem = _markerStem(entity);
       if (stem == null) continue;
+      if (await _readMarkerDictLayout(entity) != dictLayoutVersion) continue;
       result.add(stem);
     }
     return result;
@@ -468,7 +493,6 @@ class PackManagerImpl implements PackManager {
 
   @override
   Future<Map<String, String>> installedPackVersions() async {
-    await _ensureMigrated();
     final markerDir = Directory('${await _fileService.appDir}/$_markerDirName');
     if (!await markerDir.exists()) return {};
     final result = <String, String>{};
@@ -476,6 +500,7 @@ class PackManagerImpl implements PackManager {
       if (entity is! File) continue;
       final stem = _markerStem(entity);
       if (stem == null) continue;
+      if (await _readMarkerDictLayout(entity) != dictLayoutVersion) continue;
       final version = await _readMarkerVersion(entity);
       if (version != null && version.isNotEmpty) result[stem] = version;
     }
@@ -524,7 +549,7 @@ class PackManagerImpl implements PackManager {
   @override
   Future<PackInstallation> install(String packId,
       {void Function(PackInstallStep)? onProgress}) async {
-    await _ensureMigrated();
+    await _ensureLayoutCurrent();
     if (parseCoursePackId(packId) == null) {
       throw PackException(PackErrorKind.packNotFound, packId);
     }
@@ -553,9 +578,8 @@ class PackManagerImpl implements PackManager {
     try {
       onProgress?.call(PackInstallStep.downloading);
       await tmpFile.parent.create(recursive: true);
-      response = await _httpClient
-          .get(Uri.parse(entry.url))
-          .timeout(downloadTimeout);
+      response =
+          await _httpClient.get(Uri.parse(entry.url)).timeout(downloadTimeout);
     } catch (e) {
       await _cleanupTmp(tmpFile);
       throw PackException(PackErrorKind.downloadFailed, packId, e);
@@ -640,7 +664,9 @@ class PackManagerImpl implements PackManager {
     }
     if (packJsonId != packId) {
       await _cleanupTmp(tmpFile);
-      throw PackException(PackErrorKind.invalidPack, packId,
+      throw PackException(
+          PackErrorKind.invalidPack,
+          packId,
           'pack.json-id erwartet "$packId", gefunden '
           '"${packJsonId ?? 'kein pack.json im ZIP'}"');
     }
@@ -688,6 +714,7 @@ class PackManagerImpl implements PackManager {
           json.encode({
             'id': packId,
             'version': entry.version,
+            'dict_layout': dictLayoutVersion,
             'installed_at': DateTime.now().toIso8601String(),
             'files': extracted,
           }),
@@ -707,7 +734,7 @@ class PackManagerImpl implements PackManager {
 
   @override
   Future<void> uninstall(String packId) async {
-    await _ensureMigrated();
+    await _ensureLayoutCurrent();
     try {
       await _deleteOwnFiles(packId);
       await _deleteIfExists(await _markerFile(packId));
@@ -729,6 +756,28 @@ class PackManagerImpl implements PackManager {
     final stem = name.substring(0, name.length - 5);
     return parseCoursePackId(stem) == null ? null : stem;
   }
+
+  /// Ablage-Layout aus einem Marker; `null` bei fehlender/unlesbarer Datei.
+  ///
+  /// Marker aus der früheren Doppelstruktur (Ticket #125) führen das Feld
+  /// `dict_layout` nicht und gelten damit als veraltet.
+  Future<int?> _readMarkerDictLayout(File marker) async {
+    try {
+      final decoded = json.decode(await marker.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        final layout = decoded['dict_layout'];
+        if (layout is num) return layout.toInt();
+      }
+    } catch (e) {
+      log('pack_manager: Marker ${marker.path} unlesbar ($e)');
+    }
+    return null;
+  }
+
+  /// true, wenn [marker] existiert und die flache Ablage (Ticket #125) führt.
+  Future<bool> _isCurrentLayoutMarker(File marker) async =>
+      await marker.exists() &&
+      await _readMarkerDictLayout(marker) == dictLayoutVersion;
 
   /// Liest `version` aus einem Marker; `null` bei fehlender oder unlesbarer
   /// Datei (Aufrufer wertet das als „veraltet“).
@@ -773,6 +822,7 @@ class PackManagerImpl implements PackManager {
       if (entity is! File) continue;
       final stem = _markerStem(entity);
       if (stem == null || stem == packId) continue;
+      if (await _readMarkerDictLayout(entity) != dictLayoutVersion) continue;
       result.addAll(await _readMarkerFiles(entity));
     }
     return result;
@@ -782,6 +832,9 @@ class PackManagerImpl implements PackManager {
   /// installierter Kurs sie nutzt (gemeinsames Audio).
   Future<void> _deleteOwnFiles(String packId) async {
     final marker = await _markerFile(packId);
+    // Nur aktuelle Marker kennen die flache Ablage; Altlasten aus der
+    // Doppelstruktur räumt [_ensureLayoutCurrent] auf.
+    if (await _readMarkerDictLayout(marker) != dictLayoutVersion) return;
     final own = await _readMarkerFiles(marker);
     if (own.isEmpty) return;
     final others = await _filesOfOtherPacks(packId);
@@ -850,137 +903,92 @@ class PackManagerImpl implements PackManager {
   }
 
   /// Letzter Pfadabschnitt (Dateiname/Ordner-Name).
-  static String _lastSegment(String path) =>
-      path.split(RegExp(r'[\/]')).last;
+  static String _lastSegment(String path) => path.split(RegExp(r'[\/]')).last;
 
-  // ── Migration: Alt-Marker der Sprachpakete (v1) → Kurs-Marker ──────
+  // ── Migration: Doppelstruktur (language_dict/<lang>/) → flache Ablage ──
 
-  /// Migriert die Marker der alten Sprachpakete (`.pack_marker/<lang>.json`)
-  /// einmalig auf Kurs-Marker (`.pack_marker/<lang>_<level>.json`).
+  /// Führt die einmalige Layout-Migration aus (Ticket #125).
   ///
-  /// Die Dateiliste wird konservativ mit ALLEN Dateien der Sprache gefüllt:
-  /// Deinstallieren entfernt dann nichts, was ein anderer Kurs nutzen könnte.
-  /// Nach dem ersten Update eines Kurses steht dort die exakte Liste.
-  Future<void> _ensureMigrated() async {
-    final appDir = await _fileService.appDir;
+  /// Reihenfolge ist bewusst: ZUERST Marker invalidieren, DANN Altordner
+  /// löschen. Scheitert das Aufräumen (z. B. gesperrte Datei), bleibt der
+  /// Zustand „nicht installiert“ – der Nutzer installiert neu, statt einen
+  /// scheinbar installierten, aber leeren Kurs zu sehen.
+  Future<void> _ensureLayoutCurrent() async {
+    try {
+      final appDir = await _fileService.appDir;
+      final guard = File('$appDir/$_markerDirName/$_layoutGuardName');
+      if (await guard.exists()) return;
+
+      await _invalidateLegacyMarkers(appDir);
+      await _removeLegacyDictDirs(appDir);
+
+      await guard.parent.create(recursive: true);
+      await guard.writeAsString('${DateTime.now().toIso8601String()}\n',
+          flush: true);
+      log('pack_manager: Alt-Layout (language_dict/<lang>/) invalidiert '
+          'und aufgeräumt');
+    } catch (e) {
+      // Der Start darf nie an der Migration scheitern; die Marker sind zu
+      // diesem Zeitpunkt bereits invalidiert (definierter Zustand).
+      log('pack_manager: Layout-Migration fehlgeschlagen ($e)');
+    }
+  }
+
+  /// Löscht alle Marker, die das flache Layout nicht kennzeichnen.
+  Future<void> _invalidateLegacyMarkers(String appDir) async {
     final markerDir = Directory('$appDir/$_markerDirName');
     if (!await markerDir.exists()) return;
-    final guard = File('$appDir/$_markerDirName/$_migrationGuardName');
-    if (await guard.exists()) return;
-
-    final legacy = <String>[];
+    final legacy = <File>[];
     await for (final entity in markerDir.list(followLinks: false)) {
       if (entity is! File) continue;
       final name = _lastSegment(entity.path);
-      if (!name.endsWith('.json')) continue;
-      final stem = name.substring(0, name.length - 5);
-      // Kurs-Marker enthalten '_', Alt-Marker sind reine Sprachcodes.
-      if (stem.contains('_') || !RegExp(r'^[a-z]{2,3}$').hasMatch(stem)) {
-        continue;
-      }
-      legacy.add(stem);
+      if (name.startsWith('.') || !name.endsWith('.json')) continue;
+      if (await _readMarkerDictLayout(entity) == dictLayoutVersion) continue;
+      legacy.add(entity);
     }
-
-    for (final lang in legacy) {
-      final legacyMarker = File('$appDir/$_markerDirName/$lang.json');
-      final version = await _readMarkerVersion(legacyMarker) ?? '';
-      final levels = await _installedLevelsOnDisk(appDir, lang);
-      if (levels.isEmpty) {
-        // Keine Daten mehr vorhanden → Alt-Marker verwerfen (Neuinstallation).
-        await _deleteIfExists(legacyMarker);
-        continue;
-      }
-      final files = await _filesOfLanguage(appDir, lang);
-      for (final level in levels) {
-        final packId = coursePackId(lang, level);
-        final courseMarker = File('$appDir/$_markerDirName/$packId.json');
-        await courseMarker.writeAsString(
-            json.encode({
-              'id': packId,
-              'version': version,
-              'installed_at': DateTime.now().toIso8601String(),
-              'files': files,
-              'legacy': true,
-            }),
-            flush: true);
-      }
-      await _deleteIfExists(legacyMarker);
-      log('pack_manager: Alt-Marker "$lang" auf ${levels.length} Kurs-Marker '
-          'migriert');
+    for (final marker in legacy) {
+      await _deleteIfExists(marker);
     }
-
-    await guard.writeAsString('${DateTime.now().toIso8601String()}\n',
-        flush: true);
+    if (legacy.isNotEmpty) {
+      log('pack_manager: ${legacy.length} Alt-Marker für Neuinstallation '
+          'invalidiert');
+    }
   }
 
-  /// Auf der Platte vorhandene Level einer Sprache (Wörterbücher + Grammatik).
-  Future<Set<String>> _installedLevelsOnDisk(
-      String appDir, String langCode) async {
-    final result = <String>{};
-
-    final langDir = Directory('$appDir/$dictRoot/$langCode');
-    if (await langDir.exists()) {
-      final categoryPrefix = '${langCode}_';
-      await for (final category in langDir.list(followLinks: false)) {
-        if (category is! Directory) continue;
-        final categoryName = _lastSegment(category.path);
-        if (!categoryName.startsWith(categoryPrefix)) continue;
-        final categoryKey = categoryName.substring(categoryPrefix.length);
-        final levelPrefix = '${langCode}_${categoryKey}_';
-        await for (final entity in category.list(followLinks: false)) {
-          final name = _lastSegment(entity.path);
-          if (entity is Directory) {
-            if (!name.startsWith(levelPrefix)) continue;
-            final level = name.substring(levelPrefix.length);
-            if (dictLevelTokens.contains(level)) result.add(level);
-            continue;
-          }
-          if (entity is! File) continue;
-          if (!name.endsWith('.json') || !name.startsWith(levelPrefix)) continue;
-          final stem = name.substring(0, name.length - 5);
-          final level = stem.substring(levelPrefix.length);
-          if (dictLevelTokens.contains(level)) result.add(level);
-        }
+  /// Entfernt zurückgebliebene Altordner `language_dict/<lang>/`.
+  ///
+  /// Gelöscht wird ausschliesslich, was die alte Doppelstruktur ausmacht: ein
+  /// Ordner, dessen Name ein reiner Sprachcode ist UND der ausschliesslich
+  /// Kategorie-Ordner `<code>_*` enthält. Alles andere bleibt unangetastet.
+  Future<void> _removeLegacyDictDirs(String appDir) async {
+    final dictDir = Directory('$appDir/$dictRoot');
+    if (!await dictDir.exists()) return;
+    final legacy = <Directory>[];
+    await for (final entity in dictDir.list(followLinks: false)) {
+      if (entity is! Directory) continue;
+      final name = _lastSegment(entity.path);
+      if (!RegExp(r'^[a-z]{2,3}$').hasMatch(name)) continue;
+      if (await _isLegacyLanguageDir(entity, name)) legacy.add(entity);
+    }
+    for (final dir in legacy) {
+      try {
+        await dir.delete(recursive: true);
+        log('pack_manager: Alt-Layout ${dir.path} entfernt');
+      } on FileSystemException catch (e) {
+        log('pack_manager: Alt-Layout ${dir.path} nicht entfernbar ($e)');
       }
     }
-
-    final grammarDir = Directory('$appDir/grammar/grammar_$langCode');
-    if (await grammarDir.exists()) {
-      await for (final entity in grammarDir.list(followLinks: false)) {
-        if (entity is! File) continue;
-        final name = _lastSegment(entity.path);
-        for (final level in dictLevelTokens) {
-          if (name.startsWith('grammar_${level}_')) result.add(level);
-        }
-      }
-    }
-    return result;
   }
 
-  /// Alle Dateien einer Sprache (Wörterbücher, Audio, Grammatik) relativ zum
-  /// App-Verzeichnis – Grundlage der konservativen Migrations-Dateiliste.
-  Future<List<String>> _filesOfLanguage(
-      String appDir, String langCode) async {
-    final result = <String>[];
-    final roots = [
-      '$dictRoot/$langCode',
-      'audio/$langCode',
-      'grammar/grammar_$langCode',
-    ];
-    final prefix = '$appDir/';
-    for (final relRoot in roots) {
-      final dir = Directory('$appDir/$relRoot');
-      if (!await dir.exists()) continue;
-      await for (final entity in dir.list(recursive: true, followLinks: false)) {
-        if (entity is! File) continue;
-        if (_lastSegment(entity.path).startsWith('.')) continue;
-        final path = entity.path.startsWith(prefix)
-            ? entity.path.substring(prefix.length)
-            : entity.path;
-        result.add(path.replaceAll('\\', '/'));
-      }
+  /// true, wenn [dir] genau die alte Doppelstruktur ist: ausschliesslich
+  /// Kategorie-Ordner `<code>_<category>`, keine Dateien/Fremdordner.
+  static Future<bool> _isLegacyLanguageDir(Directory dir, String code) async {
+    var hasCategoryDir = false;
+    await for (final entity in dir.list(followLinks: false)) {
+      if (entity is! Directory) return false;
+      if (!_lastSegment(entity.path).startsWith('${code}_')) return false;
+      hasCategoryDir = true;
     }
-    result.sort();
-    return result;
+    return hasCategoryDir;
   }
 }

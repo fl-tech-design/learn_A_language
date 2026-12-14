@@ -10,6 +10,7 @@ import 'package:learn_a_language/managers/session_manager.dart';
 import 'package:learn_a_language/managers/user_state.dart';
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/screens/loading_screen.dart';
+import 'package:learn_a_language/services/pack_manager.dart';
 import 'package:learn_a_language/services/storage_error_bus.dart';
 import 'package:learn_a_language/widgets/app_widgets.dart';
 
@@ -47,6 +48,7 @@ Widget _app({
   required Map<String, Map<String, dynamic>> store,
   FakeUserManager? userManager,
   FakeVocabManager? vocabManager,
+  FakePackManager? packManager,
   Set<String> failedCopyPaths = const {},
 }) {
   // Seit der Sprachpaket-Auslagerung (Ticket #68) zählt `discoverLanguageDicts`
@@ -71,6 +73,7 @@ Widget _app({
       ChangeNotifierProvider<NavigationState>.value(value: NavigationState()),
       ChangeNotifierProvider<UserState>.value(value: userState),
       Provider<SessionManager>.value(value: sessionManager),
+      Provider<PackManager>.value(value: packManager ?? FakePackManager()),
     ],
     child: MaterialApp(
       locale: const Locale('de'),
@@ -101,7 +104,9 @@ Map<String, Map<String, dynamic>> _appDataStore({String logged = 'alice'}) => {
 
 FakeUserManager _userManagerWith(String username) {
   final um = FakeUserManager();
-  um.seed(username, UserData(
+  um.seed(
+      username,
+      UserData(
         uName: username,
         mLang: 'de',
         progress: const {},
@@ -115,6 +120,18 @@ FakeUserManager _userManagerWith(String username) {
 void main() {
   setUp(StorageErrorBus.instance.clear);
   tearDown(StorageErrorBus.instance.clear);
+
+  testWidgets('Bootstrap migriert die Sprachdaten-Ablage vor der Discovery',
+      (tester) async {
+    final packManager = FakePackManager();
+
+    await tester.pumpWidget(_app(store: {}, packManager: packManager));
+    await tester.pump(const Duration(seconds: 1));
+
+    // Ticket #125: Die Layout-Migration läuft genau einmal, bevor
+    // DataState.initialize() die Sprachen entdeckt.
+    expect(packManager.ensureLayoutCount, 1);
+  });
 
   testWidgets('Bootstrap navigiert ohne Login nach /start', (tester) async {
     await tester.pumpWidget(_app(store: {}));
@@ -159,8 +176,7 @@ void main() {
 
     // Fehlersichtbarkeit aus Ticket 2 bleibt erhalten: SnackBar über den Bus.
     expect(find.byType(_StartMarker), findsOneWidget);
-    expect(
-        find.text('Deine Benutzerdaten konnten nicht geladen werden.'),
+    expect(find.text('Deine Benutzerdaten konnten nicht geladen werden.'),
         findsOneWidget);
   });
 
@@ -171,7 +187,7 @@ void main() {
 
     await tester.pumpWidget(_app(
       store: {},
-      failedCopyPaths: {'language_dict/es/es_to_be.json'},
+      failedCopyPaths: {'language_dict/es_verbs/es_verbs_a1/es_to_be.json'},
     ));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -180,8 +196,7 @@ void main() {
     expect(find.byType(_StartMarker), findsOneWidget);
     // ... aber der Fehler wird als UI-Hinweis (SnackBar) sichtbar.
     expect(
-        find.text(
-            'Beim Start konnten nicht alle Wörterbücher kopiert werden. '
+        find.text('Beim Start konnten nicht alle Wörterbücher kopiert werden. '
             'Die App ist möglicherweise unvollständig.'),
         findsOneWidget);
   });

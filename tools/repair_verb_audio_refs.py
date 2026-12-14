@@ -163,7 +163,7 @@ def slot_set(data: dict, tense: str, person: int, voice: int,
 
 def index_language(lang: str) -> dict:
     pack = pack_dir(lang)
-    vdir = os.path.join(pack, "language_dict", lang, f"{lang}_verbs")
+    vdir = os.path.join(pack, "language_dict", f"{lang}_verbs")
     if not os.path.isdir(vdir):
         return {}
 

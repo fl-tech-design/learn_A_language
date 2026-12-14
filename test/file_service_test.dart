@@ -28,7 +28,8 @@ void main() {
     await f.writeAsString(content);
   }
 
-  group('loadJson – Semantik-Trennung (fehlt == Normalfall, korrupt == Fehler)', () {
+  group('loadJson – Semantik-Trennung (fehlt == Normalfall, korrupt == Fehler)',
+      () {
     test('fehlende Datei liefert {} (kein Fehler)', () async {
       expect(
         await fs.loadJson('data_app/files_user/data_ghost.json'),
@@ -45,7 +46,8 @@ void main() {
       );
     });
 
-    test('JSON-Array [1,2,3] wirft PersistenceException statt TypeError', () async {
+    test('JSON-Array [1,2,3] wirft PersistenceException statt TypeError',
+        () async {
       await writeFile('data_app/files_user/data_arr.json', '[1,2,3]');
 
       // Kein Crash (TypeError), sondern kontrollierte Signalisierung.
@@ -67,8 +69,7 @@ void main() {
       expect(data, {'u_name': 'alice'});
     });
 
-    test(
-        'JSON-Array [1,2,3] mit gültigem .bak → Rettung statt TypeError/Crash',
+    test('JSON-Array [1,2,3] mit gültigem .bak → Rettung statt TypeError/Crash',
         () async {
       const rel = 'data_app/files_user/data_arr.json';
       await writeFile(rel, '[1,2,3]');
@@ -186,7 +187,8 @@ void main() {
           throwsA(isA<PathRejectedException>()));
     });
 
-    test('updateJsonKey lehnt Traversal-Pfade ab (voller Aufrufpfad)', () async {
+    test('updateJsonKey lehnt Traversal-Pfade ab (voller Aufrufpfad)',
+        () async {
       await writeFile('data_app/app_data.json', '{"a": 1}');
       await expectLater(
         () => fs.updateJsonKey('../app_data.json', 'k', 1),
@@ -199,8 +201,10 @@ void main() {
       expect(await fs.loadJson('a/b/c/data.json'), {'x': 1});
     });
 
-    test('Symlink-Ausbruch wird abgelehnt (Lesen, Schreiben, Löschen)', () async {
-      if (Platform.isWindows) return; // Link-Erzeugung setzt unter Windows Rechte voraus
+    test('Symlink-Ausbruch wird abgelehnt (Lesen, Schreiben, Löschen)',
+        () async {
+      if (Platform.isWindows)
+        return; // Link-Erzeugung setzt unter Windows Rechte voraus
       final outside = await Directory.systemTemp.createTemp('lal_outside_');
       addTearDown(() => outside.delete(recursive: true));
       await Link('${tmpDir.path}/linked').create(outside.path);
@@ -227,7 +231,8 @@ void main() {
     });
     test('Leaf-Symlink: Zugriff über aufgelösten Zielpfad (TOCTOU #43)',
         () async {
-      if (Platform.isWindows) return; // Link-Erzeugung setzt unter Windows Rechte voraus
+      if (Platform.isWindows)
+        return; // Link-Erzeugung setzt unter Windows Rechte voraus
       // Innerhalb liegendes Ziel – via Symlink im App-Verzeichnis referenziert.
       final internalDir = Directory('${tmpDir.path}/internal');
       await internalDir.create(recursive: true);
@@ -235,7 +240,8 @@ void main() {
       await target.writeAsString('{"pinned": true}');
 
       // Lesen über den Leaf-Link trifft den kanonischen Zielpfad (innerhalb).
-      await Link('${tmpDir.path}/link.json').create('${internalDir.path}/data.json');
+      await Link('${tmpDir.path}/link.json')
+          .create('${internalDir.path}/data.json');
       expect(await fs.loadJson('link.json'), {'pinned': true});
 
       // Schreiben über den Leaf-Link trifft das Ziel 'linkw.json' (der Link wird
@@ -253,15 +259,13 @@ void main() {
   });
 
   group('discoverLanguageDicts – Laufzeit-Discovery (dynamische Sprachen)', () {
-    test('findet nur Kandidaten-Sprachen, deren Dicts vorhanden sind', () async {
-      // Struktur seit Ticket #87: language_dict/<code>/<code>_verbs/
-      // <code>_verbs_a1/<code>_<verb>.json
-      await writeFile(
-          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
-      await writeFile(
-          'language_dict/es/es_verbs/es_verbs_a1/es_to_go.json', '{}');
-      await writeFile(
-          'language_dict/fremd/fremd_verbs/fremd_verbs_a1/x.json', '{}');
+    test('findet nur Kandidaten-Sprachen, deren Dicts vorhanden sind',
+        () async {
+      // Struktur seit Ticket #125: language_dict/<code>_<category>/
+      // <code>_<category>_<level>/<code>_<verb>.json
+      await writeFile('language_dict/de_verbs/de_verbs_a1/de_to_be.json', '{}');
+      await writeFile('language_dict/es_verbs/es_verbs_a1/es_to_go.json', '{}');
+      await writeFile('language_dict/fremd_verbs/fremd_verbs_a1/x.json', '{}');
 
       final found = await fs.discoverLanguageDicts();
 
@@ -276,7 +280,7 @@ void main() {
     });
 
     test('Sprache mit ausschliesslich leeren Ordnern zählt nicht', () async {
-      await Directory(abs('language_dict/de/de_verbs/de_verbs_a1'))
+      await Directory(abs('language_dict/de_verbs/de_verbs_a1'))
           .create(recursive: true);
 
       expect(await fs.discoverLanguageDicts(), isEmpty);
@@ -284,22 +288,37 @@ void main() {
 
     test('Sammeldatei im Kategorie-Ordner zählt als Nachweis (Ticket #90)',
         () async {
-      await writeFile('language_dict/de/de_adjectives/de_adjectives_a1.json',
+      await writeFile('language_dict/de_adjectives/de_adjectives_a1.json',
           '{"groß": {"word": "groß"}}');
 
       expect(await fs.discoverLanguageDicts(), contains('de'));
+    });
+
+    test('neue Kategorie-Ordner zählen ohne Pfad-Code (Ticket #125)', () async {
+      await writeFile('language_dict/de_sentences/de_sentences_a1.json',
+          '{"s1": {"text": "Hallo"}}');
+
+      expect(await fs.discoverLanguageDicts(), contains('de'));
+    });
+
+    test('Altordner der Doppelstruktur zählt nicht mehr (Ticket #125)',
+        () async {
+      await writeFile(
+          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
+
+      expect(await fs.discoverLanguageDicts(), isEmpty);
     });
   });
 
   group('loadLanguageDictFromDir – Kategorie-/Level-Struktur (Ticket #87)', () {
     test('liest alle Level-Ordner einer Kategorie zusammen', () async {
       await writeFile(
-          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{"a":1}');
+          'language_dict/de_verbs/de_verbs_a1/de_to_be.json', '{"a":1}');
       await writeFile(
-          'language_dict/de/de_verbs/de_verbs_a2/de_to_go.json', '{"b":2}');
+          'language_dict/de_verbs/de_verbs_a2/de_to_go.json', '{"b":2}');
       // Fremdsprachige Datei im selben Ordner wird ignoriert.
       await writeFile(
-          'language_dict/de/de_verbs/de_verbs_a1/en_to_be.json', '{"x":9}');
+          'language_dict/de_verbs/de_verbs_a1/en_to_be.json', '{"x":9}');
 
       final dict = await fs.loadLanguageDictFromDir('de');
 
@@ -309,10 +328,9 @@ void main() {
     });
 
     test('category wählt den Ordner (z. B. adjectives)', () async {
+      await writeFile('language_dict/de_verbs/de_verbs_a1/de_to_be.json', '{}');
       await writeFile(
-          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
-      await writeFile(
-          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json', '{}');
+          'language_dict/de_adjectives/de_adjectives_a1/de_big.json', '{}');
 
       final adjectives =
           await fs.loadLanguageDictFromDir('de', category: 'adjectives');
@@ -324,10 +342,9 @@ void main() {
         () async {
       // Reale Adjektiv-Ablage der Sprachpakete: EINE Datei direkt im
       // Kategorie-Ordner mit `{lemma: eintrag}` – ohne Level-Ordner.
+      await writeFile('language_dict/de_verbs/de_verbs_a1/de_to_be.json', '{}');
       await writeFile(
-          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json', '{}');
-      await writeFile(
-        'language_dict/de/de_adjectives/de_adjectives_a1.json',
+        'language_dict/de_adjectives/de_adjectives_a1.json',
         '{"groß": {"word": "groß"}, "klein": {"word": "klein"}}',
       );
 
@@ -342,7 +359,7 @@ void main() {
 
     test('Sammeldatei im Level-Ordner (bundle) wird entpackt', () async {
       await writeFile(
-        'language_dict/de/de_adjectives/de_adjectives_a1/de_adjectives_a1.json',
+        'language_dict/de_adjectives/de_adjectives_a1/de_adjectives_a1.json',
         '{"big": {"word": "big"}}',
       );
 
@@ -354,8 +371,8 @@ void main() {
 
     test('layout grenzt die Formate ab (library vs. categoryFile)', () async {
       await writeFile(
-          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json', '{}');
-      await writeFile('language_dict/de/de_adjectives/de_adjectives_a1.json',
+          'language_dict/de_adjectives/de_adjectives_a1/de_big.json', '{}');
+      await writeFile('language_dict/de_adjectives/de_adjectives_a1.json',
           '{"groß": {"word": "groß"}}');
 
       final onlyFiles = await fs.loadLanguageDictFromDir('de',
@@ -370,9 +387,9 @@ void main() {
     test('Einzeldatei hat Vorrang vor gleichnamigem Sammeldatei-Eintrag',
         () async {
       await writeFile(
-          'language_dict/de/de_adjectives/de_adjectives_a1/de_big.json',
+          'language_dict/de_adjectives/de_adjectives_a1/de_big.json',
           '{"source": "file"}');
-      await writeFile('language_dict/de/de_adjectives/de_adjectives_a1.json',
+      await writeFile('language_dict/de_adjectives/de_adjectives_a1.json',
           '{"big": {"source": "bundle"}}');
 
       final dict =
@@ -381,9 +398,8 @@ void main() {
       expect(dict['big'], {'source': 'file'});
     });
 
-    test('Datei ohne Level-Token im Kategorie-Ordner wird ignoriert',
-        () async {
-      await writeFile('language_dict/de/de_adjectives/de_adjectives.json',
+    test('Datei ohne Level-Token im Kategorie-Ordner wird ignoriert', () async {
+      await writeFile('language_dict/de_adjectives/de_adjectives.json',
           '{"groß": {"word": "groß"}}');
 
       expect(
@@ -394,8 +410,7 @@ void main() {
 
     test('fehlende Sprache/Kategorie liefert {}', () async {
       expect(await fs.loadLanguageDictFromDir('de'), isEmpty);
-      expect(
-          await fs.loadLanguageDictFromDir('de', category: 'adjectives'),
+      expect(await fs.loadLanguageDictFromDir('de', category: 'adjectives'),
           isEmpty);
     });
   });
@@ -406,17 +421,20 @@ void main() {
     /// Loader, der für [assetPath] eine Exception wirft; sonst 2 Bytes '{}'.
     Future<ByteData> Function(String) loaderThrowingFor(String assetPath) =>
         (path) async {
-      if (path == assetPath) {
-        throw StateError('Asset nicht verfügbar (simuliert)');
-      }
-      return ByteData(2)..setUint8(0, 0x7B)..setUint8(1, 0x7D); // '{}'
-    };
+          if (path == assetPath) {
+            throw StateError('Asset nicht verfügbar (simuliert)');
+          }
+          return ByteData(2)
+            ..setUint8(0, 0x7B)
+            ..setUint8(1, 0x7D); // '{}'
+        };
 
     test('vollständige Kopie: leere Fehlerliste, kein Bus-Eintrag', () async {
       final fsOk = FileServiceImpl(
         baseDirOverride: tmpDir.path,
-        loadAsset: (path) async =>
-            ByteData(2)..setUint8(0, 0x7B)..setUint8(1, 0x7D),
+        loadAsset: (path) async => ByteData(2)
+          ..setUint8(0, 0x7B)
+          ..setUint8(1, 0x7D),
       );
 
       final failed = await fsOk.initialize();
@@ -433,7 +451,8 @@ void main() {
         'bewusste Toleranz für neue Sprachen)', () async {
       final fsPartial = FileServiceImpl(
         baseDirOverride: tmpDir.path,
-        loadAsset: loaderThrowingFor('assets/language_dict/es/es_to_be.json'),
+        loadAsset: loaderThrowingFor(
+            'assets/language_dict/es_verbs/es_verbs_a1/es_to_be.json'),
       );
 
       final failed = await fsPartial.initialize();
@@ -443,11 +462,14 @@ void main() {
       expect(failed, isEmpty);
       expect(StorageErrorBus.instance.takeLast(), isNull);
       expect(await File(abs('data_base/base_data.json')).exists(), isTrue);
-      expect(await File(abs('language_dict/es/es_to_be.json')).exists(),
+      expect(
+          await File(abs('language_dict/es_verbs/es_verbs_a1/es_to_be.json'))
+              .exists(),
           isFalse);
     });
 
-    test('Schreibfehler wird gemeldet: Pfad in Rückgabe + Bus-Eintrag', () async {
+    test('Schreibfehler wird gemeldet: Pfad in Rückgabe + Bus-Eintrag',
+        () async {
       // 'data_app' als DATEI anlegen → parent.create(recursive) für
       // app_data.json schlägt fehl (echter Kopierfehler, kein fehlendes Asset).
       final blocker = File(abs('data_app'));
@@ -456,8 +478,9 @@ void main() {
 
       final fsWriteError = FileServiceImpl(
         baseDirOverride: tmpDir.path,
-        loadAsset: (path) async =>
-            ByteData(2)..setUint8(0, 0x7B)..setUint8(1, 0x7D),
+        loadAsset: (path) async => ByteData(2)
+          ..setUint8(0, 0x7B)
+          ..setUint8(1, 0x7D),
       );
 
       final failed = await fsWriteError.initialize();
@@ -465,12 +488,10 @@ void main() {
       // Betroffener Pfad wird dem Aufrufer gemeldet ...
       expect(failed, contains('data_app/app_data.json'));
       // ... und der Bus signalisiert assetsCopyFailed (UI-Hinweis).
-      expect(
-          StorageErrorBus.instance.takeLast(),
+      expect(StorageErrorBus.instance.takeLast(),
           StorageErrorKind.assetsCopyFailed);
       // .initialized wird trotzdem gesetzt → App startet, Fehler sichtbar.
       expect(await File(abs('.initialized')).exists(), isTrue);
     });
   });
-
 }

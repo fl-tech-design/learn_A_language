@@ -85,8 +85,7 @@ class FakeFileService implements FileService {
   }
 
   @override
-  Future<void> saveJson(
-      String relativePath, Map<String, dynamic> data) async {
+  Future<void> saveJson(String relativePath, Map<String, dynamic> data) async {
     if (failSavePaths.contains(relativePath)) {
       throw PersistenceException(
           relativePath, StateError('simulierter Schreibfehler'));
@@ -360,10 +359,8 @@ class FakeUserManager implements UserManager {
   @override
   Future<UserData?> loadUserdata(String username) async {
     final idx = loadCount++;
-    if (unreadableUsers.contains(username) ||
-        failOnLoadIndex.contains(idx)) {
-      throw PersistenceException(
-          'data_app/files_user/data_$username.json',
+    if (unreadableUsers.contains(username) || failOnLoadIndex.contains(idx)) {
+      throw PersistenceException('data_app/files_user/data_$username.json',
           StateError('simulierte korrupte User-Datei'));
     }
     return _users[username];
@@ -373,8 +370,7 @@ class FakeUserManager implements UserManager {
   Future<void> saveUserdata(String username, UserData data) async {
     saveCount++;
     if (failSaveUsers.contains(username)) {
-      throw PersistenceException(
-          'data_app/files_user/data_$username.json',
+      throw PersistenceException('data_app/files_user/data_$username.json',
           StateError('simulierter Schreibfehler'));
     }
     _users[username] = data;
@@ -469,6 +465,7 @@ class FakePackManager implements PackManager {
   int installCount = 0;
   int uninstallCount = 0;
   int manifestLoadCount = 0;
+  int ensureLayoutCount = 0;
 
   /// Optionaler Fehler, den die nächste [install] wirft (für Fehlerpfad-Tests).
   Object? nextInstallError;
@@ -477,7 +474,16 @@ class FakePackManager implements PackManager {
     Set<String> installed = const {},
     Map<String, String> installedVersions = const {},
     Set<String> updatable = const {},
-    Set<String> available = const {'de_a1', 'en_a1', 'fr_a1', 'es_a1', 'ru_a1', 'el_a1', 'it_a1', 'pt_a1'},
+    Set<String> available = const {
+      'de_a1',
+      'en_a1',
+      'fr_a1',
+      'es_a1',
+      'ru_a1',
+      'el_a1',
+      'it_a1',
+      'pt_a1'
+    },
   })  : installed = Set<String>.of(installed),
         installedVersions = Map<String, String>.of(installedVersions),
         updatable = Set<String>.of(updatable),
@@ -503,6 +509,11 @@ class FakePackManager implements PackManager {
           ),
       ],
     );
+  }
+
+  @override
+  Future<void> ensureDictLayout() async {
+    ensureLayoutCount++;
   }
 
   @override

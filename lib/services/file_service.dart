@@ -6,8 +6,7 @@ import 'dart:typed_data' show ByteData;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
-import '../models/language_registry.dart'
-    show courseCandidateCodes;
+import '../models/language_registry.dart' show courseCandidateCodes;
 
 import 'pack_paths.dart';
 import 'storage_error_bus.dart';
@@ -56,7 +55,7 @@ enum DictLayout {
   auto,
 
   /// Eine Datei pro Eintrag im Level-Ordner:
-  /// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>/<code>_<entry>.json`
+  /// `language_dict/<code>_<category>/<code>_<category>_<level>/<code>_<entry>.json`
   /// (Verben).
   library,
 
@@ -66,7 +65,7 @@ enum DictLayout {
   bundle,
 
   /// Eine Sammeldatei direkt im Kategorie-Ordner:
-  /// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>.json`
+  /// `language_dict/<code>_<category>/<code>_<category>_<level>.json`
   /// mit `{entryKey: eintrag}` (Adjektive).
   categoryFile,
 }
@@ -92,16 +91,17 @@ abstract class FileService {
   /// Ermittelt zur Laufzeit, für welche Sprachcodes im App-Datenverzeichnis
   /// tatsächlich Wörterbücher existieren.
   ///
-  /// Erwartete Struktur (Ticket #87):
-  /// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>/*.json`.
+  /// Erwartete Struktur (Ticket #125):
+  /// `language_dict/<code>_<category>/<code>_<category>_<level>/*.json`.
+  /// Ein Kategorie-Ordner zählt als Nachweis, sobald er mindestens einen
+  /// Level-Ordner mit Wörterbuch-Dateien oder eine Sammeldatei enthält.
   ///
   /// Grundlage für das dynamische Anbieten von Kursen/Muttersprachen: Eine neue
   /// Sprache erscheint automatisch, sobald ihre Dicts vorhanden sind – ohne
   /// den Katalog anzufassen. Leeres Verzeichnis/Fehler → `{}` (Fallback auf
   /// Seeds übernimmt der Aufrufer).
   Future<Set<String>> discoverLanguageDicts();
-  Future<void> updateJsonKey(
-      String relativePath, String key, Object? value);
+  Future<void> updateJsonKey(String relativePath, String key, Object? value);
 
   /// Löscht die Datei unter [relativePath], falls sie existiert. Unterliegt
   /// derselben zentralen Pfad-Containment-Prüfung wie Lesen/Schreiben.
@@ -113,8 +113,8 @@ abstract class FileService {
   /// `verbs`) aus dem App-Datenverzeichnis.
   ///
   /// Der Loader ist format-agnostisch: Gelesen werden ALLE Level-Ordner der
-  /// Kategorie (`language_dict/<code>/<code>_<category>/<code>_<category>_*`)
-  /// UND Sammeldateien direkt im Kategorie-Ordner – siehe [DictLayout].
+  /// Kategorie (`language_dict/<code>_<category>/<code>_<category>_*`) UND
+  /// Sammeldateien direkt im Kategorie-Ordner – siehe [DictLayout].
   /// Schlüssel des Ergebnisses ist der Eintrags-Schlüssel (bei Einzeldateien
   /// der Dateiname ohne Sprachpräfix und ohne `.json`, z. B. `to_be`; bei
   /// Sammeldateien der Objekt-Schlüssel, z. B. `groß`).
@@ -230,7 +230,8 @@ class FileServiceImpl implements FileService {
       if (!_isWithin(canonicalRoot, resolved)) {
         throw PathRejectedException(
           absolutePath,
-          StateError('Aufgelöster Pfad liegt ausserhalb des App-Verzeichnisses'),
+          StateError(
+              'Aufgelöster Pfad liegt ausserhalb des App-Verzeichnisses'),
         );
       }
       return resolved;
@@ -266,8 +267,9 @@ class FileServiceImpl implements FileService {
     // NUR diese nicht-Sprach-Grunddaten aus dem Bundle kopiert. Die Wörterbücher
     // (language_dict/audio/grammar) kommen ausschließlich über nachinstallierbare
     // Sprachpakete (PackManager) und sind deshalb NICHT Teil des Bundles bzw.
-    // dieser Copy-Liste – die Installationspfade unter `language_dict/<lang>/`
-    // werden von install() direkt in den App-Speicher geschrieben.
+    // dieser Copy-Liste – die Installationspfade unter
+    // `language_dict/<lang>_<category>/` werden von install() direkt in den
+    // App-Speicher geschrieben.
     final files = <String>[
       'data_base/base_data.json',
       'data_app/app_data.json',
@@ -332,43 +334,44 @@ class FileServiceImpl implements FileService {
     final result = <String>{};
     await for (final entity in langRoot.list(followLinks: false)) {
       if (entity is! Directory) continue;
-      final code = _lastSegment(entity.path);
+      final parsed = parseCategoryDirName(_lastSegment(entity.path));
+      if (parsed == null) continue;
       // Nur bekannte Kandidaten – verhindert, dass Fremdordner als Sprache
-      // auftauchen.
-      if (!courseCandidateCodes.contains(code)) continue;
-      if (await _hasCategoryDicts(entity, code)) result.add(code);
+      // auftauchen. Altordner der früheren Doppelstruktur (`language_dict/de`)
+      // werden von [parseCategoryDirName] gar nicht erst akzeptiert.
+      if (!courseCandidateCodes.contains(parsed.lang)) continue;
+      if (await _categoryDirHasDicts(entity, parsed.lang, parsed.category)) {
+        result.add(parsed.lang);
+      }
     }
     return result;
   }
 
-  /// true, wenn `language_dict/<code>/` mindestens einen Kategorie-Ordner mit
-  /// mindestens einer Wörterbuch-Datei enthält (Struktur Ticket #87:
-  /// `<code>_<category>/<code>_<category>_<level>/<code>_*.json`).
+  /// true, wenn der Kategorie-Ordner `language_dict/<code>_<category>`/
+  /// mindestens eine Wörterbuch-Datei enthält.
   ///
-  /// Seit Ticket #90 zählt auch eine Sammeldatei direkt im Kategorie-Ordner
-  /// (`<code>_<category>/<code>_<category>_<level>.json`) als Nachweis – sonst
-  /// wäre eine Sprache, deren Daten nur als Sammeldatei vorliegen, unsichtbar.
-  Future<bool> _hasCategoryDicts(Directory languageDir, String code) async {
+  /// Als Nachweis zählen (Ticket #90): Einzeldateien im Level-Ordner
+  /// (`<code>_<category>_<level>/<code>_*.json`) und eine Sammeldatei direkt
+  /// im Kategorie-Ordner (`<code>_<category>_<level>.json`). Die Prüfung ist
+  /// kategorie-agnostisch – neue Gruppen brauchen keine Codeänderung.
+  Future<bool> _categoryDirHasDicts(
+      Directory categoryDir, String code, String category) async {
     final prefix = dictFilePrefix(code);
-    await for (final category in languageDir.list(followLinks: false)) {
-      if (category is! Directory) continue;
-      final categoryName = _lastSegment(category.path);
-      if (!categoryName.startsWith(prefix)) continue;
-      final categoryKey = categoryName.substring(prefix.length);
-      await for (final entry in category.list(followLinks: false)) {
-        final name = _lastSegment(entry.path);
-        if (entry is Directory) {
-          await for (final file in entry.list(followLinks: false)) {
-            if (file is! File || !file.path.endsWith('.json')) continue;
-            if (_lastSegment(file.path).startsWith(prefix)) return true;
-          }
-          continue;
+    final levelPrefix = levelDirPrefix(code, category);
+    await for (final entry in categoryDir.list(followLinks: false)) {
+      final name = _lastSegment(entry.path);
+      if (entry is Directory) {
+        if (!name.startsWith(levelPrefix)) continue;
+        await for (final file in entry.list(followLinks: false)) {
+          if (file is! File || !file.path.endsWith('.json')) continue;
+          if (_lastSegment(file.path).startsWith(prefix)) return true;
         }
-        if (entry is! File || !name.endsWith('.json')) continue;
-        if (!name.startsWith(prefix)) continue;
-        final stem = name.substring(prefix.length, name.length - 5);
-        if (_isCategoryBundleStem(stem, categoryKey)) return true;
+        continue;
       }
+      if (entry is! File || !name.endsWith('.json')) continue;
+      if (!name.startsWith(prefix)) continue;
+      final stem = name.substring(prefix.length, name.length - 5);
+      if (_isCategoryBundleStem(stem, category)) return true;
     }
     return false;
   }
@@ -393,7 +396,8 @@ class FileServiceImpl implements FileService {
       final backup = File('${file.path}.bak');
       if (await backup.exists()) {
         try {
-          final recovered = _decodeJsonObject(relativePath, await backup.readAsString());
+          final recovered =
+              _decodeJsonObject(relativePath, await backup.readAsString());
           log('loadJson: $relativePath aus .bak gerettet');
           // Primärdatei atomar reparieren, OHNE das .bak anzufassen
           // (rotierte saveJson später das unreparierte .bak, wäre die
@@ -428,8 +432,7 @@ class FileServiceImpl implements FileService {
   }
 
   @override
-  Future<void> saveJson(
-      String relativePath, Map<String, dynamic> data) async {
+  Future<void> saveJson(String relativePath, Map<String, dynamic> data) async {
     final target = await _resolveAppPath(relativePath);
     await _writeFileAtomic(target, data, rotateBackup: true);
   }
@@ -447,8 +450,7 @@ class FileServiceImpl implements FileService {
   ///
   /// Fehler werden protokolliert und als [PersistenceException] signalisiert –
   /// niemals still geschluckt.
-  Future<void> _writeFileAtomic(
-      String absolutePath, Map<String, dynamic> data,
+  Future<void> _writeFileAtomic(String absolutePath, Map<String, dynamic> data,
       {required bool rotateBackup}) async {
     const encoder = JsonEncoder.withIndent('  ');
     // TOCTOU-Entschärfung (Ticket #43): Zugriff über den aufgelösten kanonischen
@@ -627,8 +629,7 @@ class FileServiceImpl implements FileService {
   /// Bereits geladene Schlüssel bleiben unangetastet (Vorrang der
   /// Einzeldateien). Ein unlesbares oder falsch geformtes JSON wird geloggt und
   /// übersprungen – fehlende Daten sind kein Fehlerfall.
-  Future<void> _mergeBundleFile(
-      Map<String, dynamic> target, File file) async {
+  Future<void> _mergeBundleFile(Map<String, dynamic> target, File file) async {
     final Map<String, dynamic> content;
     try {
       final decoded = json.decode(await file.readAsString());

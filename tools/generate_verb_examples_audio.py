@@ -119,7 +119,7 @@ def pack_dir(lang: str) -> str:
 
 def verb_json_files(lang: str) -> list[str]:
     """Alle Verb-JSONs eines Packs (Einzeldateien in <lang>_verbs*/)."""
-    base = os.path.join(pack_dir(lang), "language_dict", lang, f"{lang}_verbs")
+    base = os.path.join(pack_dir(lang), "language_dict", f"{lang}_verbs")
     files: list[str] = []
     for root, _dirs, names in os.walk(base):
         for name in sorted(names):

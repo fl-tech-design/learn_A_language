@@ -106,7 +106,14 @@ class _Defaults {
   static const Set<String> dictLanguageCodes = {'de', 'en', 'fr'};
 
   static const List<String> courseCandidateCodes = [
-    'de', 'en', 'fr', 'es', 'ru', 'el', 'it', 'pt',
+    'de',
+    'en',
+    'fr',
+    'es',
+    'ru',
+    'el',
+    'it',
+    'pt',
   ];
 
   static const Map<String, String> flagForCode = {
@@ -228,7 +235,8 @@ String courseLanguageName(String code) => _courseLanguageNames[code] ?? code;
 /// Flagasset zum Sprachcode; unbekannter Code → Standard-Fallback der ersten
 /// UI-Sprache (identisch zum früheren `appLanguages.first.flagAsset`).
 String courseFlagAsset(String code) =>
-    _flagForCode[code] ?? (appLanguages.isNotEmpty ? appLanguages.first.flagAsset : '');
+    _flagForCode[code] ??
+    (appLanguages.isNotEmpty ? appLanguages.first.flagAsset : '');
 
 /// Löst einen Sprachnamen (normalisiert) in einen Sprachcode auf oder `null`.
 String? languageCodeForName(String name) =>
@@ -268,8 +276,8 @@ Map<String, LanguageCourse> buildAvailableCourses([Set<String>? codes]) {
 /// sodass neue Sprachen KEINEN Eintrag hier benötigen – nur die Dateien im
 /// Bundle plus (unvermeidbar) deren `pubspec.yaml`-Asset-Deklaration.
 /// Die erwartete Dict-Dateiliste – Produkt aus [courseCandidateCodes] ×
-/// [verbKeys] in der Struktur aus Ticket #87
-/// (`language_dict/<code>/<code>_verbs/<code>_verbs_a1/<code>_<verb>.json`).
+/// [verbKeys] in der flachen Struktur aus Ticket #125
+/// (`language_dict/<code>_verbs/<code>_verbs_a1/<code>_<verb>.json`).
 ///
 /// Dient als eine Stelle, an der die erwarteten Wörterbuch-Pfade pro Sprache
 /// ablesbar sind (u. a. für Tests). Die Dateien selbst kommen ausschließlich

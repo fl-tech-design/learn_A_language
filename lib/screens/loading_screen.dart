@@ -10,6 +10,7 @@ import '../managers/navigation_state.dart';
 import '../managers/session_manager.dart';
 import '../managers/user_state.dart';
 import '../models/app_models.dart';
+import '../services/pack_manager.dart';
 import '../theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/version_label.dart';
@@ -41,6 +42,14 @@ class _LoadingScreenState extends State<LoadingScreen> {
     final dataState = context.read<DataState>();
     final userState = context.read<UserState>();
     final sessionManager = context.read<SessionManager>();
+    final packManager = context.read<PackManager>();
+
+    // Schritt 0: Sprachdaten-Ablage auf das flache Layout (Ticket #125)
+    // bringen – VOR der Discovery, sonst wären die installierten Kurse beim
+    // ersten Start nach dem Update unsichtbar. Die Migration invalidiert
+    // Alt-Marker und räumt die Altordner auf; Fehler sind dort gekapselt.
+    await packManager.ensureDictLayout();
+    if (!mounted) return;
 
     // Schritt 1: Dateisystem + App-Daten (Asset-Kopien, App/Player-Daten).
     // Unvollständige Kopien (Ticket #42) sind KEIN Abbruchgrund – die App

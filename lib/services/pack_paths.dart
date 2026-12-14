@@ -1,14 +1,19 @@
 /// Pfad-Konventionen der nachinstallierbaren Sprachpakete (Ticket #68) in der
-/// Struktur aus Ticket #87.
+/// flachen Ablage aus Ticket #125.
 ///
-/// Ein Sprachpaket hat genau EINEN Hauptordner pro Sprache
-/// (`language_dict/<lang>/`). Darin liegen die Kategorie-Ordner, darin die
-/// Level-Ordner:
+/// Ein Kategorie-Ordner gehört genau EINER Sprache und EINER Kategorie und
+/// liegt direkt unter `language_dict/`:
 ///
 /// ```
-/// language_dict/de/de_verbs/de_verbs_a1/de_to_be.json          // Einzeldatei
-/// language_dict/de/de_adjectives/de_adjectives_a1.json         // Sammeldatei
+/// language_dict/de_verbs/de_verbs_a1/de_to_be.json          // Einzeldatei
+/// language_dict/de_adjectives/de_adjectives_a1.json         // Sammeldatei
 /// ```
+///
+/// Der frühere redundante Sprachordner (`language_dict/<code>/<code>_<cat>/`)
+/// existiert nicht mehr – er stammte aus der Zeit vor der Kurs-Pack-Struktur
+/// und wurde in Ticket #125 entfernt. Die App kennt deshalb NUR diese flache
+/// Form; alte Installationen werden beim Start invalidiert (siehe
+/// `PackManager.ensureDictLayout`).
 ///
 /// Die Helfer sind kategorie- und level-agnostisch: `verbs`/`a1` sind nur
 /// Parameter. Neue Kategorien (z. B. `sentences`) benötigen deshalb KEINEN
@@ -25,15 +30,12 @@ library;
 /// Wurzel aller Sprachdaten im App-Datenverzeichnis.
 const String dictRoot = 'language_dict';
 
-/// Hauptordner einer Sprache: `language_dict/<code>`.
-String languageDir(String langCode) => '$dictRoot/$langCode';
-
-/// Kategorie-Ordner einer Sprache: `language_dict/<code>/<code>_<category>`.
+/// Kategorie-Ordner einer Sprache: `language_dict/<code>_<category>`.
 String categoryDir(String langCode, String category) =>
-    '${languageDir(langCode)}/${langCode}_$category';
+    '$dictRoot/${langCode}_$category';
 
 /// Level-Ordner einer Kategorie:
-/// `language_dict/<code>/<code>_<category>/<code>_<category>_<level>`.
+/// `language_dict/<code>_<category>/<code>_<category>_<level>`.
 String levelDir(String langCode, String category, String level) =>
     '${categoryDir(langCode, category)}/${langCode}_${category}_$level';
 
@@ -50,8 +52,22 @@ String dictFilePrefix(String langCode) => '${langCode}_';
 String levelDirPrefix(String langCode, String category) =>
     '${langCode}_${category}_';
 
-/// Kategorie-Ordner-Präfix einer Sprache (`<code>_`).
-String categoryDirPrefix(String langCode) => '${langCode}_';
+/// Zerlegt den Namen eines Kategorie-Ordners (`de_verbs`,
+/// `es_reading_texts`) in Sprache und Kategorie.
+///
+/// Der Sprachcode ist der Teil vor dem ERSTEN `_` und muss aus 2–3
+/// Kleinbuchstaben bestehen; Kategorien dürfen selbst `_` enthalten
+/// (`reading_texts`). Liefert `null` für Namen, die dieser Konvention nicht
+/// entsprechen – z. B. den Altordner `de` aus der früheren Doppelstruktur.
+({String lang, String category})? parseCategoryDirName(String name) {
+  final separator = name.indexOf('_');
+  if (separator <= 0) return null;
+  final lang = name.substring(0, separator);
+  if (!RegExp(r'^[a-z]{2,3}$').hasMatch(lang)) return null;
+  final category = name.substring(separator + 1);
+  if (category.isEmpty) return null;
+  return (lang: lang, category: category);
+}
 
 /// Level-Token, die im Dateinamen einer Sammeldatei vorkommen können
 /// (`<code>_<category>_<level>.json`, z. B. `de_adjectives_a1.json`).
@@ -66,7 +82,7 @@ const List<String> dictLevelTokens = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 /// Adjektivdatei) sind der Normalfall und liefern keine Wörter.
 ///
 /// Nomen und Funktionswörter (Ticket #98) liegen in denselben Pack-Strukturen
-/// (`language_dict/<lang>/<lang>_nouns/<lang>_nouns_a1.json` bzw.
+/// (`language_dict/<lang>_nouns/<lang>_nouns_a1.json` bzw.
 /// `…_functions_a1.json`) und werden dadurch automatisch mitgeladen.
 const List<String> dictCategories = [
   'verbs',
@@ -95,4 +111,3 @@ String coursePackId(String langCode, String level) =>
   if (lang.isEmpty || !dictLevelTokens.contains(level)) return null;
   return (lang: lang, level: level);
 }
-

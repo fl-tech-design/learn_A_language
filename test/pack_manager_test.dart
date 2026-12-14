@@ -46,7 +46,7 @@ List<int> validZip(String packId) {
   final level = parsed.level;
   return buildZip({
     'pack.json': utf8.encode(jsonEncode(packJson(packId))),
-    'language_dict/$lang/${lang}_verbs/${lang}_verbs_$level/${lang}_to_be.json':
+    'language_dict/${lang}_verbs/${lang}_verbs_$level/${lang}_to_be.json':
         utf8.encode('{"infinitive":"sein"}'),
     'audio/$lang/verbs/${lang}_audio_to_be/audio_ich_bin_m.mp3':
         utf8.encode('fake-audio'),
@@ -100,8 +100,7 @@ Map<String, dynamic> buildManifest(
   };
 }
 
-MockClient _client(
-    Map<String, List<int>> zips, Map<String, dynamic> manifest) {
+MockClient _client(Map<String, List<int>> zips, Map<String, dynamic> manifest) {
   return MockClient((request) async {
     final url = request.url.toString();
     if (url.contains('/manifest/')) {
@@ -123,8 +122,7 @@ MockClient httpClientFor({
   Map<String, dynamic>? manifest,
   int manifestStatus = 200,
 }) {
-  final effectiveManifest =
-      manifest ??
+  final effectiveManifest = manifest ??
       buildManifest('de_a1',
           sha256: sha256Hex(zipBytes), size: zipBytes.length);
   return MockClient((request) async {
@@ -190,21 +188,21 @@ void main() {
     test('wirft manifestUnavailable bei HTTP-Fehler', () async {
       final manager = PackManagerImpl(
         fileService: fileService,
-        httpClient: httpClientFor(
-            zipBytes: validZip('de_a1'), manifestStatus: 500),
+        httpClient:
+            httpClientFor(zipBytes: validZip('de_a1'), manifestStatus: 500),
       );
 
       expect(
         manager.loadManifest(),
-        throwsA(isA<PackException>().having(
-            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
       );
     });
 
     test('wirft manifestUnavailable bei ungültiger Pack-ID', () async {
       final zip = validZip('de_a1');
-      final manifest = buildManifest('de_a1',
-          sha256: sha256Hex(zip), size: zip.length);
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
       (manifest['packs'] as List).first['id'] = 'de_a9'; // ungültiges Level
       final manager = PackManagerImpl(
         fileService: fileService,
@@ -213,15 +211,15 @@ void main() {
 
       expect(
         manager.loadManifest(),
-        throwsA(isA<PackException>().having(
-            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
       );
     });
 
     test('wirft manifestUnavailable bei doppelter Pack-ID', () async {
       final zip = validZip('de_a1');
-      final manifest = buildManifest('de_a1',
-          sha256: sha256Hex(zip), size: zip.length);
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
       manifest['packs'] = [
         ...(manifest['packs'] as List<dynamic>),
         (manifest['packs'] as List<dynamic>).first,
@@ -233,8 +231,8 @@ void main() {
 
       expect(
         manager.loadManifest(),
-        throwsA(isA<PackException>().having(
-            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
       );
     });
   });
@@ -278,19 +276,18 @@ void main() {
 
       expect(result.entry.id, 'de_a1');
       expect(result.extractedFiles,
-          contains('language_dict/de/de_verbs/de_verbs_a1/de_to_be.json'));
+          contains('language_dict/de_verbs/de_verbs_a1/de_to_be.json'));
       expect(result.extractedFiles,
           contains('audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3'));
 
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+                  '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isTrue);
       expect(await File('${tempDir.path}/pack.json').exists(), isFalse);
 
-      final marker =
-          File('${tempDir.path}/.pack_marker/de_a1.json');
+      final marker = File('${tempDir.path}/.pack_marker/de_a1.json');
       expect(await marker.exists(), isTrue);
       final decoded = json.decode(await marker.readAsString());
       expect(decoded['id'], 'de_a1');
@@ -301,7 +298,8 @@ void main() {
       expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
     });
 
-    test('meldet die Installationsphasen über onProgress in der richtigen Reihenfolge',
+    test(
+        'meldet die Installationsphasen über onProgress in der richtigen Reihenfolge',
         () async {
       final zip = validZip('de_a1');
       final manager = PackManagerImpl(
@@ -328,8 +326,8 @@ void main() {
         buildSignature: '',
       );
       final zip = validZip('de_a1');
-      final manifest = buildManifest('de_a1',
-          sha256: sha256Hex(zip), size: zip.length);
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
       (manifest['packs'] as List).first['min_app_version'] = '1.26.0';
       final manager = PackManagerImpl(
         fileService: fileService,
@@ -342,8 +340,8 @@ void main() {
             .having((e) => e.kind, 'kind', PackErrorKind.appVersionTooLow)
             .having((e) => e.cause, 'cause', '1.26.0')),
       );
-      expect(await manager.installStatus('de_a1'),
-          PackInstallStatus.notInstalled);
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
       expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
     });
 
@@ -378,17 +376,17 @@ void main() {
 
       expect(
         () => manager.install('de_a1'),
-        throwsA(isA<PackException>().having(
-            (e) => e.kind, 'kind', PackErrorKind.checksumMismatch)),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.checksumMismatch)),
       );
 
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+                  '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
-      expect(await manager.installStatus('de_a1'),
-          PackInstallStatus.notInstalled);
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
       expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
     });
 
@@ -412,7 +410,7 @@ void main() {
 
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+                  '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
       expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
@@ -422,7 +420,7 @@ void main() {
       // pack.json sagt "en_a1", installiert wird aber "de_a1".
       final zip = buildZip({
         'pack.json': utf8.encode(jsonEncode(packJson('en_a1'))),
-        'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json': utf8.encode('{}'),
+        'language_dict/de_verbs/de_verbs_a1/de_to_be.json': utf8.encode('{}'),
       });
       final manager = PackManagerImpl(
         fileService: fileService,
@@ -434,8 +432,8 @@ void main() {
         throwsA(isA<PackException>()
             .having((e) => e.kind, 'kind', PackErrorKind.invalidPack)),
       );
-      expect(await manager.installStatus('de_a1'),
-          PackInstallStatus.notInstalled);
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
     });
 
     test('wehrt Pfad-Traversal im ZIP ab (../)', () async {
@@ -465,8 +463,8 @@ void main() {
       );
 
       expect(await manager.installedPacks(), isEmpty);
-      expect(await manager.installStatus('de_a1'),
-          PackInstallStatus.notInstalled);
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
     });
 
     test('uninstall entfernt Marker und die Dateien des Kurses', () async {
@@ -479,12 +477,12 @@ void main() {
 
       await manager.uninstall('de_a1');
 
-      expect(await manager.installStatus('de_a1'),
-          PackInstallStatus.notInstalled);
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
       expect(await manager.installedPacks(), isEmpty);
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+                  '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
       expect(
@@ -505,19 +503,17 @@ void main() {
 
       await manager.uninstall('de_a1');
 
-      expect(await manager.installStatus('de_a1'),
-          PackInstallStatus.notInstalled);
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
     });
 
     test('geteiltes Audio bleibt erhalten, wenn ein anderer Kurs es nutzt',
         () async {
       final zipA1 = validZip('de_a1');
-      const sharedAudio =
-          'audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3';
+      const sharedAudio = 'audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3';
       final zipA2 = buildZip({
         'pack.json': utf8.encode(jsonEncode(packJson('de_a2'))),
-        'language_dict/de/de_adjectives/de_adjectives_a2.json':
-            utf8.encode('{}'),
+        'language_dict/de_adjectives/de_adjectives_a2.json': utf8.encode('{}'),
         sharedAudio: utf8.encode('fake-audio'),
       });
       final zips = {'de_a1': zipA1, 'de_a2': zipA2};
@@ -533,12 +529,12 @@ void main() {
       // Nur die Datei, die ausschliesslich zu de_a1 gehörte, ist entfernt.
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+                  '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isFalse);
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_adjectives/de_adjectives_a2.json')
+                  '${tempDir.path}/language_dict/de_adjectives/de_adjectives_a2.json')
               .exists(),
           isTrue);
       // Gemeinsames Audio bleibt für de_a2 erhalten.
@@ -556,9 +552,10 @@ void main() {
     }
 
     test('liest installierte Versionen aus den Marker-Dateien', () async {
-      await writeMarker('de_a1', {'id': 'de_a1', 'version': '1.2.0'});
+      await writeMarker(
+          'de_a1', {'id': 'de_a1', 'dict_layout': 2, 'version': '1.2.0'});
       // Marker ohne version (z. B. manuell angelegt) wird ausgelassen.
-      await writeMarker('en_a1', {'id': 'en_a1'});
+      await writeMarker('en_a1', {'id': 'en_a1', 'dict_layout': 2});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(zipBytes: validZip('de_a1')),
@@ -570,7 +567,8 @@ void main() {
     test('bietet Update pro Kurs an, wenn die Manifest-Version neuer ist',
         () async {
       final zip = validZip('de_a1');
-      await writeMarker('de_a1', {'id': 'de_a1', 'version': '1.0.0'});
+      await writeMarker(
+          'de_a1', {'id': 'de_a1', 'dict_layout': 2, 'version': '1.0.0'});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(
@@ -585,7 +583,8 @@ void main() {
 
     test('kein Update bei gleicher Version', () async {
       final zip = validZip('de_a1');
-      await writeMarker('de_a1', {'id': 'de_a1', 'version': '1.1.0'});
+      await writeMarker(
+          'de_a1', {'id': 'de_a1', 'dict_layout': 2, 'version': '1.1.0'});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(
@@ -600,7 +599,8 @@ void main() {
 
     test('kein Update, wenn die installierte Version neuer ist', () async {
       final zip = validZip('de_a1');
-      await writeMarker('de_a1', {'id': 'de_a1', 'version': '2.0.0'});
+      await writeMarker(
+          'de_a1', {'id': 'de_a1', 'dict_layout': 2, 'version': '2.0.0'});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(
@@ -615,7 +615,7 @@ void main() {
 
     test('Marker ohne Version gilt als veraltet', () async {
       final zip = validZip('de_a1');
-      await writeMarker('de_a1', {'id': 'de_a1'});
+      await writeMarker('de_a1', {'id': 'de_a1', 'dict_layout': 2});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(zipBytes: zip),
@@ -626,7 +626,8 @@ void main() {
 
     test('ignoriert installierte Kurse ohne Manifest-Eintrag', () async {
       final zip = validZip('de_a1');
-      await writeMarker('de_a1', {'id': 'de_a1', 'version': '1.0.0'});
+      await writeMarker(
+          'de_a1', {'id': 'de_a1', 'dict_layout': 2, 'version': '1.0.0'});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(
@@ -641,7 +642,8 @@ void main() {
     });
 
     test('Netzwerkfehler führt zu leerem Set statt Exception', () async {
-      await writeMarker('de_a1', {'id': 'de_a1', 'version': '1.0.0'});
+      await writeMarker(
+          'de_a1', {'id': 'de_a1', 'dict_layout': 2, 'version': '1.0.0'});
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient:
@@ -654,12 +656,13 @@ void main() {
     test('Update entfernt Altdateien des Kurses, Benutzerdaten bleiben',
         () async {
       // Altlast aus einer früheren Pack-Version (in der alten Dateiliste).
-      const stalePath = 'language_dict/de/de_verbs/de_verbs_a1/de_old.json';
+      const stalePath = 'language_dict/de_verbs/de_verbs_a1/de_old.json';
       final stale = File('${tempDir.path}/$stalePath');
       await stale.parent.create(recursive: true);
       await stale.writeAsString('{}');
       await writeMarker('de_a1', {
         'id': 'de_a1',
+        'dict_layout': 2,
         'version': '1.0.0',
         'files': [stalePath],
       });
@@ -686,20 +689,20 @@ void main() {
       expect(await manager.installedPackVersions(), {'de_a1': '1.1.0'});
       expect(
           await File(
-                  '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json')
+                  '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json')
               .exists(),
           isTrue);
     });
 
     test('fehlerhaftes ZIP lässt das installierte Paket unangetastet',
         () async {
-      const existingPath =
-          'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json';
+      const existingPath = 'language_dict/de_verbs/de_verbs_a1/de_to_be.json';
       final existing = File('${tempDir.path}/$existingPath');
       await existing.parent.create(recursive: true);
       await existing.writeAsString('{"infinitive":"sein"}');
       await writeMarker('de_a1', {
         'id': 'de_a1',
+        'dict_layout': 2,
         'version': '1.0.0',
         'files': [existingPath],
       });
@@ -707,7 +710,7 @@ void main() {
       // pack.json sagt "en_a1", installiert werden soll "de_a1".
       final zip = buildZip({
         'pack.json': utf8.encode(jsonEncode(packJson('en_a1'))),
-        'language_dict/de/de_verbs/de_verbs_a1/de_to_be.json': utf8.encode('{}'),
+        'language_dict/de_verbs/de_verbs_a1/de_to_be.json': utf8.encode('{}'),
       });
       final manager = PackManagerImpl(
         fileService: fileService,
@@ -725,49 +728,87 @@ void main() {
     });
   });
 
-  group('Migration der Sprachpaket-Marker (v1 -> Kurs-Packs)', () {
+  group('Layout-Migration (Ticket #125: flache language_dict-Struktur)', () {
     Future<void> writeMarker(String packId, Map<String, dynamic> data) async {
       final marker = File('${tempDir.path}/.pack_marker/$packId.json');
       await marker.parent.create(recursive: true);
       await marker.writeAsString(jsonEncode(data));
     }
 
-    test('Alt-Marker wird zu Kurs-Markern (kein Re-Download)', () async {
+    test('invalidiert Alt-Marker und entfernt den Altordner', () async {
+      // Alt-Layout: language_dict/de/de_verbs/… plus Marker ohne dict_layout.
       final dict = File(
           '${tempDir.path}/language_dict/de/de_verbs/de_verbs_a1/de_to_be.json');
       await dict.parent.create(recursive: true);
       await dict.writeAsString('{"infinitive":"sein"}');
-      final audio = File(
-          '${tempDir.path}/audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3');
-      await audio.parent.create(recursive: true);
-      await audio.writeAsString('fake');
       await writeMarker('de', {'id': 'de', 'version': '1.4.0'});
+      await writeMarker('de_a1', {'id': 'de_a1', 'version': '1.4.0'});
 
       final manager = PackManagerImpl(
         fileService: fileService,
         httpClient: httpClientFor(zipBytes: validZip('de_a1')),
       );
 
-      expect(await manager.installedPacks(), {'de_a1'});
-      expect(await manager.installedPackVersions(), {'de_a1': '1.4.0'});
-      expect(await File('${tempDir.path}/.pack_marker/de.json').exists(),
-          isFalse);
-      expect(await File('${tempDir.path}/.pack_marker/de_a1.json').exists(),
-          isTrue);
-      // Installierte Version 1.4.0 >= Manifest 1.0.0 -> kein Update-Angebot.
-      expect(await manager.packsWithUpdates(), isEmpty);
-    });
-
-    test('Alt-Marker ohne Daten wird verworfen', () async {
-      await writeMarker('de', {'id': 'de', 'version': '1.4.0'});
-      final manager = PackManagerImpl(
-        fileService: fileService,
-        httpClient: httpClientFor(zipBytes: validZip('de_a1')),
-      );
+      await manager.ensureDictLayout();
 
       expect(await manager.installedPacks(), isEmpty);
-      expect(await File('${tempDir.path}/.pack_marker/de.json').exists(),
+      expect(
+          await manager.installStatus('de_a1'), PackInstallStatus.notInstalled);
+      expect(
+          await File('${tempDir.path}/.pack_marker/de.json').exists(), isFalse);
+      expect(await File('${tempDir.path}/.pack_marker/de_a1.json').exists(),
           isFalse);
+      expect(await Directory('${tempDir.path}/language_dict/de').exists(),
+          isFalse);
+      // Guard-Datei dokumentiert den einmaligen Lauf.
+      expect(
+          await File('${tempDir.path}/.pack_marker/.migrated_dict_layout_v125')
+              .exists(),
+          isTrue);
+      // Zweiter Lauf ist ein No-Op (kein Fehler, keine Änderung).
+      await manager.ensureDictLayout();
+      expect(await manager.installedPacks(), isEmpty);
+    });
+
+    test('lässt aktuelle Marker und die flache Ablage unangetastet', () async {
+      final dict = File(
+          '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json');
+      await dict.parent.create(recursive: true);
+      await dict.writeAsString('{"infinitive":"sein"}');
+      await writeMarker('de_a1', {
+        'id': 'de_a1',
+        'dict_layout': PackManagerImpl.dictLayoutVersion,
+        'version': '1.0.0',
+        'files': ['language_dict/de_verbs/de_verbs_a1/de_to_be.json'],
+      });
+
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: validZip('de_a1')),
+      );
+
+      await manager.ensureDictLayout();
+
+      expect(await manager.installedPacks(), {'de_a1'});
+      expect(await dict.exists(), isTrue);
+      expect(await File('${tempDir.path}/.pack_marker/de_a1.json').exists(),
+          isTrue);
+    });
+
+    test('lässt Ordner mit unbekanntem Inhalt unangetastet', () async {
+      // Weder reiner Sprachcode noch reine Kategorie-Struktur.
+      final keep = File('${tempDir.path}/language_dict/not_a_language/x.json');
+      await keep.parent.create(recursive: true);
+      await keep.writeAsString('{}');
+
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: validZip('de_a1')),
+      );
+
+      await manager.ensureDictLayout();
+
+      expect(await keep.exists(), isTrue);
     });
   });
 
@@ -797,8 +838,7 @@ void main() {
       expect(manifest.version, '1.0.0');
     });
 
-    test('ein ausgefallenes Sprach-Repo blockiert die übrigen nicht',
-        () async {
+    test('ein ausgefallenes Sprach-Repo blockiert die übrigen nicht', () async {
       final zip = validZip('de_a1');
       final manifest =
           buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
@@ -832,8 +872,8 @@ void main() {
 
       expect(
         manager.loadManifest(),
-        throwsA(isA<PackException>().having(
-            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
       );
     });
 
@@ -856,8 +896,8 @@ void main() {
 
     test('abweichende doppelte Pack-ID wirft manifestUnavailable', () async {
       final zip = validZip('de_a1');
-      final a = buildManifest('de_a1',
-          sha256: sha256Hex(zip), size: zip.length);
+      final a =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
       final b = buildManifest('de_a1',
           sha256: sha256Hex(zip), size: zip.length, version: '1.1.0');
       final manager = PackManagerImpl(
@@ -874,18 +914,18 @@ void main() {
 
       expect(
         manager.loadManifest(),
-        throwsA(isA<PackException>().having(
-            (e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
       );
     });
 
     test('install nutzt den Eintrag des passenden Sprach-Repos', () async {
       final zipDe = validZip('de_a1');
       final zipEn = validZip('en_a1');
-      final a = buildManifest('de_a1',
-          sha256: sha256Hex(zipDe), size: zipDe.length);
-      final b = buildManifest('en_a1',
-          sha256: sha256Hex(zipEn), size: zipEn.length);
+      final a =
+          buildManifest('de_a1', sha256: sha256Hex(zipDe), size: zipDe.length);
+      final b =
+          buildManifest('en_a1', sha256: sha256Hex(zipEn), size: zipEn.length);
       final manager = PackManagerImpl(
         fileService: fileService,
         manifestUrls: const [
@@ -911,7 +951,7 @@ void main() {
 
       expect(await manager.installStatus('en_a1'), PackInstallStatus.installed);
       expect(
-          await File('${tempDir.path}/language_dict/en/en_verbs/'
+          await File('${tempDir.path}/language_dict/en_verbs/'
                   'en_verbs_a1/en_to_be.json')
               .exists(),
           isTrue);

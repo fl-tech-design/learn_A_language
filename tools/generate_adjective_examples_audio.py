@@ -78,7 +78,7 @@ def pack_dir(lang: str) -> str:
 
 
 def adjective_file(lang: str) -> str:
-    return os.path.join(pack_dir(lang), "language_dict", lang,
+    return os.path.join(pack_dir(lang), "language_dict",
                         f"{lang}_adjectives", f"{lang}_adjectives_a1.json")
 
 
