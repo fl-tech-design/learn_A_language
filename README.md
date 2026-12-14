@@ -1,6 +1,6 @@
 # Learn A Language
 
-A powerful, **offline** language learning app with **no ads**, optimized for Android and Linux Desktop.
+A powerful, **offline** language learning app with **no ads**, optimized for Android, Linux Desktop and Windows 11.
 
 **[Deutsch](README_de.md) | [Français](README_fr.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md) | [Português](README_pt.md)**
 
@@ -33,7 +33,7 @@ This app **must** be fully functional **without an internet connection** after i
 - **Learning & Game Modes**: Includes a "Turbo" game that specifically quizzes already learned vocabulary to reinforce knowledge.
 - **Local User Management**: Simple registration, login, and management of multiple user profiles directly on the device.
 - **Learning Progress Overview**: A read-only word table per verb category showing the current level of every word with colored level badges (grey = new, green = mastered).
-- **Cross-Platform**: Runs natively and stably on Android and Linux Desktop.
+- **Cross-Platform**: Runs natively and stably on Android, Linux Desktop and Windows 11 (x64).
 
 ## Tech Stack
 
@@ -145,6 +145,31 @@ Fallback only (e.g. release install fails or for debugging):
 > `-r` replaces the app while keeping its data. A "signature mismatch" error
 > means the installed app was signed with a different key — **do not uninstall**
 > (that deletes user data); build the matching build type/keystore instead.
+
+### Windows 11 (Desktop)
+
+**Prerequisites:** Flutter 3.47.9 (stable) and Visual Studio 2022 with the
+workload **"Desktop development with C++"** (MSVC toolchain + Windows 10/11 SDK).
+A Windows release build can only be produced **on Windows** — not on Linux.
+
+1. Install dependencies:
+   flutter pub get
+2. Run from source:
+   flutter run -d windows
+3. Build the release bundle:
+   flutter build windows --release
+
+The bundle is written to `build\windows\x64\runner\Release\` (executable
+`learn_a_language.exe`, the `data\` folder and the required DLLs). Distribute
+**the complete folder** — the EXE alone is not runnable. On machines without the
+VC++ runtime, install the **Microsoft Visual C++ Redistributable (x64)**.
+
+User data (profiles, learning progress, installed language packs, audio) is
+stored in `%USERPROFILE%\Documents\` (resolved via `path_provider`). The working
+directory is irrelevant, so the bundle can be started from any location. If
+Windows redirects "Documents" (e.g. via OneDrive), that redirected folder is
+used automatically. The Windows build shares the same on-disk data layout as the
+Linux build, so language packs install and play identically.
 
 ## License
 

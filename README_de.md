@@ -1,6 +1,6 @@
 # Learn A Language
 
-Eine leistungsstarke, **offline** nutzbare Sprachlern-App **ohne Werbung**, optimiert für Android und Linux Desktop.
+Eine leistungsstarke, **offline** nutzbare Sprachlern-App **ohne Werbung**, optimiert für Android, Linux Desktop und Windows 11.
 
 **[English](README.md) | [Français](README_fr.md) | [Español](README_es.md) | [Русский](README_ru.md) | [Ελληνικά](README_el.md) | [Italiano](README_it.md) | [Português](README_pt.md)**
 
@@ -33,7 +33,7 @@ Diese App **muss** nach der Installation **ohne Internetverbindung** voll funkti
 - **Lern- & Spielmodi**: Inklusive eines "Turbo"-Spiels, das gezielt bereits gelernte Vokabeln abfragt, um das Wissen zu festigen.
 - **Lokale Benutzerverwaltung**: Einfache Registrierung, Login und Verwaltung mehrerer Benutzerprofile direkt auf dem Gerät.
 - **Lernfortschritt-Übersicht**: Eine schreibgeschützte Worttabelle pro Verb-Kategorie mit dem aktuellen Level jedes Wortes und farbigen Level-Badges (grau = neu, grün = gelernt).
-- **Cross-Platform**: Läuft nativ und stabil auf Android und Linux Desktop.
+- **Cross-Platform**: Läuft nativ und stabil auf Android, Linux Desktop und Windows 11 (x64).
 
 ## Technologie-Stack
 
@@ -128,6 +128,34 @@ verwenden.
 > installierte App eine andere Signatur (z. B. eine Release-Version) —
 > Deinstallieren wäre nötig, daher immer den passenden Build-Typ verwenden
 > (Debug → Debug).
+
+### Windows 11 (Desktop)
+
+**Voraussetzungen:** Flutter 3.47.9 (stable) und Visual Studio 2022 mit der
+Workload **„Desktop development with C++“** (MSVC-Toolchain + Windows-10/11-SDK).
+Ein Windows-Release-Build lässt sich **nur unter Windows** erzeugen — nicht unter
+Linux.
+
+1. Abhängigkeiten installieren:
+   flutter pub get
+2. Aus dem Quellcode starten:
+   flutter run -d windows
+3. Release-Bundle bauen:
+   flutter build windows --release
+
+Das Bundle liegt in `build\windows\x64\runner\Release\` (Programm
+`learn_a_language.exe`, der Ordner `data\` und die benötigten DLLs). Es muss
+**der komplette Ordner** weitergegeben werden — die EXE allein ist nicht
+lauffähig. Auf Rechnern ohne VC++-Runtime ist die **Microsoft Visual C++
+Redistributable (x64)** zu installieren.
+
+Benutzerdaten (Profile, Lernfortschritt, installierte Sprachpakete, Audio) liegen
+unter `%USERPROFILE%\Documents\` (aufgelöst über `path_provider`). Das
+Arbeitsverzeichnis ist irrelevant, das Bundle kann also von einem beliebigen Ort
+gestartet werden. Leitet Windows „Dokumente“ um (z. B. via OneDrive), wird
+automatisch dieser Ordner verwendet. Der Windows-Build nutzt dieselbe
+Datenablage-Struktur wie der Linux-Build, Sprachpakete werden also identisch
+installiert und abgespielt.
 
 ## Lizenz
 
