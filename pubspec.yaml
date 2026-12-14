@@ -1,7 +1,7 @@
 name: learn_a_language
 description: A language learning app - Flutter migration from Kivy.
 publish_to: 'none'
-version: 1.31.0+65
+version: 1.32.0+66
 
 environment:
   sdk: '>=3.1.0 <4.0.0'

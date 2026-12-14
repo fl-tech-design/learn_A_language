@@ -203,8 +203,9 @@ void main() {
 
     test('Symlink-Ausbruch wird abgelehnt (Lesen, Schreiben, Löschen)',
         () async {
-      if (Platform.isWindows)
+      if (Platform.isWindows) {
         return; // Link-Erzeugung setzt unter Windows Rechte voraus
+      }
       final outside = await Directory.systemTemp.createTemp('lal_outside_');
       addTearDown(() => outside.delete(recursive: true));
       await Link('${tmpDir.path}/linked').create(outside.path);
@@ -231,8 +232,9 @@ void main() {
     });
     test('Leaf-Symlink: Zugriff über aufgelösten Zielpfad (TOCTOU #43)',
         () async {
-      if (Platform.isWindows)
+      if (Platform.isWindows) {
         return; // Link-Erzeugung setzt unter Windows Rechte voraus
+      }
       // Innerhalb liegendes Ziel – via Symlink im App-Verzeichnis referenziert.
       final internalDir = Directory('${tmpDir.path}/internal');
       await internalDir.create(recursive: true);
