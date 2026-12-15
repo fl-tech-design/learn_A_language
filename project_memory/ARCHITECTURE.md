@@ -1,6 +1,7 @@
 # Architektur (App)
 
-Gilt für Version `1.36.0+74` / Commit `aad3709`. Quellen: Code, nicht README.
+Gilt für den Dart-Code-Stand `aad3709` (Version `1.36.0+74`); seither wurden nur
+Doku-Dateien geändert. Quellen: Code, nicht README.
 
 ## 1. Start und Initialisierung
 

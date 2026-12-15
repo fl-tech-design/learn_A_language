@@ -41,8 +41,8 @@ Nicht duplizieren: Korrekturen laufen unter #135; hier nur als Befund geführt.
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
-- **#142 Projektgedächtnis aufgebaut** – erledigt 15.12.2026 (Doku-Commit
-  `c76e534`, Korrektur-Commit mit Version `1.36.2+76`): `project_memory/` +
+- **#142 Projektgedächtnis aufgebaut** – erledigt 15.12.2026 (Basis-Doku-Commit
+  `c76e534`, danach nur inhaltliche Korrekturen): `project_memory/` +
   `.clinerules/project_context.md`.
 - Flache `language_dict`-Ablage (#125), transaktionale Installation (#127),
   streamender Download (#133), Windows-Plattform (#129), Release-Signierung
