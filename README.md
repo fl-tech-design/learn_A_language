@@ -13,76 +13,118 @@ This app **must** be fully functional **without an internet connection** after i
 
 **Rule:** No dependency may require internet during runtime. Every new feature and dependency **must** comply with this restriction — otherwise it will not be accepted.
 
-> `pubspec.yaml` check (07.12.2026): no hidden online dependencies. The only network library (`http`) is used exclusively for the allowed language-pack download; audio playback uses local files only.
+> `pubspec.yaml` check (15.12.2026): no hidden online dependencies. The only network library (`http`) is used exclusively for the allowed language-pack download; audio playback uses local files only.
 
 ## Current Status
 
 | Component | Value |
 |---|---|
-| Commit-Hash | `95308f9ccc5121eb2e4a8e6172053e98b599018e` (`95308f9`) |
+| Commit-Hash (code state) | `8c225062632c2f414ee488d6bb56be06dc1f6854` (`8c22506`) |
 | Branch | `main` |
-| Date | 26.11.2026 |
+| App version | `1.36.3+77` (`pubspec.yaml`) |
+| Date | 15.12.2026 |
 
-> This section is updated with every relevant change (e.g., before analysis reports) so that the documented code state remains reproducible (Ticket #57).
+> This section is updated with every relevant change (e.g., before analysis reports) so that the documented code state remains reproducible (Ticket #57). The version is maintained exclusively in `pubspec.yaml` (`<version>+<build>`).
 
 ## Key Features
 
 - **100% Offline & Ad-Free**: All data is stored locally on the device. No trackers, no ads, no external dependencies for core functionality.
-- **Spaced Repetition System**: Scientifically grounded learning rhythm with 9 levels (0–8) for optimal memory retention.
+- **Spaced Repetition System**: 9 levels (0–8) with linear repeat intervals of 1–7 days; a word counts as learned from level 8.
 - **Day Streak Logic**: Motivational tracking and display of consecutive learning days.
-- **Learning & Game Modes**: Includes a "Turbo" game that specifically quizzes already learned vocabulary to reinforce knowledge.
-- **Local User Management**: Simple registration, login, and management of multiple user profiles directly on the device.
-- **Learning Progress Overview**: A read-only word table per verb category showing the current level of every word with colored level badges (grey = new, green = mastered).
-- **Cross-Platform**: Runs natively and stably on Android, Linux Desktop and Windows 11 (x64).
+- **Learning Modes**: Per category, new words, due words and already learned words; the session size is selectable (3, 5 or 10 words).
+- **Learning Progress Overview**: A read-only word table per category showing the current level of every word with colored level badges (grey = new, green = mastered).
+- **Game Modes**: A "Turbo" quiz for already learned vocabulary, plus Crossword, Hangman, Fill-in-the-blank and Word Search, each with its own level selection.
+- **Grammar**: Topic list with an optional CEFR level filter and a detail view per topic.
+- **Dialogues**: The course dialogues as a list; every turn is playable as audio.
+- **Reading Texts**: Grouped reading texts with comprehension questions that are evaluated immediately (no progress is stored).
+- **Local User Management**: Registration, login and management of several user profiles directly on the device.
+- **Language Pack Management**: Languages are installed, updated and removed on demand as course ZIPs – no language is preinstalled.
+- **Cross-Platform**: Runs natively on Android, Linux Desktop and Windows 11 (x64).
 
 ## Tech Stack
 
-- **Framework**: Flutter (Dart, SDK >= 3.1.0)
+- **Framework**: Flutter (Dart, SDK >= 3.1.0; the CI builds with Flutter 3.47.9)
 - **State Management**: Provider (ChangeNotifier)
 - **Navigation**: `MaterialApp.routes` route table with `Navigator.pushNamed` (declarative routing)
 - **Data Persistence**: Local JSON storage via path_provider (with automatic asset copy on first launch)
-- **UI/Design**: Bundled fonts (Jura, Boycott, LiberationSerif) and a custom AppTheme for a consistent look and feel.
+- **Audio**: `audioplayers`, playing local files only
+- **Network**: `http` exclusively for language-pack downloads; `archive` unpacks the course ZIPs
+- **Localization**: Flutter l10n (`lib/l10n/app_<lang>.arb`, `generate: true`); UI languages de, en, es, fr, ru, el, it, pt
+- **UI/Design**: Bundled fonts (Jura, Boycott, Cmunobx, LiberationSerif) and a custom AppTheme for a consistent look and feel.
+
+## Supported Platforms
+
+| Platform | Status | Notes |
+|---|---|---|
+| Android | supported | Application ID `io.github.fltechdesign.learn_a_language`; installation via ADB, wireless debugging works on Android 11+ |
+| Linux Desktop | supported | Build needs the GTK 3 and GStreamer development packages listed in the CI workflow |
+| Windows 11 (x64) | supported | A release build can only be produced on Windows; distribute the complete bundle folder |
+
+## Architecture
+
+- **Start-up**: `main.dart` only wires up the services and states; the `LoadingScreen` (route `/`) performs the file-system init, the asset copy, the auto-login and exactly one vocabulary init/migration pass.
+- **State (Provider/ChangeNotifier)**: `DataState` (base/app data, UI language, colours, installed dictionaries), `NavigationState` (word mode, selected category, active course) and `UserState` (active user and progress). Storage problems are broadcast through `StorageErrorBus`.
+- **Services**: `FileService` (JSON I/O, path containment, dictionary layout detection), `UserManager`, `VocabManager`/`VocabQueries` (levels and due dates), `PackManager` (manifests, install/uninstall, recovery), `AudioService`, `GrammarManager`, `DialogueService`, `ReadingService`, `SessionManager` (session restore) and `StorageSpace` (free-space check).
+- **Routing**: `lib/routes.dart` is the single source of truth (`AppRoutes` constants plus the `appRoutes` map); there is deliberately no GoRouter.
+- **Data location**: the app document directory (resolved via `path_provider`) holds `data_base/base_data.json`, `data_app/app_data.json`, the user profiles in `data_app/files_user/data_<user>.json`, the session snapshot `data_app/last_session.json`, plus `language_dict/`, `audio/`, `grammar/` and the pack markers.
+- **Course context**: the target language follows the opened course, not the mother tongue; dictionary lookups and audio use the same course context.
+- **Errors**: I/O problems raise `PersistenceException`/`PathRejectedException` and are shown to the user via `StorageErrorBus`; a defective `app_data.json` is reconstructed on start.
 
 ## Project Structure
 
 The project follows a clean, modular architecture within the `lib/` directory, ensuring maintainability and scalability:
 
+```
 lib/
-├── main.dart            # App entry point
-├── managers/            # Business logic (AppState, User, Vocab, Language)
-├── screens/             # UI views (Loading, Start, Learning, Settings, etc.)
-│   ├── loading_screen.dart            # Splash/loading screen with async init & auto-login
+├── main.dart                          # App entry point (services + Provider wiring)
+├── routes.dart                        # Central route table (AppRoutes + appRoutes)
+├── managers/                          # DataState, NavigationState, UserState and the managers
+│                                      # (user, vocab, vocab_queries, grammar, session)
+├── models/                            # JSON models (app, vocab, grammar, dialogue,
+│                                      # reading, alphabet, language registry)
+├── screens/                           # UI screens and pure-Dart game engines
+│   ├── loading_screen.dart            # Splash/init, asset copy, auto-login, vocabulary migration
 │   ├── start_screen.dart              # Main menu / start page
-│   ├── category_screen.dart           # Sub-category with learning modes (New/Due/Learned)
+│   ├── learning_screen.dart           # Course and category selection
+│   ├── top_category_screen.dart       # Collection list of a top category
 │   ├── collection_screen.dart         # Collection view listing its sub-categories
-│   ├── learning_screen.dart           # Learning category selection
+│   ├── category_screen.dart           # Category with learning modes (New/Due/Learned)
 │   ├── word_screen.dart               # Word flash-cards (display & answer check)
 │   ├── due_word_screen.dart           # Due-word review (spaced repetition)
-│   ├── progress_screen.dart           # Progress overview (read-only collections)
 │   ├── progress_group_screen.dart     # Read-only word table per category with level badges
-│   ├── settings_screen.dart           # Settings (auto-login, words per session, users)
-│   ├── game_choose_screen.dart        # "Choose game" hub
-│   ├── game_screen.dart               # Turbo quiz game (lives, score, timer)
-│   ├── turbo_lv_select_screen.dart    # Turbo difficulty selection
+│   ├── dialogue_screen.dart           # Course dialogues with per-turn audio
+│   ├── reading_screen.dart            # Reading texts with comprehension questions
 │   ├── grammar_screen.dart            # Grammar topic list (optional CEFR level filter)
 │   ├── grammar_detail_screen.dart     # Detail view of a single grammar topic
+│   ├── game_choose_screen.dart        # "Choose game" hub
+│   ├── game_screen.dart               # Turbo quiz (lives, score, timer)
+│   ├── turbo_lv_select_screen.dart    # Turbo difficulty selection
 │   ├── crossword_screen.dart          # Crossword game screen
 │   ├── crossword_lv_select_screen.dart# Crossword difficulty selection
-│   ├── fill_in_screen.dart            # Fill-in-the-blank game (sentences with gaps)
-│   ├── fill_in_lv_select_screen.dart  # Fill-in difficulty selection
 │   ├── hangman_screen.dart            # Hangman game screen
 │   ├── hangman_lv_select_screen.dart  # Hangman difficulty selection
+│   ├── fill_in_screen.dart            # Fill-in-the-blank game (sentences with gaps)
+│   ├── fill_in_lv_select_screen.dart  # Fill-in difficulty selection
 │   ├── word_search_screen.dart        # Word-search puzzle screen
+│   ├── word_search_lv_select_screen.dart  # Word-search difficulty selection
 │   ├── crossword_engine.dart          # Crossword logic (pure Dart, no Flutter)
 │   ├── fill_in_engine.dart            # Fill-in logic (pure Dart, no Flutter)
 │   ├── hangman_engine.dart            # Hangman logic (pure Dart, no Flutter)
-│   └── word_search_engine.dart        # Word-search grid logic (pure Dart, no Flutter)
-├── services/            # Services (e.g. FileService for JSON persistence)
-├── models/              # Data models
-├── widgets/             # Reusable UI components
-├── dialogs/             # Pop-ups and dialogs (Info, Login, GameOver, etc.)
-└── test/                # Unit & widget tests (flutter test)
-├── theme/               # Central color palette and ThemeData
+│   ├── word_search_engine.dart        # Word-search grid logic (pure Dart, no Flutter)
+│   ├── settings_screen.dart           # Settings (auto-login, words per session, users)
+│   └── word_labels.dart               # Label helpers for the word UI
+├── services/                          # FileService, PackManager, AudioService, GrammarManager,
+│                                      # DialogueService, ReadingService, StorageSpace,
+│                                      # StorageErrorBus and the pack path conventions
+├── widgets/                           # Reusable UI components (app_widgets, version_label)
+├── dialogs/                           # Info, login, create/delete user, limit, game-over,
+│                                      # confirm dialogs
+├── theme/                             # Central color palette and ThemeData
+└── l10n/                              # ARB files + generated AppLocalizations
+
+test/                                  # Unit and widget tests (flutter test)
+assets/                                # data_app, data_base, fonts, game_assets, images
+```
 
 ## Getting Started
 
@@ -170,6 +212,58 @@ directory is irrelevant, so the bundle can be started from any location. If
 Windows redirects "Documents" (e.g. via OneDrive), that redirected folder is
 used automatically. The Windows build shares the same on-disk data layout as the
 Linux build, so language packs install and play identically.
+
+## User Management
+
+- Profiles are stored locally in `data_app/files_user/data_<user>.json`; the registered list and the active login live in `data_app/app_data.json`. Nothing leaves the device.
+- Profiles are created, logged in and deleted in the settings; several profiles can coexist on one device.
+- The optional automatic login ("stay logged in") skips the login dialog on start.
+- The mother tongue and the session size (3, 5 or 10 words) are set in the settings as well.
+- Deleting a profile removes its progress file (`data_<user>.json` plus backup). Installed language packs and the app data remain untouched.
+
+## Learning System
+
+- Every vocabulary entry has a level from 0 to 8: 0 = new, 1–7 = in progress with a repeat interval of 1–7 days, 8 and above = learned.
+- A category offers the new words, the due words (spaced repetition) and the learned words; the due list is derived from the level and the stored `review_due` date.
+- The session size (3, 5 or 10 words) is set in the settings and limits how many cards one session shows.
+- The day streak counts consecutive days with learning activity and is displayed on the start page.
+- The progress table per category is read-only and shows every word with its level badge (grey = new, green = learned).
+
+## Game Modes
+
+- **Turbo** quizzes already learned vocabulary only and runs with lives, score and a timer.
+- **Crossword**, **Hangman**, **Fill-in-the-blank** and **Word Search** each have their own difficulty selection and use the vocabulary of the active course.
+- All game logic lives in pure Dart engines (`crossword_engine.dart`, `fill_in_engine.dart`, `hangman_engine.dart`, `word_search_engine.dart`) and is unit-tested without Flutter.
+- **Grammar** is independent of the SRS: a topic list (optionally filtered by CEFR level) opens a detail view.
+- **Dialogues** lists the dialogues of the active course; every turn plays its audio.
+- **Reading texts** works in three steps (groups → texts → text with questions); answers are evaluated immediately and no progress is stored.
+
+## Language Pack Management
+
+- No language is preinstalled (Ticket #68). A language is installed, updated and removed on demand inside the app.
+- Source: one repository per language (`fl-tech-design/learn_A_language_packs_<lang>`). The app loads the manifest `main/manifest/manifest.json` of all course languages in parallel and merges them into a single course catalogue; if one repository is unavailable, only its courses are missing.
+- One course pack per language and level (ID `<lang>_<level>`). A manifest entry carries version, size, SHA-256, release URL and `min_app_version`.
+- Install sequence: `min_app_version` check → free-space check → streaming download → size and SHA-256 verification → extraction. Installation is transactional (staging + backup + journal), and interrupted operations are recovered on the next start.
+- Installed dictionaries use the flat layout `language_dict/<lang>_<category>/…`; audio and grammar files sit next to it.
+- The app compares the manifest version with the installed marker and offers updates per course. Uninstalling is marker-based: files shared with other courses stay, user progress is untouched.
+- After installation the app works completely offline; the pack sources, formats and release process are documented in the `learn_A_language_packs` repository.
+
+## Development and Tests
+
+- Requirements: Flutter SDK (Dart >= 3.1.0); the CI pins Flutter **3.47.9** so that local and CI results match.
+- `flutter pub get` installs the dependencies; localization is generated from `lib/l10n/app_*.arb` (`generate: true` in `pubspec.yaml`, configuration in `l10n.yaml`).
+- `flutter analyze` applies the rules in `analysis_options.yaml` (`flutter_lints` plus project rules).
+- `flutter test` runs the unit and widget tests in `test/`. Services accept injected dependencies (`baseDirOverride`, custom asset/HTTP clients), so the tests need neither device storage nor network.
+- `.github/workflows/ci.yml` runs analyze + tests and builds Linux (release), Android (debug APK — the CI has no keystore) and Windows (release). The Linux job installs GTK 3, CMake/Ninja/Clang and the GStreamer development packages; the Windows job installs `unzip`.
+- `CONTRIBUTING.md` requires a passing `flutter test` before every pull request.
+
+## Release Process
+
+- **Version**: maintained exclusively in `pubspec.yaml` as `<version>+<build>`; the build part is the Android `versionCode` and must never decrease. Gradle takes `versionName`/`versionCode` from Flutter.
+- **Android**: Application ID `io.github.fltechdesign.learn_a_language`. Signing is read from `android/key.properties` (never committed). With it, APK and AAB are signed with the real key; without it a release APK stays debug-signed and an AAB build is rejected. Setup, backups and store notes: [`RELEASE_SIGNING.md`](RELEASE_SIGNING.md).
+- **Builds**: `flutter build apk --release`, `flutter build appbundle --release` (requires `key.properties`), `flutter build linux --release`, `flutter build windows --release` (Windows host only; distribute the complete bundle folder).
+- **Install/update on a device**: prefer the release build with `adb install -r` (keeps user data); see the Wi-Fi section above.
+- **Language packs** are released separately in the per-language repositories, summarised in `learn_A_language_packs`; every pack declares the `min_app_version` it needs.
 
 ## License
 

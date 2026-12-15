@@ -19,15 +19,18 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse |
 
-## 2. Bestätigte Doku-Diskrepanzen (Fehler) – gehören zu #135
+## 2. Doku-Diskrepanzen – für `README.md`/`README_de.md` erledigt (15.12.2026, Ticket #135)
 
-| Befund | Beleg |
-|---|---|
-| „Aktueller Stand“ nennt Commit `95308f9` / 26.11.2026, real `aad3709` / 15.12.2026 | `README.md:22–24`, `README_de.md:22–24` |
-| Strukturbaum nennt `progress_screen.dart` – Datei existiert nicht | `README.md:61`; real: `lib/screens/progress_group_screen.dart` |
-| `reading_screen.dart`, `dialogue_screen.dart`, `top_category_screen.dart` fehlen im Baum; `test/`/`theme/` falsch eingeordnet | `README.md:50–86` |
+| Befund (vorher) | Beleg | Status |
+|---|---|---|
+| „Aktueller Stand“ nannte Commit `95308f9` / 26.11.2026 statt `8c22506` / 15.12.2026; App-Version fehlte | `README.md:18–27`, `README_de.md:18–27` | erledigt 15.12.2026 |
+| Strukturbaum nannte `progress_screen.dart` – Datei existiert nicht | beide READMEs; real: `lib/screens/progress_group_screen.dart` | erledigt |
+| `reading_screen.dart`, `dialogue_screen.dart`, `top_category_screen.dart`, `word_search_lv_select_screen.dart`, `word_labels.dart` fehlten; `test/`/`theme/` falsch eingeordnet | ehemaliger Baum in beiden READMEs | erledigt |
+| EN/DE widersprüchliche Android-Installation (EN Release-first, DE nur Debug-APK) | ehemaliger WLAN-Abschnitt beider READMEs | erledigt |
+| Pflichtabschnitte des Tickets fehlten (Architektur, Benutzerverwaltung, Lernsystem, Spielmodi, Sprachpaketverwaltung, Entwicklung/Tests, Release-Prozess) | Heading-Liste beider READMEs | erledigt |
 
-Nicht duplizieren: Korrekturen laufen unter #135; hier nur als Befund geführt.
+Offen unter #135 (Paket B): die sechs Übersetzungen (`README_fr/es/ru/el/it/pt`,
+Stand 07.12.2026) und die Restprüfung des Packs-Repos.
 
 ## 3. Risiken (nicht bewiesen)
 
