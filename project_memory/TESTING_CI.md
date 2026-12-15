@@ -2,8 +2,9 @@
 
 ## 1. Testsuite
 
-`test/` enthält **52** Testdateien (`flutter test`). Helfer:
-`test/helpers/fakes.dart` (Fake-Services, damit Tests ohne Dateisystem laufen).
+`test/` enthält **55** Testdateien (`flutter test`). Helfer:
+`test/helpers/fakes.dart` (Fake-Services inkl. `FakeNetworkStatus`, damit Tests
+ohne Dateisystem und ohne Netz laufen).
 
 Schwerpunkte (Dateinamen = Thema):
 
@@ -11,10 +12,10 @@ Schwerpunkte (Dateinamen = Thema):
 |---|---|
 | Spiele-Engines | `crossword_engine_test.dart`, `fill_in_engine_test.dart`, `hangman_engine_test.dart`, `game_alphabet_test.dart` |
 | Wortschatz/SRS | `noun_plural_srs_test.dart`, `non_verb_games_exclusion_test.dart`, `due_word_screen_test.dart` |
-| Screens/Widgets | `category_screen_test.dart`, `dialogue_screen_test.dart`, `learning_screen_test.dart`, `loading_screen_test.dart`, `game_screen_test.dart`, `create_user_dialog_test.dart`, `noun_plural_card_test.dart` |
+| Screens/Widgets | `category_screen_test.dart`, `dialogue_screen_test.dart`, `learning_screen_test.dart`, `loading_screen_test.dart`, `game_screen_test.dart`, `create_user_dialog_test.dart`, `noun_plural_card_test.dart`, `word_screen_loading_test.dart` |
 | Daten/Persistenz | `data_state_test.dart`, `app_data_roundtrip_test.dart`, `file_service_test.dart`, `navigation_state_test.dart` |
 | Sprache/Kurse | `language_registry_test.dart`, `course_language_test.dart`, `course_top_categories_test.dart` |
-| Services/Modelle | `audio_service_verb_example_test.dart`, `dialogue_service_test.dart`, `dialogue_models_test.dart`, `grammar_test.dart`, `dict_parser_nouns_functions_test.dart` |
+| Services/Modelle | `audio_service_verb_example_test.dart`, `dialogue_service_test.dart`, `dialogue_models_test.dart`, `grammar_test.dart`, `dict_parser_nouns_functions_test.dart`, `network_status_test.dart`, `pack_manager_test.dart` |
 
 Tests nutzen `baseDirOverride` in `FileServiceImpl` (`file_service.dart:132–135`)
 und injizierbare Asset-Loader, damit kein echtes App-Verzeichnis nötig ist.

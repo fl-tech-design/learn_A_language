@@ -5,6 +5,7 @@ import 'package:learn_a_language/managers/vocab_manager.dart';
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/services/audio_service.dart';
 import 'package:learn_a_language/services/file_service.dart';
+import 'package:learn_a_language/services/network_status.dart';
 import 'package:learn_a_language/services/pack_manager.dart';
 import 'package:learn_a_language/services/pack_paths.dart';
 import 'package:learn_a_language/services/storage_error_bus.dart';
@@ -604,5 +605,23 @@ class FakePackManager implements PackManager {
   Future<void> uninstall(String packId) async {
     uninstallCount++;
     installed.remove(packId);
+  }
+}
+
+/// [NetworkStatus]-Fake für Tests (Ticket #143): liefert ein festes Ergebnis
+/// und zählt die Prüfungen – ohne echte Netzwerk-/DNS-Zugriffe.
+class FakeNetworkStatus implements NetworkStatus {
+  /// Ergebnis jeder Prüfung.
+  final bool online;
+
+  /// Anzahl der bisherigen [isOnline]-Aufrufe.
+  int checks = 0;
+
+  FakeNetworkStatus({this.online = true});
+
+  @override
+  Future<bool> isOnline() async {
+    checks++;
+    return online;
   }
 }

@@ -41,6 +41,10 @@ class _WordScreenState extends State<WordScreen> {
   List<bool> _hasExampleAudio = const [];
   String _lang = 'de';
 
+  /// true, solange die Wortliste geladen wird (Ticket #143). Währenddessen darf
+  /// NICHT „Keine Wörter verfügbar“ erscheinen – das ist kein Leerzustand.
+  bool _loading = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -60,43 +64,57 @@ class _WordScreenState extends State<WordScreen> {
     final dataState = context.read<DataState>();
     final navState = context.read<NavigationState>();
     final uname = dataState.appData.loggedUName;
-    if (uname.isEmpty) return;
+    if (uname.isEmpty) {
+      _loading = false;
+      return;
+    }
     // Kurssprache des geöffneten Kurses (bestimmt Wörter und Audio).
     _lang = navState.resolveActiveLang(context.read<UserState>().userData);
     final mode = navState.wordMode;
     final limit = dataState.appData.wordsPerSession;
-    List<VocabEntry> words;
-    final vq = context.read<VocabQueries>();
-    if (mode == 'new') {
-      final cat = _categoryById(navState.selectedCategoryId);
-      if (cat != null) {
-        words = await vq.getGroupNewWords(uname, cat,
-            langCode: _lang, limit: limit);
+    // Ticket #143: Ladezustand setzen, damit während des Ladens nicht
+    // fälschlich „Keine Wörter verfügbar“ steht (Zuweisung ohne setState –
+    // die anstehende didChangeDependencies-Runde baut ohnehin neu).
+    _loading = true;
+    try {
+      List<VocabEntry> words;
+      final vq = context.read<VocabQueries>();
+      if (mode == 'new') {
+        final cat = _categoryById(navState.selectedCategoryId);
+        if (cat != null) {
+          words = await vq.getGroupNewWords(uname, cat,
+              langCode: _lang, limit: limit);
+        } else {
+          words = await vq.getNewWords(uname, langCode: _lang, limit: limit);
+        }
+        _streak = await vq.getDayStreak(uname);
+      } else if (mode == 'read') {
+        // „Gelesene Wörter": alle schon angeschauten Karten dieser Kategorie.
+        final cat = _categoryById(navState.selectedCategoryId);
+        words = cat != null
+            ? await vq.getGroupReadWords(uname, cat, langCode: _lang)
+            : await vq.getReadWords(uname, langCode: _lang);
       } else {
-        words = await vq.getNewWords(uname, langCode: _lang, limit: limit);
+        // Ordner „Gelernte Wörter": alle auf maxLevel gelernten Karten.
+        final cat = _categoryById(navState.selectedCategoryId);
+        words = cat != null
+            ? await vq.getGroupLearnedWords(uname, cat, langCode: _lang)
+            : await vq.getLearnedWords(uname, langCode: _lang);
       }
-      _streak = await vq.getDayStreak(uname);
-    } else if (mode == 'read') {
-      // „Gelesene Wörter": alle schon angeschauten Karten dieser Kategorie.
-      final cat = _categoryById(navState.selectedCategoryId);
-      words = cat != null
-          ? await vq.getGroupReadWords(uname, cat, langCode: _lang)
-          : await vq.getReadWords(uname, langCode: _lang);
-    } else {
-      // Ordner „Gelernte Wörter": alle auf maxLevel gelernten Karten.
-      final cat = _categoryById(navState.selectedCategoryId);
-      words = cat != null
-          ? await vq.getGroupLearnedWords(uname, cat, langCode: _lang)
-          : await vq.getLearnedWords(uname, langCode: _lang);
-    }
-    if (mounted) {
+      if (!mounted) return;
       setState(() {
         _words = words;
         _index = 0;
         _answerChecked = false;
         _feedback = '';
+        _loading = false;
       });
       _onWordChanged();
+    } finally {
+      // Fehlerfall: Ladezustand beenden, damit der Screen nicht ewig dreht.
+      if (mounted && _loading) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -432,13 +450,29 @@ class _WordScreenState extends State<WordScreen> {
         Expanded(
             child: Padding(
                 padding: const EdgeInsets.all(AppTheme.contentPadding),
-                child: word == null
+                child: _loading
+                    // Ticket #143: Laden ist kein Leerzustand – erst wenn die
+                    // Wortliste geladen ist, darf „Keine Wörter verfügbar“
+                    // erscheinen.
                     ? Center(
-                        child: Text(l10n.noWords,
-                            style: const TextStyle(
-                                fontSize: AppTheme.lblFontSize)))
-                    : _buildWordContent(
-                        word, examples, examplesNative, isNew, isReview))),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(),
+                            const SizedBox(height: 12),
+                            Text('${l10n.loading}…',
+                                style: const TextStyle(
+                                    fontSize: AppTheme.lblFontSize)),
+                          ],
+                        ),
+                      )
+                    : word == null
+                        ? Center(
+                            child: Text(l10n.noWords,
+                                style: const TextStyle(
+                                    fontSize: AppTheme.lblFontSize)))
+                        : _buildWordContent(word, examples, examplesNative,
+                            isNew, isReview))),
         BoxBottom(
             onSettings: () =>
                 Navigator.of(context).pushNamed(AppRoutes.settings),

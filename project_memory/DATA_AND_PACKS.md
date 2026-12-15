@@ -81,6 +81,18 @@ Standards-/Tooling-Repo **ohne Sprachdaten** (Ticket #108/#126).
 **einem** Kurskatalog zusammengeführt; ein ausgefallenes Repo kostet nur dessen
 Kurse. Ein zentrales Aggregator-Manifest ist nicht nötig.
 
+**Offline-Verhalten (Ticket #143):** Vor jeder Manifest-Abfrage prüft
+`NetworkStatus` (`lib/services/network_status.dart`) die Verbindung – ohne
+Netz wird sofort `manifestUnavailable` geworfen, statt auf den 30-s-Timeout
+(`pack_manager.dart:367`) zu warten. Damit ist die Update-Prüfung offline
+ausgesetzt; Startseite und Install-Buttons bleiben ohne Netz ohne Angebot.
+Die Prüfung nutzt nur `dart:io` (kein Connectivity-Paket): erst lokale
+Schnittstellen (nur Loopback = offline), dann Namensauflösung von
+`raw.githubusercontent.com`; Obergrenze 5 s, Ergebnis-Cache 60 s (online) /
+10 s (offline). Parallele `loadManifest()`-Aufrufe teilen sich EINE Abfrage
+(Single-Flight), sodass die Startseite statt bis zu 32 Anfragen (4 × 8) nur
+einen Batch von 8 auslöst.
+
 **Manifest-Schema v2** (Beispiel `packs_de/manifest/manifest.json`):
 
 ```json

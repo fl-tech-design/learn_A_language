@@ -1,7 +1,7 @@
 # Architektur (App)
 
-Gilt für den Dart-Code-Stand `aad3709` (Version `1.36.0+74`); seither wurden nur
-Doku-Dateien geändert. Quellen: Code, nicht README.
+Gilt für den Dart-Code-Stand Ticket #143 (Version `1.37.1+79`); davor `aad3709`
+(Version `1.36.0+74`). Quellen: Code, nicht README.
 
 ## 1. Start und Initialisierung
 
@@ -43,7 +43,10 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 - `FileService` (`lib/services/file_service.dart`): JSON-I/O, Pfad-Containment
   (`PathRejectedException`), Dict-Loader mit drei Layouts (`DictLayout`, Z. 53–71).
 - `PackManager` (`lib/services/pack_manager.dart`): Manifeste, Installation,
-  Deinstallation, Recovery – Details in `DATA_AND_PACKS.md`.
+  Deinstallation, Recovery – Details in `DATA_AND_PACKS.md`. Vor jeder
+  Manifest-Abfrage prüft der `NetworkStatus` (`lib/services/network_status.dart`,
+  Ticket #143) die Verbindung; ohne Netz wird die Abfrage ausgesetzt
+  (`manifestUnavailable`) statt auf den 30-s-Timeout zu warten.
 - `AudioService` (`lib/services/audio_service.dart`): Details in `AUDIO.md`.
 - `DialogueService`/`ReadingService`: dünne Loader für die Sammeldateien der
   Kategorien `dialogues` bzw. `reading_texts` (`lib/services/dialogue_service.dart`,

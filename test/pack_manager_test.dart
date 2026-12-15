@@ -279,6 +279,78 @@ void main() {
     });
   });
 
+  group('Netzprüfung vor der Manifest-Abfrage (Ticket #143)', () {
+    test('offline: keine HTTP-Anfrage, sofort manifestUnavailable', () async {
+      var requests = 0;
+      final client = MockClient((request) async {
+        requests++;
+        return http.Response('{}', 200);
+      });
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: client,
+        networkStatus: FakeNetworkStatus(online: false),
+      );
+
+      await expectLater(
+        manager.loadManifest(),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+      );
+      expect(requests, 0);
+
+      // Auch install() bricht offline sofort ab – ohne Download-Versuch.
+      await expectLater(
+        manager.install('de_a1'),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+      );
+      expect(requests, 0);
+    });
+
+    test('online: Manifest wird wie bisher geladen', () async {
+      final zip = validZip('de_a1');
+      final network = FakeNetworkStatus();
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: zip),
+        networkStatus: network,
+      );
+
+      final manifest = await manager.loadManifest();
+
+      expect(manifest.packs, hasLength(1));
+      expect(manifest.packs.first.id, 'de_a1');
+      expect(network.checks, 1);
+    });
+
+    test('parallele Aufrufe teilen sich EINEN Manifest-Batch', () async {
+      final zip = validZip('de_a1');
+      var requests = 0;
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
+      final client = MockClient((request) async {
+        requests++;
+        return http.Response(jsonEncode(manifest), 200,
+            headers: {'content-type': 'application/json'});
+      });
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: client,
+        networkStatus: FakeNetworkStatus(),
+      );
+
+      final results =
+          await Future.wait([manager.loadManifest(), manager.loadManifest()]);
+
+      expect(results, hasLength(2));
+      expect(results.first.packs.first.id, 'de_a1');
+      // defaultPackManifestUrls() = 8 Sprach-Repos: genau EIN Batch, obwohl
+      // loadManifest zweimal aufgerufen wurde.
+      expect(requests, 8);
+    });
+  });
+
   group('appVersion / isVersionAtLeast', () {
     test('liefert die aktuelle App-Version aus package_info_plus', () async {
       final manager = PackManagerImpl(

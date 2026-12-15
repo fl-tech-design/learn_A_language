@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../models/language_registry.dart';
 import 'file_service.dart';
+import 'network_status.dart';
 import 'pack_paths.dart';
 import 'storage_space.dart';
 
@@ -228,6 +229,11 @@ abstract class PackManager {
   /// Lädt und parst die Manifeste ALLER Sprach-Repos und führt sie zu einem
   /// Kurskatalog zusammen.
   ///
+  /// Ticket #143: VOR der Abfrage wird die Verbindung geprüft. Ohne Netz wird
+  /// sofort [PackException] (`manifestUnavailable`) geworfen – die App wartet
+  /// offline nicht auf HTTP-Timeouts. Parallele Aufrufer teilen sich EINE
+  /// Abfrage.
+  ///
   /// Ein einzelnes nicht erreichbares Sprach-Repo wird übersprungen (dessen
   /// Kurse fehlen dann); erst wenn kein Manifest verfügbar ist, wird
   /// [PackException] (`manifestUnavailable`) geworfen.
@@ -358,11 +364,19 @@ class PackManagerImpl implements PackManager {
   final FileService _fileService;
   final http.Client _httpClient;
 
+  /// Verbindungsprüfung vor jeder Manifest-Abfrage (Ticket #143).
+  final NetworkStatus _networkStatus;
+
   /// Abfrage des freien Speicherplatzes für die Vorab-Prüfung (Ticket #133).
   final StorageSpace _storageSpace;
 
   /// Manifest-URLs aller Sprach-Repos (eine pro Kurssprache).
   final List<String> manifestUrls;
+
+  /// Laufende Manifest-Abfrage: parallele Aufrufer teilen sich das Ergebnis
+  /// (Ticket #143 – die Startseite fragt Manifest, Updates und
+  /// Muttersprachen-Pflege gleichzeitig ab).
+  Future<PackManifest>? _manifestLoad;
 
   static const Duration manifestTimeout = Duration(seconds: 30);
   static const Duration downloadTimeout = Duration(seconds: 120);
@@ -397,13 +411,40 @@ class PackManagerImpl implements PackManager {
     http.Client? httpClient,
     List<String>? manifestUrls,
     StorageSpace? storageSpace,
+    NetworkStatus? networkStatus,
   })  : _fileService = fileService,
         _httpClient = httpClient ?? http.Client(),
+        _networkStatus = networkStatus ?? NetworkStatusImpl(),
         _storageSpace = storageSpace ?? const PlatformStorageSpace(),
         manifestUrls = manifestUrls ?? defaultPackManifestUrls();
 
+  /// Bündelt parallele Manifest-Abfragen (Ticket #143): Die Startseite fragt
+  /// Manifest, Updates und Muttersprachen-Pflege gleichzeitig ab – alle teilen
+  /// sich jetzt EINEN Batch (8 URLs) statt vier Batches (32 Anfragen).
   @override
-  Future<PackManifest> loadManifest() async {
+  Future<PackManifest> loadManifest() {
+    final running = _manifestLoad;
+    if (running != null) return running;
+    final load = _loadManifestOnce();
+    _manifestLoad = load;
+    load.then<void>((_) => _clearManifestLoad(load),
+        onError: (Object _) => _clearManifestLoad(load));
+    return load;
+  }
+
+  void _clearManifestLoad(Future<PackManifest> load) {
+    if (identical(_manifestLoad, load)) _manifestLoad = null;
+  }
+
+  /// Eigentliche Manifest-Abfrage. Ticket #143: Ist keine Verbindung
+  /// vorhanden, wird KEINE HTTP-Anfrage gestartet – der Aufrufer bekommt
+  /// sofort `manifestUnavailable` statt nach dem 30-s-Timeout.
+  Future<PackManifest> _loadManifestOnce() async {
+    if (!await _networkStatus.isOnline()) {
+      log('pack_manager: offline – Manifest-/Update-Prüfung ausgesetzt');
+      throw PackException(PackErrorKind.manifestUnavailable, '', manifestUrls);
+    }
+
     final manifests = await Future.wait(
         [for (final url in manifestUrls) _fetchManifest(url)]);
 

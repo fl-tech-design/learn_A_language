@@ -25,6 +25,7 @@ prägen – nicht jede Codeänderung.
 | D18 | Testbarkeit über Injektion statt statischer Klassen (`baseDirOverride`, Asset-Loader) | `file_service.dart:128–135`, `test/helpers/fakes.dart` |
 | D19 | Windows als dritte Plattform; Windows-Build nur auf Windows, Verteilung als kompletter Ordner | Ticket #129, `README.md:149–172` |
 | D20 | CI pinnt Flutter **3.47.9** statt `stable` | `.github/workflows/ci.yml:26–32` (Kommentar) |
+| D21 | Offline-Erkennung **vor** Manifest-/Update-Prüfung mit `dart:io`-Bordmitteln (kein Connectivity-Paket); Ergebnis kurz gecacht, Manifest-Abfragen gebündelt | Ticket #143, `network_status.dart`, `pack_manager.dart` (`loadManifest`, `_loadManifestOnce`) |
 
 ## Versionierung
 
