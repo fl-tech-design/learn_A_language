@@ -24,6 +24,7 @@ import 'screens/hangman_screen.dart';
 import 'screens/learning_screen.dart';
 import 'screens/loading_screen.dart';
 import 'screens/progress_group_screen.dart';
+import 'screens/reading_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/start_screen.dart';
 import 'screens/top_category_screen.dart';
@@ -44,6 +45,9 @@ abstract final class AppRoutes {
 
   /// Dialog-Inhalte des aktiven Kurses (Ticket #134).
   static const String dialogue = '/dialogue';
+
+  /// Lesetexte des aktiven Kurses (Ticket #134).
+  static const String reading = '/reading';
   static const String word = '/word';
   static const String dueword = '/dueword';
   static const String gameselect = '/gameselect';
@@ -74,6 +78,7 @@ final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.category: (context) => const CategoryScreen(),
   AppRoutes.collection: (context) => const CollectionScreen(),
   AppRoutes.dialogue: (context) => const DialogueScreen(),
+  AppRoutes.reading: (context) => const ReadingScreen(),
   AppRoutes.word: (context) => const WordScreen(),
   AppRoutes.dueword: (context) => const DueWordScreen(),
   AppRoutes.gameselect: (context) => const TurboLevelSelectScreen(),

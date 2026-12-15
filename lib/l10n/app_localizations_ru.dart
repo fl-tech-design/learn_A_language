@@ -9,6 +9,33 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get btnReadings => 'Тексты для чтения';
+
+  @override
+  String get titPageReadings => 'Тексты для чтения';
+
+  @override
+  String get readingNoContent =>
+      'Тексты для чтения отсутствуют. Проверьте, установлен ли языковой пакет и актуальна ли его версия.';
+
+  @override
+  String get infReadings =>
+      'Читайте короткие тексты на повседневные темы и отвечайте на вопросы на понимание. Каждый ответ проверяется сразу. Тексты доступны без подключения к сети.';
+
+  @override
+  String get readingCorrect => 'Верно';
+
+  @override
+  String readingWrongAnswer(String answer) {
+    return 'Неверно — правильный ответ: $answer';
+  }
+
+  @override
+  String readingResult(int correct, int total) {
+    return '$correct / $total верно';
+  }
+
+  @override
   String get btnDialogues => 'Диалоги';
 
   @override

@@ -9,6 +9,33 @@ class AppLocalizationsEl extends AppLocalizations {
   AppLocalizationsEl([String locale = 'el']) : super(locale);
 
   @override
+  String get btnReadings => 'Κείμενα ανάγνωσης';
+
+  @override
+  String get titPageReadings => 'Κείμενα ανάγνωσης';
+
+  @override
+  String get readingNoContent =>
+      'Δεν υπάρχουν κείμενα ανάγνωσης. Ελέγξτε αν το γλωσσικό πακέτο είναι εγκατεστημένο και ενημερωμένο.';
+
+  @override
+  String get infReadings =>
+      'Διαβάστε σύντομα καθημερινά κείμενα και απαντήστε στις ερωτήσεις κατανόησης. Κάθε απάντηση ελέγχεται αμέσως. Τα κείμενα είναι διαθέσιμα χωρίς σύνδεση.';
+
+  @override
+  String get readingCorrect => 'Σωστό';
+
+  @override
+  String readingWrongAnswer(String answer) {
+    return 'Λάθος – η σωστή απάντηση είναι: $answer';
+  }
+
+  @override
+  String readingResult(int correct, int total) {
+    return '$correct / $total σωστά';
+  }
+
+  @override
   String get btnDialogues => 'Διάλογοι';
 
   @override

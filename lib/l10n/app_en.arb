@@ -1,5 +1,23 @@
 {
   "@@locale": "en",
+  "btnReadings": "Reading texts",
+  "titPageReadings": "Reading texts",
+  "readingNoContent": "No reading texts available. Check whether the language pack is installed and up to date.",
+  "infReadings": "Read short everyday texts and answer the comprehension questions. Each answer is checked immediately. Reading texts are available offline.",
+  "readingCorrect": "Correct",
+  "readingWrongAnswer": "Not correct – the correct answer is: {answer}",
+  "readingResult": "{correct} / {total} correct",
+  "@readingResult": {
+    "placeholders": {
+      "correct": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "@readingWrongAnswer": {
+    "placeholders": {
+      "answer": {"type": "String"}
+    }
+  },
   "btnDialogues": "Dialogues",
   "titPageDialogues": "Dialogues",
   "dialogueNoContent": "No dialogues available. Check whether the language pack is installed and up to date.",

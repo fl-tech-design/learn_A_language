@@ -1,5 +1,12 @@
 {
   "@@locale": "de",
+  "btnReadings": "Lesetexte",
+  "titPageReadings": "Lesetexte",
+  "readingNoContent": "Keine Lesetexte vorhanden. Prüfe, ob das Sprachpaket installiert und aktuell ist.",
+  "infReadings": "Lies kurze Alltagstexte und beantworte die Verständnisfragen. Jede Antwort wird sofort geprüft. Die Lesetexte sind offline verfügbar.",
+  "readingCorrect": "Richtig",
+  "readingWrongAnswer": "Nicht richtig – richtig ist: {answer}",
+  "readingResult": "{correct} / {total} richtig",
   "btnDialogues": "Dialoge",
   "titPageDialogues": "Dialoge",
   "dialogueNoContent": "Keine Dialoge vorhanden. Prüfe, ob das Sprachpaket installiert und aktuell ist.",

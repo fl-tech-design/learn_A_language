@@ -9,6 +9,33 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get btnReadings => 'Textes de lecture';
+
+  @override
+  String get titPageReadings => 'Textes de lecture';
+
+  @override
+  String get readingNoContent =>
+      'Aucun texte de lecture disponible. Vérifie que le paquet de langue est installé et à jour.';
+
+  @override
+  String get infReadings =>
+      'Lis de courts textes du quotidien et réponds aux questions de compréhension. Chaque réponse est vérifiée immédiatement. Les textes sont disponibles hors ligne.';
+
+  @override
+  String get readingCorrect => 'Correct';
+
+  @override
+  String readingWrongAnswer(String answer) {
+    return 'Incorrect – la bonne réponse est : $answer';
+  }
+
+  @override
+  String readingResult(int correct, int total) {
+    return '$correct / $total correctes';
+  }
+
+  @override
   String get btnDialogues => 'Dialogues';
 
   @override

@@ -1,5 +1,12 @@
 {
   "@@locale": "pt",
+  "btnReadings": "Textos de leitura",
+  "titPageReadings": "Textos de leitura",
+  "readingNoContent": "Nenhum texto de leitura disponível. Verifica se o pacote de idioma está instalado e atualizado.",
+  "infReadings": "Lê textos curtos do dia a dia e responde às perguntas de compreensão. Cada resposta é verificada de imediato. Os textos estão disponíveis offline.",
+  "readingCorrect": "Correto",
+  "readingWrongAnswer": "Não está correto – a resposta correta é: {answer}",
+  "readingResult": "{correct} / {total} corretas",
   "btnDialogues": "Diálogos",
   "titPageDialogues": "Diálogos",
   "dialogueNoContent": "Nenhum diálogo disponível. Verifica se o pacote de idioma está instalado e atualizado.",

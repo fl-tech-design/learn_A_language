@@ -110,6 +110,48 @@ abstract class AppLocalizations {
     Locale('ru')
   ];
 
+  /// No description provided for @btnReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading texts'**
+  String get btnReadings;
+
+  /// No description provided for @titPageReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading texts'**
+  String get titPageReadings;
+
+  /// No description provided for @readingNoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading texts available. Check whether the language pack is installed and up to date.'**
+  String get readingNoContent;
+
+  /// No description provided for @infReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Read short everyday texts and answer the comprehension questions. Each answer is checked immediately. Reading texts are available offline.'**
+  String get infReadings;
+
+  /// No description provided for @readingCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get readingCorrect;
+
+  /// No description provided for @readingWrongAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not correct – the correct answer is: {answer}'**
+  String readingWrongAnswer(String answer);
+
+  /// No description provided for @readingResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} / {total} correct'**
+  String readingResult(int correct, int total);
+
   /// No description provided for @btnDialogues.
   ///
   /// In en, this message translates to:

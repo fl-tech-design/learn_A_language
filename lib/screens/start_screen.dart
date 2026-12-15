@@ -945,7 +945,7 @@ class _MyCoursesSection extends StatelessWidget {
   }
 }
 
-/// Course detail view with Lern/Spiele/Grammatik/Dialoge buttons.
+/// Course detail view with Lern/Spiele/Grammatik/Dialoge/Lesetexte buttons.
 /// Buttons are disabled when [hasContent] is false (no words/grammar for this level yet).
 class _CourseDetailView extends StatelessWidget {
   final LanguageCourse course;
@@ -1065,6 +1065,24 @@ class _CourseDetailView extends StatelessWidget {
                     }
                   : null,
               child: Text(l10n.btnDialogues,
+                  style: const TextStyle(fontSize: AppTheme.btnFontSize)),
+            ),
+          ),
+          const SizedBox(height: AppTheme.contentSpacing),
+          SizedBox(
+            height: 50,
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: hasContent
+                  ? () {
+                      context.read<NavigationState>().setActiveCourse(course);
+                      Navigator.of(context).pushNamed(
+                        AppRoutes.reading,
+                        arguments: course.level,
+                      );
+                    }
+                  : null,
+              child: Text(l10n.btnReadings,
                   style: const TextStyle(fontSize: AppTheme.btnFontSize)),
             ),
           ),
