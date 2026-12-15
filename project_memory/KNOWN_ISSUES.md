@@ -2,12 +2,13 @@
 
 Stand: 15.12.2026 (Ticket #142, ergänzt um #124), Doku-Commit `c76e534`; geprüfter Dart-Code
 `aad3709`. Ticket #135 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo,
-`c700fcb8` Packs-Repo), Ticket #124 im Code umgesetzt (Version `1.37.0+78`).
+`c700fcb8` Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen
+(15.12.2026, Version `1.37.0+78`).
 Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135 geschlossen, #124 im Code umgesetzt – Issue-Schließung nach Push)
+## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135 und #124 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -55,7 +56,8 @@ und SHA-256 deckungsgleich mit den Manifesten).
   `test/audio_service_adjective_example_test.dart` + WordScreen-Gruppe
   „Adjektiv-Beispielaudio (Ticket #124)“ (Suite: 504 Tests grün). Kein
   Pack-Release nötig (`min_app_version` bleibt `1.28.0`, Daten ab Pack 1.7.1).
-  GitHub-Issue #124 noch offen, Schließung nach Push.
+  GitHub-Issue #124 am 15.12.2026 geschlossen (Kommentar mit Commit `6f4eb17`,
+  Status Done).
 - **#142 Projektgedächtnis aufgebaut** – erledigt 15.12.2026 (Basis-Doku-Commit
   `c76e534`, danach nur inhaltliche Korrekturen): `project_memory/` +
   `.clinerules/project_context.md`.
