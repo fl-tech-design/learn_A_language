@@ -145,6 +145,7 @@ class FakeFileService implements FileService {
 class FakeAudioService implements AudioService {
   final List<String> calls = [];
   bool hasAdjective = true;
+  bool hasAdjectiveExample = true;
   bool hasVerb = true;
   bool hasNoun = true;
   bool hasNounPlural = true;
@@ -165,6 +166,24 @@ class FakeAudioService implements AudioService {
       {required String langCode, required String lemma}) async {
     calls.add('hasAdj:$langCode:$lemma');
     return hasAdjective;
+  }
+
+  @override
+  Future<void> playAdjectiveExampleAudio(
+      {required String langCode,
+      required String lemma,
+      required int index,
+      double tempo = AudioService.normalTempo}) async {
+    calls.add('adjExample:$langCode:$lemma:$index:$tempo');
+  }
+
+  @override
+  Future<bool> hasAdjectiveExampleAudio(
+      {required String langCode,
+      required String lemma,
+      required int index}) async {
+    calls.add('hasAdjExample:$langCode:$lemma:$index');
+    return hasAdjectiveExample;
   }
 
   @override

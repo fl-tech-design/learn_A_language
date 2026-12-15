@@ -23,6 +23,11 @@ import 'file_service.dart';
 /// [playAdjective]/[hasAdjectiveAudio] – eigener Ladepfad (Kategorie
 /// `adjectives`), gleiche Zufalls-/Fallback-Logik wie bei Verben.
 ///
+/// **Adjektiv-Beispielsätze (Ticket #124):** Jeder Adjektiv-Eintrag führt
+/// optional `examples_audio` (`{male: [pfad, …], female: [pfad, …]}`, Index =
+/// `examples`-Index). [playAdjectiveExampleAudio] / [hasAdjectiveExampleAudio]
+/// adressieren ihn über das Lemma (Map-Schlüssel der Kategorie `adjectives`).
+///
 /// **Nomen und Funktionswörter (Ticket #106):** Sammeldateien mit
 /// `entries[]`; jeder Eintrag führt eine sprachunabhängige `id` sowie
 /// `audio` (`{male, female}`) und optional `plural_audio` /
@@ -218,7 +223,50 @@ class AudioService {
     return (path('male'), path('female'));
   }
 
-  /// Lädt einen Eintrag der Kategorie `nouns`/`functions` über seine
+  /// True, wenn für Beispielsatz [index] des Adjektivs [lemma] in [langCode]
+  /// Audio existiert (Ticket #124).
+  Future<bool> hasAdjectiveExampleAudio(
+      {required String langCode,
+      required String lemma,
+      required int index}) async {
+    final (m, f) = await _adjectiveExamplePaths(langCode, lemma, index);
+    return m.isNotEmpty || f.isNotEmpty;
+  }
+
+  /// Spielt Beispielsatz [index] eines Adjektivs ab (Ticket #124); Stimme
+  /// zufällig m/f mit Fallback, fehlende Datei = Stille.
+  Future<void> playAdjectiveExampleAudio(
+      {required String langCode,
+      required String lemma,
+      required int index,
+      double tempo = normalTempo}) async {
+    final (m, f) = await _adjectiveExamplePaths(langCode, lemma, index);
+    await _playOneOf(m, f, tempo);
+  }
+
+  /// Stimmen-Pfade eines Adjektiv-Beispielsatzes (`examples_audio.male[index]`
+  /// / `.female[index]`); '' = keine Datei. Adjektive werden – anders als
+  /// Nomen/Funktionswörter – über ihr Lemma adressiert (Map-Schlüssel).
+  Future<(String, String)> _adjectiveExamplePaths(
+      String lang, String lemma, int index) async {
+    if (lemma.isEmpty) return ('', '');
+    final dict = await _dictFor(lang, 'adjectives');
+    final entry = dict[lemma];
+    if (entry is! Map) return ('', '');
+    final examples = entry['examples_audio'];
+    if (examples is! Map) return ('', '');
+    String at(String voice) {
+      final list = examples[voice];
+      if (list is List && index >= 0 && index < list.length) {
+        final p = list[index];
+        if (p is String) return p;
+      }
+      return '';
+    }
+
+    return (at('male'), at('female'));
+  }
+
   /// sprachunabhängige `id` (Ticket #106). Diese Kategorien liegen als
   /// Sammeldatei mit `entries[]` vor – nicht als `{key: eintrag}`-Map.
   Future<Map<String, dynamic>> _entryById(

@@ -253,8 +253,9 @@ class _WordScreenState extends State<WordScreen> {
   }
 
   /// Prüft nach einem Wortwechsel, ob Plural- bzw. Beispielsatz-Audio
-  /// existiert (Ticket #106). Adjektive bleiben ohne Zusatz-Buttons; Verben
-  /// erhalten den Beispielsatz-Button aus `examples_audio` (Ticket #115).
+  /// existiert (Ticket #106). Adjektive erhalten Beispielsatz-Audio über ihr
+  /// Lemma (Ticket #124); Verben erhalten den Beispielsatz-Button aus
+  /// `examples_audio` (Ticket #115).
   Future<void> _refreshAuxAudio(AudioService audio, VocabEntry word) async {
     final category = _audioCategory(word.key);
     final id = _audioEntryId(word.key);
@@ -269,6 +270,15 @@ class _WordScreenState extends State<WordScreen> {
             ? false
             : await audio.hasExampleAudio(
                 langCode: _lang, category: category, id: id, index: i));
+      }
+    } else if (isAdjectiveKey(word.key)) {
+      // Adjektive (Ticket #124): Adressierung über das Lemma, Index =
+      // `examples`-Index der Adjektiv-Sammeldatei.
+      for (var i = 0; i < word.examples.length; i++) {
+        examples.add(word.examples[i].isEmpty
+            ? false
+            : await audio.hasAdjectiveExampleAudio(
+                langCode: _lang, lemma: word.word, index: i));
       }
     } else if (!isNonConjugationKey(word.key)) {
       // Verben (Ticket #115): je Karte ist nur Satz-Slot 0 belegt; die
@@ -355,7 +365,8 @@ class _WordScreenState extends State<WordScreen> {
   }
 
   /// Spielt Beispielsatz [index] des aktuellen Eintrags (Ticket #106) bzw.
-  /// den Verb-Beispielsatz der Karte ab (Ticket #115, nur Index 0).
+  /// den Verb-Beispielsatz der Karte ab (Ticket #115, nur Index 0). Adjektive
+  /// werden über ihr Lemma adressiert (Ticket #124).
   void _playExample(int index) {
     final audio = _audio;
     final w = _currentWord;
@@ -365,6 +376,11 @@ class _WordScreenState extends State<WordScreen> {
     if (category != null && id != null) {
       unawaited(audio.playExampleAudio(
           langCode: _lang, category: category, id: id, index: index));
+      return;
+    }
+    if (isAdjectiveKey(w.key)) {
+      unawaited(audio.playAdjectiveExampleAudio(
+          langCode: _lang, lemma: w.word, index: index));
       return;
     }
     if (index != 0 || isNonConjugationKey(w.key)) return;

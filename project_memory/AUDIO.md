@@ -21,6 +21,7 @@ Tempi: `normalTempo = 0.98`, `slowTempo = 0.65` (Z. 47, 51; Tickets #32/#62).
 | Verben | `audio` | Array aus **2** Listen (0 = m, 1 = f), je 6 Einträge in Konjugationsreihenfolge, parallel zu `translations` | `playVerb`/`hasVerbAudio` (`_bothPaths`, Z. 107–119) |
 | Verben | `examples_audio` (optional, Ticket #115) | `{male: [pfad…], female: [pfad…]}`, Index = Person 0..5 | `playVerbExampleAudio`/`hasVerbExampleAudio` |
 | Adjektive (Ticket #90) | `audio` | Map `{male, female}` (je 1 Pfad) | `playAdjective`/`hasAdjectiveAudio` |
+| Adjektive (Ticket #124) | `examples_audio` | `{male: [pfad…], female: [pfad…]}`, Index = `examples`-Index (fr nur `female`) | `playAdjectiveExampleAudio`/`hasAdjectiveExampleAudio` (Lemma-Lookup) |
 | Nomen/Funktionswörter (Ticket #106) | `audio`, optional `plural_audio`, `examples_audio` | Map bzw. `{male:[…],female:[…]}`; Eintrag über sprachunabhängige `id` | `playNoun`, `playNounPlural`, `playFunction`, `playExampleAudio` … |
 
 Alle Einträge zusammen: Klassenkommentar `audio_service.dart:9–35`.

@@ -14,11 +14,13 @@ import 'package:learn_a_language/widgets/app_widgets.dart';
 
 import 'helpers/fakes.dart';
 
-VocabEntry _entry(String key, String word, String translation) => VocabEntry(
+VocabEntry _entry(String key, String word, String translation,
+        {List<String> examples = const ['Beispiel.']}) =>
+    VocabEntry(
       key: key,
       word: word,
       translation: translation,
-      examples: const ['Beispiel.'],
+      examples: examples,
       examplesNative: const ['Example.'],
     );
 
@@ -154,6 +156,61 @@ void main() {
           await audio.hasAdjectiveAudio(langCode: 'de', lemma: 'klein'), isFalse);
       expect(
           await audio.hasAdjectiveAudio(langCode: 'en', lemma: 'groß'), isFalse);
+    });
+  });
+
+  group('Adjektiv-Beispielaudio (Ticket #124)', () {
+    testWidgets('Je Beispielsatz ein Button, Abspielen über das Lemma',
+        (tester) async {
+      final audio = FakeAudioService();
+      await _pumpWordScreen(tester,
+          words: [
+            _entry('adj_size_01', 'groß', 'big',
+                examples: ['Das Haus ist groß.', 'Mein Bruder ist sehr groß.']),
+          ],
+          categoryId: 'adj_size',
+          audio: audio);
+
+      expect(audio.calls, contains('hasAdjExample:de:groß:0'));
+      expect(audio.calls, contains('hasAdjExample:de:groß:1'));
+      expect(find.byKey(const Key('exampleAudio0')), findsOneWidget);
+      expect(find.byKey(const Key('exampleAudio1')), findsOneWidget);
+
+      audio.calls.clear();
+      await tester.tap(find.byKey(const Key('exampleAudio1')));
+      await tester.pump();
+      expect(
+          audio.calls,
+          contains(
+              'adjExample:de:groß:1:${AudioService.normalTempo}'));
+      // Kein Nomen-/Funktionswort- oder Verb-Pfad für Adjektive.
+      expect(audio.calls.any((c) => c.startsWith('example:')), isFalse);
+      expect(audio.calls.any((c) => c.startsWith('verbExample:')), isFalse);
+    });
+
+    testWidgets('Ohne examples_audio erscheint kein Button', (tester) async {
+      final audio = FakeAudioService()..hasAdjectiveExample = false;
+      await _pumpWordScreen(tester,
+          words: [_entry('adj_size_01', 'groß', 'big')],
+          categoryId: 'adj_size',
+          audio: audio);
+
+      expect(audio.calls, contains('hasAdjExample:de:groß:0'));
+      expect(find.byType(PlaybackButtons), findsOneWidget);
+      expect(find.byKey(const Key('exampleAudio0')), findsNothing);
+    });
+
+    testWidgets('Auto-Play spielt kein Beispiel-Audio', (tester) async {
+      final audio = FakeAudioService();
+      await _pumpWordScreen(tester,
+          words: [_entry('adj_size_01', 'groß', 'big')],
+          categoryId: 'adj_size',
+          audio: audio);
+
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(audio.calls, contains('adj:de:groß:${AudioService.normalTempo}'));
+      expect(audio.calls.any((c) => c.startsWith('adjExample:')), isFalse);
     });
   });
 }

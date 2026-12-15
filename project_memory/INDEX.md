@@ -2,9 +2,10 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 15.12.2026 (Ticket #142), eingeführt mit dem Doku-Commit
-`c76e534`. Geprüfter Dart-Code: `aad3709` – letzter Commit mit
-Quellcode-Änderungen (seither nur Doku). App-Version: `1.36.3+77` laut
+**Stand dieser Doku:** 15.12.2026 (Tickets #142/#124), eingeführt mit dem
+Doku-Commit `c76e534`. Geprüfter Dart-Code: Arbeitsstand Ticket #124
+(15.12.2026; `lib/services/audio_service.dart`, `lib/screens/word_screen.dart`);
+davor `aad3709`. App-Version: `1.37.0+78` laut
 `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`). Bei größeren
 Änderungen wird dieser Kopf aktualisiert.
 

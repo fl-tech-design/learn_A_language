@@ -1,12 +1,13 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 15.12.2026 (Ticket #142), Doku-Commit `c76e534`; geprüfter Dart-Code
+Stand: 15.12.2026 (Ticket #142, ergänzt um #124), Doku-Commit `c76e534`; geprüfter Dart-Code
 `aad3709`. Ticket #135 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo,
-`c700fcb8` Packs-Repo). Unterscheidung: **Fehler** (belegt),
+`c700fcb8` Packs-Repo), Ticket #124 im Code umgesetzt (Version `1.37.0+78`).
+Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135 geschlossen, #124 im Code umgesetzt – Issue-Schließung nach Push)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -14,7 +15,6 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
 | #136 | Deutsche lokale Sprachausgabe für Cline in VS Code (WSL Ubuntu) |
-| #124 | Adjektiv-Beispielsatz-Audio im WordScreen abspielen (Folge von #119) |
 | #112 | Schriftarten auf native Schriftarten umschalten |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse |
@@ -48,6 +48,14 @@ und SHA-256 deckungsgleich mit den Manifesten).
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
+- **#124 Adjektiv-Beispielsatz-Audio** – im Code umgesetzt 15.12.2026 (Version
+  `1.37.0+78`): `AudioService.hasAdjectiveExampleAudio` /
+  `playAdjectiveExampleAudio` (Lemma-Lookup, Index = `examples`-Index),
+  WordScreen-Buttons `Key('exampleAudio<i>')` auch für Adjektive; Tests
+  `test/audio_service_adjective_example_test.dart` + WordScreen-Gruppe
+  „Adjektiv-Beispielaudio (Ticket #124)“ (Suite: 504 Tests grün). Kein
+  Pack-Release nötig (`min_app_version` bleibt `1.28.0`, Daten ab Pack 1.7.1).
+  GitHub-Issue #124 noch offen, Schließung nach Push.
 - **#142 Projektgedächtnis aufgebaut** – erledigt 15.12.2026 (Basis-Doku-Commit
   `c76e534`, danach nur inhaltliche Korrekturen): `project_memory/` +
   `.clinerules/project_context.md`.
