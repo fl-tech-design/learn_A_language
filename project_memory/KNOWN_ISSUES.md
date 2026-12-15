@@ -7,11 +7,14 @@ Stand: 15.12.2026 (Ticket #143, davor #142/#124), geprüfter Dart-Code `a14fd25`
 (15.12.2026, Version `1.37.0+78`). Ticket #143 am 15.12.2026 abgeschlossen
 (Commit `a14fd25`, Version `1.37.1+79`, Issue geschlossen); das dort
 dokumentierte Restrisiko ist als **#144** offen (bewusst zurückgestellt).
+Ticket #136 (deutsche Sprachausgabe für Cline) am 15.12.2026 abgeschlossen
+und Issue geschlossen – reines Tooling ausserhalb des App-Repos, kein
+App-Code und kein Versionsbump betroffen.
 Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135, #124 und #143 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135, #124, #143 und #136 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -19,7 +22,6 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
-| #136 | Deutsche lokale Sprachausgabe für Cline in VS Code (WSL Ubuntu) |
 | #112 | Schriftarten auf native Schriftarten umschalten |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse |
@@ -53,6 +55,17 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | Manifest-Abfragen können auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host) – die Netzprüfung aus #143 fängt nur „kein Netz“ ab, nicht „Netz ohne Antwort“; offen als **#144** | `pack_manager.dart` (`manifestTimeout`, `_fetchManifest`), `network_status.dart` |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
+
+- **#136 Deutsche Sprachausgabe für Cline** – erledigt 15.12.2026 (Issue
+  geschlossen). Lösung liegt **ausserhalb** des App-Repos im Workspace:
+  `Project_lAl/cline_voice/` mit `sag.py` (Kokoro-Deutsch, vorgerenderte
+  WAVs), `config.json` (Stimme `victoria`, Meldungstexte) und
+  `watch_sessions.py` (Wächter auf `~/.cline/data/sessions/*/*.json`).
+  Befund: Cline 4.1.28 führt in diesem Setup **keine** Hooks aus (0 Läufe
+  über zwei Sessions, Flags `rules/skills/workflows/plugins/hooks` aktiv,
+  kein Fehler im Extension-Log; `~/Cline/Hooks` liegt nicht in der
+  Suchliste) – deshalb Auslösung durch den Agenten bzw. den Wächter.
+  Kein App-Code, kein Versionsbump (`1.37.1+79` bleibt).
 
 - **#143 Offline-Start ohne 30-s-Wartezeit** – im Code umgesetzt 15.12.2026,
   abgeschlossen mit Commit `a14fd25` (Version `1.37.1+79`), Issue am 15.12.2026
