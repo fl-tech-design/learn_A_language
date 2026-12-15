@@ -5,15 +5,17 @@ Stand: 15.12.2026 (Ticket #143, davor #142/#124), geprüfter Dart-Code `a14fd25`
 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo,
 `c700fcb8` Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen
 (15.12.2026, Version `1.37.0+78`). Ticket #143 am 15.12.2026 abgeschlossen
-(Commit `a14fd25`, Version `1.37.1+79`, Issue geschlossen).
+(Commit `a14fd25`, Version `1.37.1+79`, Issue geschlossen); das dort
+dokumentierte Restrisiko ist als **#144** offen (bewusst zurückgestellt).
 Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135, #124 und #143 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135, #124 und #143 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
+| #144 | Manifest-Abfragen bei «Netz ohne Antwort» härten (Timeout senken, Fail-fast) – Restrisiko aus #143 |
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
@@ -48,7 +50,7 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | README-Drift entsteht erneut, weil der „Aktuelle Stand“-Block manuell gepflegt wird | `README.md:26` |
 | Sprachpakete sind groß (`de_a1` 120,7 MB; `ru_a1` 144,6 MB) – Download/Platz bleibt kritischer Pfad | Manifeste `packs_*` |
 | „Immutable“ Release-Tags sind Policy, keine Plattformgarantie: GitHub-Releases sind technisch mutierbar (`immutable: false`); Überschreiben verhindert nur die Release-Disziplin | Packs-`README.md:385–397`, Release-Metadaten (D8) |
-| Manifest-Abfragen können auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host) – die Netzprüfung aus #143 fängt nur „kein Netz“ ab, nicht „Netz ohne Antwort“ | `pack_manager.dart` (`manifestTimeout`, `_fetchManifest`), `network_status.dart` |
+| Manifest-Abfragen können auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host) – die Netzprüfung aus #143 fängt nur „kein Netz“ ab, nicht „Netz ohne Antwort“; offen als **#144** | `pack_manager.dart` (`manifestTimeout`, `_fetchManifest`), `network_status.dart` |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
