@@ -9,6 +9,20 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get btnDialogues => 'Dialogues';
+
+  @override
+  String get titPageDialogues => 'Dialogues';
+
+  @override
+  String get dialogueNoContent =>
+      'Aucun dialogue disponible. Vérifie que le paquet de langue est installé et à jour.';
+
+  @override
+  String get infDialogues =>
+      'Écoute des conversations du quotidien et lis en même temps. Touche l\'icône du haut-parleur pour écouter une réplique. Les dialogues sont disponibles hors ligne.';
+
+  @override
   String get btnHome => 'Écran d\'accueil';
 
   @override

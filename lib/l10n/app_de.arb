@@ -1,5 +1,9 @@
 {
   "@@locale": "de",
+  "btnDialogues": "Dialoge",
+  "titPageDialogues": "Dialoge",
+  "dialogueNoContent": "Keine Dialoge vorhanden. Prüfe, ob das Sprachpaket installiert und aktuell ist.",
+  "infDialogues": "Höre Alltagsgespräche und lies mit. Tippe auf das Lautsprecher-Symbol, um einen Beitrag abzuspielen. Die Dialoge sind offline verfügbar.",
   "btnHome": "Startseite",
   "allDueDone": "Alle fälligen Wörter bearbeitet!",
   "back": "Zurück",

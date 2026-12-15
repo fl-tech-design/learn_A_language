@@ -110,6 +110,30 @@ abstract class AppLocalizations {
     Locale('ru')
   ];
 
+  /// No description provided for @btnDialogues.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialogues'**
+  String get btnDialogues;
+
+  /// No description provided for @titPageDialogues.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialogues'**
+  String get titPageDialogues;
+
+  /// No description provided for @dialogueNoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'No dialogues available. Check whether the language pack is installed and up to date.'**
+  String get dialogueNoContent;
+
+  /// No description provided for @infDialogues.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to everyday conversations and read along. Tap the speaker icon to play a turn. Dialogues are available offline.'**
+  String get infDialogues;
+
   /// No description provided for @btnHome.
   ///
   /// In en, this message translates to:

@@ -273,6 +273,12 @@ class FakeAudioService implements AudioService {
   }
 
   @override
+  Future<void> playRelativePath(String path,
+      {double tempo = AudioService.normalTempo}) async {
+    calls.add('path:$path:$tempo');
+  }
+
+  @override
   Future<void> stop() async {}
 
   @override

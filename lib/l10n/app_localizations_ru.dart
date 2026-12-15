@@ -9,6 +9,20 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get btnDialogues => 'Диалоги';
+
+  @override
+  String get titPageDialogues => 'Диалоги';
+
+  @override
+  String get dialogueNoContent =>
+      'Диалоги отсутствуют. Проверьте, установлен ли языковой пакет и актуальна ли его версия.';
+
+  @override
+  String get infDialogues =>
+      'Слушайте повседневные разговоры и читайте текст. Нажмите на значок динамика, чтобы воспроизвести реплику. Диалоги доступны без подключения к сети.';
+
+  @override
   String get btnHome => 'Главный экран';
 
   @override

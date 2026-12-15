@@ -9,6 +9,20 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get btnDialogues => 'Dialogues';
+
+  @override
+  String get titPageDialogues => 'Dialogues';
+
+  @override
+  String get dialogueNoContent =>
+      'No dialogues available. Check whether the language pack is installed and up to date.';
+
+  @override
+  String get infDialogues =>
+      'Listen to everyday conversations and read along. Tap the speaker icon to play a turn. Dialogues are available offline.';
+
+  @override
   String get btnHome => 'Start screen';
 
   @override

@@ -14,6 +14,7 @@ import 'managers/vocab_queries.dart';
 import 'managers/user_manager.dart';
 import 'services/file_service.dart';
 import 'services/audio_service.dart';
+import 'services/dialogue_service.dart';
 import 'services/pack_manager.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_widgets.dart';
@@ -40,6 +41,7 @@ void main() {
   final vocabManager = VocabManagerImpl(userManager, fileService);
   final vocabQueries = VocabQueriesImpl(userManager);
   final grammarManager = GrammarManagerImpl(fileService);
+  final dialogueService = DialogueServiceImpl(fileService);
   final sessionManager = SessionManager(fileService, grammarManager);
 
   final dataState = DataState(fileService);
@@ -61,6 +63,7 @@ void main() {
       Provider<UserManager>.value(value: userManager),
       Provider<VocabQueries>.value(value: vocabQueries),
       Provider<GrammarManager>.value(value: grammarManager),
+      Provider<DialogueService>.value(value: dialogueService),
       Provider<AudioService>.value(value: audioService),
       Provider<PackManager>.value(value: packManager),
       Provider<SessionManager>.value(value: sessionManager),

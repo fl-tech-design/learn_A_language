@@ -344,6 +344,26 @@ class AudioService {
     return (at('male'), at('female'));
   }
 
+  /// Spielt eine app-relative Audiodatei direkt ab (Ticket #134: Dialog-Turns).
+  ///
+  /// Anders als die Wort-Methoden gibt es hier keine Stimmwahl – der Pfad
+  /// stammt direkt aus den Dialogdaten (`turns[].audio`, z. B.
+  /// `audio/de/dialogues/de_dialogue_greet_01_turn1_m.mp3`). Ein leerer Pfad
+  /// bedeutet „kein Audio vorhanden" und wird still übergangen.
+  Future<void> playRelativePath(String path,
+      {double tempo = normalTempo}) async {
+    if (path.isEmpty) return;
+    _player ??= AudioPlayer();
+    try {
+      await _player!.setPlaybackRate(tempo);
+    } catch (_) {
+      // Nicht unterstützte Plattform: mit Original-Tempo weiter.
+    }
+    await _player!.stop();
+    final appDir = await _fileService.appDir;
+    await _player!.play(DeviceFileSource('$appDir/$path'));
+  }
+
   /// Spielt eine der beiden Stimmen ab (Zufall + Fallback, Stille statt Fehler).
   Future<void> _playOneOf(String m, String f, double tempo) async {
     final voice = _random.nextInt(2);

@@ -1,5 +1,9 @@
 {
   "@@locale": "fr",
+  "btnDialogues": "Dialogues",
+  "titPageDialogues": "Dialogues",
+  "dialogueNoContent": "Aucun dialogue disponible. Vérifie que le paquet de langue est installé et à jour.",
+  "infDialogues": "Écoute des conversations du quotidien et lis en même temps. Touche l'icône du haut-parleur pour écouter une réplique. Les dialogues sont disponibles hors ligne.",
   "btnHome": "Écran d'accueil",
   "allDueDone": "Tous les mots à réviser sont terminés !",
   "back": "Retour",

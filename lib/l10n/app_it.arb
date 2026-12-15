@@ -1,5 +1,9 @@
 {
   "@@locale": "it",
+  "btnDialogues": "Dialoghi",
+  "titPageDialogues": "Dialoghi",
+  "dialogueNoContent": "Nessun dialogo disponibile. Verifica che il pacchetto linguistico sia installato e aggiornato.",
+  "infDialogues": "Ascolta conversazioni quotidiane e leggi insieme. Tocca l'icona dell'altoparlante per riprodurre un intervento. I dialoghi sono disponibili offline.",
   "btnHome": "Schermata iniziale",
   "allDueDone": "Tutte le parole in scadenza completate!",
   "back": "Indietro",

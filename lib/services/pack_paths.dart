@@ -45,6 +45,17 @@ String dictFile(String langCode, String category, String entryKey,
         {String level = 'a1'}) =>
     '${levelDir(langCode, category, level)}/${langCode}_$entryKey.json';
 
+/// Relative Pfad einer Sammeldatei direkt im Kategorie-Ordner
+/// (`language_dict/<code>_<category>/<code>_<category>_<level>.json`).
+///
+/// Genau die Ablage, die [FileService.loadLanguageDictFromDir] als
+/// `DictLayout.categoryFile` erkennt. Sie wird für Kategorien genutzt, deren
+/// Dokument ein eigenes Schema hat (z. B. `dialogues` mit `entries[]` oder
+/// `reading_texts` mit `groups[]`) und die deshalb level-genau gelesen werden,
+/// statt sie als Wortschatz zu laden.
+String collectionFile(String langCode, String category, {String level = 'a1'}) =>
+    '${categoryDir(langCode, category)}/${langCode}_${category}_$level.json';
+
 /// Datei-Präfix aller Wörterbuch-Dateien einer Sprache (`<code>_`).
 String dictFilePrefix(String langCode) => '${langCode}_';
 

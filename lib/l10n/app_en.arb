@@ -1,5 +1,9 @@
 {
   "@@locale": "en",
+  "btnDialogues": "Dialogues",
+  "titPageDialogues": "Dialogues",
+  "dialogueNoContent": "No dialogues available. Check whether the language pack is installed and up to date.",
+  "infDialogues": "Listen to everyday conversations and read along. Tap the speaker icon to play a turn. Dialogues are available offline.",
   "btnHome": "Start screen",
   "allDueDone": "All due words completed!",
   "back": "Back",

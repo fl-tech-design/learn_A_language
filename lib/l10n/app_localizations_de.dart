@@ -9,6 +9,20 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get btnDialogues => 'Dialoge';
+
+  @override
+  String get titPageDialogues => 'Dialoge';
+
+  @override
+  String get dialogueNoContent =>
+      'Keine Dialoge vorhanden. Prüfe, ob das Sprachpaket installiert und aktuell ist.';
+
+  @override
+  String get infDialogues =>
+      'Höre Alltagsgespräche und lies mit. Tippe auf das Lautsprecher-Symbol, um einen Beitrag abzuspielen. Die Dialoge sind offline verfügbar.';
+
+  @override
   String get btnHome => 'Startseite';
 
   @override

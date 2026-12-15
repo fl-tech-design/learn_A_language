@@ -9,6 +9,20 @@ class AppLocalizationsEl extends AppLocalizations {
   AppLocalizationsEl([String locale = 'el']) : super(locale);
 
   @override
+  String get btnDialogues => 'Διάλογοι';
+
+  @override
+  String get titPageDialogues => 'Διάλογοι';
+
+  @override
+  String get dialogueNoContent =>
+      'Δεν υπάρχουν διάλογοι. Ελέγξτε αν το γλωσσικό πακέτο είναι εγκατεστημένο και ενημερωμένο.';
+
+  @override
+  String get infDialogues =>
+      'Ακούστε καθημερινές συζητήσεις και διαβάστε μαζί. Πατήστε το εικονίδιο του ηχείου για να αναπαράγετε μια φράση. Οι διάλογοι είναι διαθέσιμοι χωρίς σύνδεση.';
+
+  @override
   String get btnHome => 'Αρχική οθόνη';
 
   @override

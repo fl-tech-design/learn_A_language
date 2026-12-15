@@ -1,5 +1,9 @@
 {
   "@@locale": "es",
+  "btnDialogues": "Diálogos",
+  "titPageDialogues": "Diálogos",
+  "dialogueNoContent": "No hay diálogos disponibles. Comprueba si el paquete de idioma está instalado y actualizado.",
+  "infDialogues": "Escucha conversaciones cotidianas y lee al mismo tiempo. Toca el icono del altavoz para reproducir una intervención. Los diálogos están disponibles sin conexión.",
   "btnHome": "Pantalla de inicio",
   "allDueDone": "¡Todas las palabras pendientes completadas!",
   "back": "Atrás",

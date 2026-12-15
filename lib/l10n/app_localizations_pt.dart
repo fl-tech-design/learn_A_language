@@ -9,6 +9,20 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get btnDialogues => 'Diálogos';
+
+  @override
+  String get titPageDialogues => 'Diálogos';
+
+  @override
+  String get dialogueNoContent =>
+      'Nenhum diálogo disponível. Verifica se o pacote de idioma está instalado e atualizado.';
+
+  @override
+  String get infDialogues =>
+      'Ouve conversas do dia a dia e acompanha a leitura. Toca no ícone do altifalante para reproduzir uma intervenção. Os diálogos estão disponíveis offline.';
+
+  @override
   String get btnHome => 'Ecrã inicial';
 
   @override
