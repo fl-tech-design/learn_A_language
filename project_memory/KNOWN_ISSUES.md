@@ -1,20 +1,19 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 15.12.2026 (Ticket #143, davor #142/#124), geprüfter Dart-Code
-Arbeitsstand #143 (Version `1.37.1+79`); davor `aad3709`. Ticket #135 am
+Stand: 15.12.2026 (Ticket #143, davor #142/#124), geprüfter Dart-Code `a14fd25`
+(Version `1.37.1+79`); davor `aad3709`. Ticket #135 am
 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo,
 `c700fcb8` Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen
-(15.12.2026, Version `1.37.0+78`). #143 im Code umgesetzt (Version `1.37.1+79`),
-Issue noch offen.
+(15.12.2026, Version `1.37.0+78`). Ticket #143 am 15.12.2026 abgeschlossen
+(Commit `a14fd25`, Version `1.37.1+79`, Issue geschlossen).
 Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135, #124 und #143 im Code erledigt)
+## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135, #124 und #143 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
-| #143 | Sprachpacks überprüfen: offline 30 s Wartezeit bis Wörter erscheinen (im Code umgesetzt, Issue offen) |
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
@@ -53,8 +52,9 @@ und SHA-256 deckungsgleich mit den Manifesten).
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
-- **#143 Offline-Start ohne 30-s-Wartezeit** – im Code umgesetzt 15.12.2026
-  (Version `1.37.1+79`): neue Verbindungsprüfung `NetworkStatus`
+- **#143 Offline-Start ohne 30-s-Wartezeit** – im Code umgesetzt 15.12.2026,
+  abgeschlossen mit Commit `a14fd25` (Version `1.37.1+79`), Issue am 15.12.2026
+  geschlossen. Neue Verbindungsprüfung `NetworkStatus`
   (`lib/services/network_status.dart`, nur `dart:io`, kein Connectivity-Paket;
   5-s-Obergrenze, Cache 60 s online / 10 s offline). `PackManagerImpl.loadManifest`
   prüft zuerst die Verbindung und wirft offline sofort `manifestUnavailable`
