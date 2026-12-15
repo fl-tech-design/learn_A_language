@@ -1,0 +1,92 @@
+# Architektur (App)
+
+Gilt für Version `1.36.0+74` / Commit `aad3709`. Quellen: Code, nicht README.
+
+## 1. Start und Initialisierung
+
+- `lib/main.dart:33–79` `main()`: nur `WidgetsFlutterBinding.ensureInitialized()`,
+  Immersive-Mode und Instanziierung der Services/States; `runApp` läuft sofort.
+- Schwere Arbeit macht der `LoadingScreen` (Route `/`): Dateisystem-Init,
+  Asset-Kopie, Auto-Login, genau **ein** Vocab-Init-/Migrationslauf
+  (`lib/screens/loading_screen.dart`, Kommentar in `main.dart:24–32`).
+- `DataState.initialize()` (`lib/managers/data_state.dart:65–71`): erst
+  Sprach-Config (`loadLanguageConfig`), dann `FileService.initialize()`
+  (Asset-Kopie), dann `_discoverDictLanguages()`, dann `loadAppData()`.
+
+## 2. State Management (Provider + ChangeNotifier)
+
+Registriert in `main.dart:62–78` (`MultiProvider`):
+
+| Typ | Datei | Aufgabe |
+|---|---|---|
+| `DataState` | `lib/managers/data_state.dart` | `base_data.json`/`app_data.json`, Sprache (`currLang`), Farben, installierte Dicts |
+| `NavigationState` | `lib/managers/navigation_state.dart` | `wordMode`, `statsVersion`, `selectedCategoryId`, aktiver Kurs (`activeCourseId`/`activeLangCode`) |
+| `UserState` | `lib/managers/user_state.dart` | aktiver `UserData`, Fortschritt/Vocab-Operationen |
+| `StorageErrorBus` | `lib/services/storage_error_bus.dart:37` | globaler Kanal für Speicherfehler (SnackBar via `StorageWarningListener`) |
+
+Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
+`GrammarManager`, `DialogueService`, `ReadingService`, `AudioService`,
+`PackManager`, `SessionManager`.
+
+**Kurs-Kontext ist zentral:** Die Zielsprache kommt aus dem geöffneten Kurs
+(`setActiveCourse`), nicht aus der Muttersprache. Fallback-Kette in
+`NavigationState.resolveActiveLang()` (`navigation_state.dart:77–90`, Ticket #74).
+
+## 3. Manager und Services
+
+- `UserManager` (`lib/managers/user_manager.dart`): Benutzer-CRUD, `data_<user>.json`,
+  `recoverAppData()`.
+- `VocabManager`/`VocabQueries` (`vocab_manager.dart`, `vocab_queries.dart`):
+  SRS-Level (`VocabLevel.maxLevel = 8`, `vocab_manager.dart:16`), gelernt ab
+  Level 8; Wiederholungsintervalle linear für 1..7.
+- `FileService` (`lib/services/file_service.dart`): JSON-I/O, Pfad-Containment
+  (`PathRejectedException`), Dict-Loader mit drei Layouts (`DictLayout`, Z. 53–71).
+- `PackManager` (`lib/services/pack_manager.dart`): Manifeste, Installation,
+  Deinstallation, Recovery – Details in `DATA_AND_PACKS.md`.
+- `AudioService` (`lib/services/audio_service.dart`): Details in `AUDIO.md`.
+- `DialogueService`/`ReadingService`: dünne Loader für die Sammeldateien der
+  Kategorien `dialogues` bzw. `reading_texts` (`lib/services/dialogue_service.dart`,
+  `reading_service.dart`).
+- `StorageSpace` (`lib/services/storage_space.dart`): freier Platz via
+  Android-MethodChannel `learn_a_language/storage` (`MainActivity.kt`), `df -kP`
+  (Linux/macOS), PowerShell (Windows); `null` = Prüfung übersprungen.
+
+## 4. Navigation
+
+- Einzige Quelle: `lib/routes.dart` – `AppRoutes.*`-Konstanten + `appRoutes`-Map
+  (Ticket #50). `main.dart:103–104` nutzt nur diese Tabelle, `initialRoute = '/'`.
+- Bewusst **kein** GoRouter/`onGenerateRoute` (offene Option: Ticket #59).
+- Session-Wiederherstellung: `SessionObserver`
+  (`lib/managers/session_manager.dart`, 358 Z.) speichert Routenname +
+  Argumente (`data_app/last_session.json`) und registriert sich in
+  `main.dart:58–60,97`; Wiederaufnahme im `LoadingScreen`.
+- `routeObserver` (`navigation_state.dart:9`) für `RouteAware`-Screens
+  (z. B. Startseite aktualisiert Statistiken nach `pop`).
+
+## 5. Screens und Widgets
+
+- Screens in `lib/screens/` (Map in `routes.dart:74–100`): Loading, Start,
+  Learning, Category, Collection, TopCategory, Word, DueWord, GameChoose, Game,
+  Turbo-Lv-Select, WordSearch(+Select), Crossword(+Select), Hangman(+Select),
+  FillIn(+Select), Grammar(+Detail), ProgressGroup, Settings, Dialogue, Reading.
+- Reine Dart-Logik ohne Flutter: `crossword_engine.dart`, `fill_in_engine.dart`,
+  `hangman_engine.dart`, `word_search_engine.dart`, `word_search_engine`-Umfeld
+  sowie `word_labels.dart` (im selben Ordner, dadurch testbar).
+- Wiederverwendbar: `lib/widgets/app_widgets.dart` (u. a. `StorageWarningListener`),
+  `lib/widgets/version_label.dart`; Dialogs in `lib/dialogs/`.
+- Theme/Farben: `lib/theme/app_theme.dart`, Farben aus `base_data.json`
+  (Fallback in `DataState`, `data_state.dart:30–32,113–118`).
+- l10n: `lib/l10n/app_<lang>.arb` + generierte `app_localizations_*.dart`
+  (`l10n.yaml`, `flutter: generate: true`). UI-Sprachen: de, en, es, fr, ru, el,
+  it, pt (`DataState.appLocale`).
+
+## 6. Lokale Datenspeicherung und Fehlerbehandlung
+
+- Ablage: App-Dokumentverzeichnis (`path_provider`; Tests über
+  `baseDirOverride`, `file_service.dart:132–135`).
+- Fehler: `PersistenceException` / `PathRejectedException`
+  (`file_service.dart:20,38`); Benutzer sehen Meldungen über `StorageErrorBus`
+  (`StorageErrorKind`: u. a. `saveFailed`, `appDataRecovered`,
+  `assetsCopyFailed`).
+- `DataState.loadAppData()` versucht bei defektem `app_data.json` eine
+  Rekonstruktion (`recoverAppData`, `data_state.dart:95–108`).

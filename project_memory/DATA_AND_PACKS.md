@@ -1,0 +1,120 @@
+# Datenstrukturen und Sprachpakete
+
+## 1. Ablage im App-Datenverzeichnis
+
+| Pfad | Inhalt |
+|---|---|
+| `data_base/base_data.json` | `curr_lang`, `colors{color1..3}` (Bundle-Kopie) |
+| `data_app/app_data.json` | Benutzerliste, Login-Status, `words_per_session` |
+| `data_app/files_user/data_<user>.json` | Benutzerdaten inkl. Fortschritt |
+| `data_app/last_session.json` | zuletzt geöffnete Route + Argumente |
+| `language_dict/<lang>_<category>/…` | Wörterbücher (installierte Packs) |
+| `audio/<lang>/<category>/…` | Audiodateien (installierte Packs) |
+| `grammar/grammar_<lang>/…` | Grammatik (installierte Packs) |
+| `.pack_marker/<packId>.json` | Installationsmarker je Kurs-Pack |
+| `.pack_tmp/<packId>/` (+ `staging/`, `txn.json`) | Staging/Journal einer Installation |
+
+Belege: `lib/services/file_service.dart:274–275` (Bundle-Kopien),
+`pack_paths.dart:31–57`, `pack_manager.dart:208–226,374–377,1087`.
+
+Wichtig: **Keine Sprache ist vorinstalliert** (seit Ticket #68) – verfügbar ist
+nur, was installiert wurde (`DataState._discoverDictLanguages`,
+`data_state.dart:24–27,79–84`).
+
+## 2. Wörterbuch-Layouts (`DictLayout`, `file_service.dart:53–71`)
+
+| Layout | Form |
+|---|---|
+| `library` | `language_dict/<lang>_<cat>/<lang>_<cat>_<level>/<lang>_<entry>.json` |
+| `bundle` | `…/<lang>_<cat>_<level>/<lang>_<cat>_<level>.json` (`{entryKey: eintrag}`) |
+| `categoryFile` | `language_dict/<lang>_<cat>/<lang>_<cat>_<level>.json` |
+
+Der Loader `loadLanguageDictFromDir()` erkennt alle drei selbst; Sprachdaten
+müssen bei Formatwechseln **nicht** umgebaut werden (`pack_paths.dart:22–27`).
+
+Geladene Wortschatz-Kategorien (`dictCategories`, `pack_paths.dart:98–103`):
+`verbs`, `adjectives`, `nouns`, `functions`. Nomen/Funktionswörter nutzen
+dieselbe Pack-Struktur (Ticket #98). `dialogues` und `reading_texts` haben
+eigene Schemata und werden levelgenau als Sammeldatei gelesen
+(`collectionFile()`, `pack_paths.dart:49–57`).
+
+Kategorie-Ordner-Konvention: `<lang>_<category>`; Sprache = 2–3 Kleinbuchstaben
+vor dem **ersten** `_` (`parseCategoryDirName`, `pack_paths.dart:66–81`). Der Alt-
+Ordner `language_dict/<lang>/…` existiert nicht mehr (Ticket #125); alte
+Installationen invalidiert `PackManager.ensureDictLayout()`.
+
+## 3. Datenmodelle (`lib/models/`)
+
+- `VocabEntry` (`app_models.dart:5`): `key`, `word`, `translation`, `examples`,
+  `examplesNative`, `level`, `status` (`new`/`seen`), `lastReviewed`,
+  `reviewDue`, optional `plural`, `note`.
+- `UserData` (`app_models.dart:232`): `uName`, `mLang`, `progress`,
+  `learnedLanguages`, `language`, `vocabByLang`
+  (`Map<lang, Map<key, VocabEntry>>`), `dayStreak`, `gameHighscore`,
+  `crosswordBestTimes`, `fillInBestTimes`, `selectedCourses`.
+- `AppData` (`app_models.dart:394`): `registeredUser`, `loggedUName`,
+  `userLoggedIn`, `stayLoggedIn`, `wordsPerSession` (Default 3 in
+  `assets/data_app/app_data.json`).
+- `LanguageCourse` (`app_models.dart:447`): `id`, `languageCode`,
+  `languageName`, `level`, `category`.
+- `DayStreak`, `UserStats`, `AnswerCheckResult` (`app_models.dart:113–183`).
+- `ReadingDocument/Group/Text/Question` (`reading_models.dart`),
+  `DialogueDocument/Entry/Turn` (`dialogue_models.dart:104,53,27`),
+  Grammatik in `grammar_models.dart`.
+
+## 4. Sprachkatalog (`languages.json`)
+
+`assets/data_app/languages.json` ist die einzige Quelle für Sprachen (Ticket #52,
+`language_registry.dart:6–27`). Felder je Eintrag: `code`, `flagAsset`,
+`labelKey`, `nameDe`, `aliases`, `ui`, `seed`, `course`. Eine neue Sprache =
+**ein** Eintrag; Code muss nicht angepasst werden.
+
+## 5. Sprachpaket-System
+
+**Repos:** je Sprache ein eigenes Repo `fl-tech-design/learn_A_language_packs_<lang>`
+(de, en, el, es, fr, it, pt, ru), plus `learn_A_language_packs` als
+Standards-/Tooling-Repo **ohne Sprachdaten** (Ticket #108/#126).
+
+**Manifest-URL der App:** pro Sprache
+`https://raw.githubusercontent.com/fl-tech-design/learn_A_language_packs_<lang>/main/manifest/manifest.json`
+(`pack_manager.dart:18–36`). Alle Manifeste werden parallel geladen und zu
+**einem** Kurskatalog zusammengeführt; ein ausgefallenes Repo kostet nur dessen
+Kurse. Ein zentrales Aggregator-Manifest ist nicht nötig.
+
+**Manifest-Schema v2** (Beispiel `packs_de/manifest/manifest.json`):
+
+```json
+{ "schema_version": 2, "version": "1.8.0",
+  "packs": [ { "id": "de_a1", "lang": "de", "level": "a1", "version": "1.8.0",
+               "url": "…/releases/download/a1-v1.8.0/pack_de_a1.zip",
+               "size_bytes": 120673554, "sha256": "9c1153…",
+               "min_app_version": "1.28.0",
+               "contents": ["language_dict","audio","grammar"] } ] }
+```
+
+Validierung: `PackEntry.fromJson` (`pack_manager.dart:82–133`) prüft ID-Format,
+`lang`-Passung und doppelte IDs; `_validateManifestLanguage` (Z. 484–496)
+verhindert fremde Kurse in einem Sprach-Repo.
+
+**Lieferstand 15.12.2026 (verifiziert):** alle 8 Repos Manifest `1.8.0`.
+`de`: a1–c2 (6 Packs, `de_a1` = 120,7 MB); en/el/es/fr/it/pt/ru: je `a1`
+(90,8–144,6 MB). `min_app_version` überall `1.28.0`.
+
+**Installation** (`PackManager.install`, `pack_manager.dart:616–660`):
+Manifest → `packNotFound` → `min_app_version` via `isVersionAtLeast`
+(Z. 277–299) → freier Platz (`_ensureFreeSpace`) → **streamender** Download
+(Ticket #133) → Größenprüfung (`sizeMismatch`) → SHA-256 (`checksumMismatch`)
+→ Entpacken in Staging → `pack.json`-ID-Prüfung (Z. 931–953) → Aktivierung.
+Phasen für die UI: `PackInstallStep.downloading|verifying|extracting`.
+Fehlerarten: `PackErrorKind` (`pack_manager.dart:50–67`).
+
+**Transaktionen (Ticket #127):** Staging unter `.pack_tmp/<packId>/staging`,
+Aktivierung mit Backup, atomar geschriebener Marker als Commit-Punkt,
+`txn.json` als Journal; `recoverInterruptedOperations()` stellt beim Start den
+alten Zustand wieder her (`pack_manager.dart:220–226,377,692`).
+
+**Marker/Update/Deinstallation:** Der Marker speichert die installierten
+Dateien; Dateien, die ein anderer Kurs ebenfalls nutzt, werden nicht gelöscht
+(`pack_manager.dart:214–218`). Gemeinsame Audio-Dateien sind in mehreren Packs
+byte-identisch. Benutzerdaten werden von `install`/`uninstall` nie angefasst.
+

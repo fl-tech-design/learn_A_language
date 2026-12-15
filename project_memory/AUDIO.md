@@ -1,0 +1,64 @@
+# Audio
+
+## 1. Service
+
+`lib/services/audio_service.dart` (`class AudioService`, Z. 44) spielt Aussprache
+und Beispielsätze über `audioplayers` (`AudioPlayer`, `DeviceFileSource`) direkt
+aus dem App-Datenverzeichnis. Die Zielsprache kommt aus dem **Kurs-Kontext**
+(`langCode`), nie aus der Muttersprache (Z. 37–39).
+
+Wörterbuch-Cache: `_dictCache` je `lang/category`; der Loader
+`FileService.loadLanguageDictFromDir()` kennt die Ablage, der Service bildet
+**keine** Dateipfade (Z. 56–63). Nicht installiertes Paket/korrupte Datei →
+leeres Dict, also stilles Nichtstun statt Fehler (Z. 82–88).
+
+Tempi: `normalTempo = 0.98`, `slowTempo = 0.65` (Z. 47, 51; Tickets #32/#62).
+
+## 2. Audio-Daten je Kategorie
+
+| Kategorie | Feld | Form | Methoden |
+|---|---|---|---|
+| Verben | `audio` | Array aus **2** Listen (0 = m, 1 = f), je 6 Einträge in Konjugationsreihenfolge, parallel zu `translations` | `playVerb`/`hasVerbAudio` (`_bothPaths`, Z. 107–119) |
+| Verben | `examples_audio` (optional, Ticket #115) | `{male: [pfad…], female: [pfad…]}`, Index = Person 0..5 | `playVerbExampleAudio`/`hasVerbExampleAudio` |
+| Adjektive (Ticket #90) | `audio` | Map `{male, female}` (je 1 Pfad) | `playAdjective`/`hasAdjectiveAudio` |
+| Nomen/Funktionswörter (Ticket #106) | `audio`, optional `plural_audio`, `examples_audio` | Map bzw. `{male:[…],female:[…]}`; Eintrag über sprachunabhängige `id` | `playNoun`, `playNounPlural`, `playFunction`, `playExampleAudio` … |
+
+Alle Einträge zusammen: Klassenkommentar `audio_service.dart:9–35`.
+
+## 3. Stimmenwahl und Fallback
+
+- Pro Wiedergabe wird die Stimme zufällig gewürfelt (0/1); fehlt die Datei der
+  gewürfelten Stimme, wird automatisch die andere genutzt. Fehlen beide, wird
+  lautlos nichts getan (Z. 41–43).
+- `null`-Pfade/leere Strings bedeuten „keine Datei“ (Z. 103–106).
+
+## 4. Pfad-Layout in den Packs
+
+```
+audio/<lang>/verbs/<lang>_audio_<verbKey>/audio_<form>_<m|f>.mp3
+audio/<lang>/adjectives/<lang>_audio_<lemma>_<m|f>.mp3
+audio/<lang>/adjectives/<lang>_audio_<lemma>_ex<N>_<m|f>.mp3
+audio/<lang>/nouns|functions/…, audio/<lang>/dialogues/…
+```
+
+Beispiel aus dem Code: `audio/de/verbs/de_audio_to_work/audio_ich_arbeite_m.mp3`
+(`audio_service.dart:13`). Gespiegelt im Pack-Repo: `packs_de/audio/de/{verbs,
+adjectives,nouns,functions,dialogues}` (`packs_de` enthält 4.301 Audiodateien).
+
+Die Pfade stehen **relativ zum App-Datenverzeichnis** in den JSON-Dateien; sie
+werden beim Installieren eines Packs mitgeliefert (Ticket #68 – keine
+Bundle-Audios mehr, `file_service.dart:268–271`).
+
+## 5. Dialog-Audio
+
+`DialogueTurn.audio` (`lib/models/dialogue_models.dart:36`) verweist je Turn auf
+eine Datei; die Dialogansicht spielt sie turn-weise ab (Ticket #134, Commit
+`1da8bde`).
+
+## 6. Werkzeuge für Audio-Daten
+
+`tools/generate_audio_entries.py`, `generate_verb_examples_audio.py`,
+`generate_adjective_examples_audio.py`, `rename_audio_folders.py`,
+`repair_verb_audio_refs.py` erzeugen/reparieren die `audio`-/
+`examples_audio`-Blöcke bzw. Ordnernamen in den Pack-Repos (Tickets #115, #119,
+#122). Nur ausführen, wenn der Nutzer es freigibt.

@@ -1,0 +1,35 @@
+# Architekturentscheidungen
+
+Kurz, mit Ticketnummer und Begründung. Nur Entscheidungen, die den Code sichtbar
+prägen – nicht jede Codeänderung.
+
+| # | Entscheidung | Begründung / Beleg |
+|---|---|---|
+| D1 | **Offline-First** ist hartes Kriterium: Online nur App-Install/-Update und Pack-Download | `CONTRIBUTING.md:3–17`; PR-Checkliste dort |
+| D2 | Keine Analytics-/Crash-/Ads-/Remote-Config-SDKs; `http` nur für Pack-Download | `pubspec.yaml` (keine solchen Pakete), `README.md:16` |
+| D3 | Datengetriebener Sprachkatalog: neue Sprache = ein Eintrag in `languages.json` | Ticket #52, `language_registry.dart:6–27` |
+| D4 | Kein GoRouter/`onGenerateRoute`: deklarative `MaterialApp.routes` + `Navigator.pushNamed` | Ticket #50 (`routes.dart:1–7`); Umbau nur bei echtem Bedarf → offenes Ticket #59 |
+| D5 | Aufteilung des früheren `AppState`-God-Objects in `DataState`, `NavigationState`, `UserState` | `data_state.dart:11–13`, `navigation_state.dart:12` |
+| D6 | Zielsprache folgt dem **Kurs-Kontext**, nicht der Muttersprache; deterministischer Fallback | Tickets #74/#75, `navigation_state.dart:67–90`, `audio_service.dart:37–39` |
+| D7 | **Keine Sprache vorinstalliert**; alles über nachinstallierbare Packs | Ticket #68, `data_state.dart:24–27`, `file_service.dart:268–271` |
+| D8 | Flache Ablage `language_dict/<lang>_<category>/…`; Alt-Layout `<lang>/<lang>_<cat>` entfernt und beim Start invalidiert | Ticket #125, `pack_paths.dart:1–27`, `file_service.dart` (`ensureDictLayout`) |
+| D9 | Ein Manifest **pro Sprach-Repo**, parallel geladen und gemerged; kein zentrales Aggregator-Manifest nötig | Ticket #108, `pack_manager.dart:24–36` |
+| D10 | Ein Kurs-ZIP pro Sprache+Level (`pack_<lang>_<level>.zip`, ID `<lang>_<level>`); `min_app_version` je Pack | `pack_paths.dart:105–123`, Manifest v2 |
+| D11 | Download **streamend** mit Größen-Vorabprüfung statt Vollpuffer im RAM; Speicherplatz-Check ist Best-Effort | Ticket #133, `pack_manager.dart` (`_downloadToFile`), `storage_space.dart:6–11` |
+| D12 | Installation/Deinstallation **transaktional** (Staging + Marker als Commit-Punkt + Journal + Start-Recovery) | Ticket #127, `pack_manager.dart:220–226` |
+| D13 | Marker-basierte Deinstallation: gemeinsame Dateien anderer Kurse bleiben erhalten; Benutzerdaten unberührt | `pack_manager.dart:214–218` |
+| D14 | Eigene Application ID `io.github.fltechdesign.learn_a_language` + eigener Release-Keystore über `android/key.properties`; AAB ohne Keystore gesperrt | Ticket #128, `android/app/build.gradle.kts:27,39,48` |
+| D15 | Größen-/Audio-Schema: zwei Stimmen (m/f), Zufallswahl mit Fallback | `audio_service.dart:41–43` |
+| D16 | Wörterbuch-Loader erkennt drei Layouts selbst; Formatwechsel erfordert keine Datenumbauten | `file_service.dart:53–71`, `pack_paths.dart:22–27` |
+| D17 | Lizenz: App GPL-3.0-or-later, Sprachdaten CC BY-SA 4.0, TTS-/Drittteile in `NOTICE` | Ticket #132, `README.md:174–180`, `LICENSE`, `NOTICE`, `LICENSES.md` |
+| D18 | Testbarkeit über Injektion statt statischer Klassen (`baseDirOverride`, Asset-Loader) | `file_service.dart:128–135`, `test/helpers/fakes.dart` |
+| D19 | Windows als dritte Plattform; Windows-Build nur auf Windows, Verteilung als kompletter Ordner | Ticket #129, `README.md:149–172` |
+| D20 | CI pinnt Flutter **3.47.9** statt `stable` | `.github/workflows/ci.yml:26–32` (Kommentar) |
+
+## Versionierung
+
+- Einzige Quelle: `pubspec.yaml` `<version>+<build>`; `+build` = `versionCode`
+  und darf nie kleiner werden (`RELEASE_SIGNING.md:115–121`).
+- Ein Versionsbump wird **pro Arbeitsschritt vom Nutzer entschieden**
+  (Festlegung 15.12.2026). Reine Doku-/Gedächtnisänderungen sind kein Feature.
+- Kopplung beachten: Packs fordern `min_app_version` (aktuell `1.28.0`).
