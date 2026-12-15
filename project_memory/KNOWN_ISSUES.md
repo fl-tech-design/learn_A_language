@@ -1,11 +1,12 @@
 # Offene Punkte und bekannte Probleme
 
 Stand: 15.12.2026 (Ticket #142), Doku-Commit `c76e534`; geprüfter Dart-Code
-`aad3709`. Unterscheidung: **Fehler** (belegt),
+`aad3709`. Ticket #135 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo,
+`c700fcb8` Packs-Repo). Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 9 Issues + 2 PRs = 11 Einträge)
+## 1. Offene Tickets (verifiziert über GitHub, 8 Issues + 2 PRs = 10 Einträge; #135 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -13,7 +14,6 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
 | #136 | Deutsche lokale Sprachausgabe für Cline in VS Code (WSL Ubuntu) |
-| #135 | Technische Dokumentation und Projektstruktur aktualisieren |
 | #124 | Adjektiv-Beispielsatz-Audio im WordScreen abspielen (Folge von #119) |
 | #112 | Schriftarten auf native Schriftarten umschalten |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
@@ -29,8 +29,11 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | EN/DE widersprüchliche Android-Installation (EN Release-first, DE nur Debug-APK) | ehemaliger WLAN-Abschnitt beider READMEs | erledigt |
 | Pflichtabschnitte des Tickets fehlten (Architektur, Benutzerverwaltung, Lernsystem, Spielmodi, Sprachpaketverwaltung, Entwicklung/Tests, Release-Prozess) | Heading-Liste beider READMEs | erledigt |
 
-Offen unter #135 (Paket B): die sechs Übersetzungen (`README_fr/es/ru/el/it/pt`,
-Stand 07.12.2026) und die Restprüfung des Packs-Repos.
+Paket B (sechs Übersetzungen `README_fr/es/ru/el/it/pt`) und die Restprüfung des
+Packs-Repos sind erledigt (15.12.2026): Commits `76a2c02` (App) und `c700fcb8`
+(Packs-README, D1–D7 korrigiert). Die Packs-Daten selbst waren bereits konsistent
+(Validator: 148.356 Prüfungen, 0 Fehler/0 Warnungen; Release-Tags, Asset-Größen
+und SHA-256 deckungsgleich mit den Manifesten).
 
 ## 3. Risiken (nicht bewiesen)
 
@@ -41,12 +44,17 @@ Stand 07.12.2026) und die Restprüfung des Packs-Repos.
 | `min_app_version` in den Manifesten koppelt App- und Pack-Releases: ein zu niedriger App-Stand blockiert Installationen | `packs_*/manifest/manifest.json` (`1.28.0`) |
 | README-Drift entsteht erneut, weil der „Aktuelle Stand“-Block manuell gepflegt wird | `README.md:26` |
 | Sprachpakete sind groß (`de_a1` 120,7 MB; `ru_a1` 144,6 MB) – Download/Platz bleibt kritischer Pfad | Manifeste `packs_*` |
+| „Immutable“ Release-Tags sind Policy, keine Plattformgarantie: GitHub-Releases sind technisch mutierbar (`immutable: false`); Überschreiben verhindert nur die Release-Disziplin | Packs-`README.md:385–397`, Release-Metadaten (D8) |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
 - **#142 Projektgedächtnis aufgebaut** – erledigt 15.12.2026 (Basis-Doku-Commit
   `c76e534`, danach nur inhaltliche Korrekturen): `project_memory/` +
   `.clinerules/project_context.md`.
+- **#135 Technische Dokumentation** – erledigt 15.12.2026: alle acht App-READMEs
+  auf Code-Stand (`76a2c02`) und Packs-README korrigiert/ergänzt (`c700fcb8`).
+  Daten, IDs, Audio-Referenzen, Manifeste und Releases geprüft (Validator
+  148.356 Prüfungen, 0 Fehler/0 Warnungen).
 - Flache `language_dict`-Ablage (#125), transaktionale Installation (#127),
   streamender Download (#133), Windows-Plattform (#129), Release-Signierung
   (#128), Lizenzinventar (#132), Dialoge & Lesetexte (#134),
