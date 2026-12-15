@@ -1,14 +1,14 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 15.12.2026, Commit `aad3709`. Unterscheidung: **Fehler** (belegt),
+Stand: 15.12.2026 (Ticket #142), Doku-Commit `c76e534`; geprüfter Dart-Code
+`aad3709`. Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 10 Issues + 2 PRs)
+## 1. Offene Tickets (verifiziert über GitHub, 9 Issues + 2 PRs = 11 Einträge)
 
 | Ticket | Titel / Bezug |
 |---|---|
-| #142 | Projektgedächtnis analysieren, konzipieren und aufbauen (dieses Dokument) |
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
@@ -41,6 +41,9 @@ Nicht duplizieren: Korrekturen laufen unter #135; hier nur als Befund geführt.
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
+- **#142 Projektgedächtnis aufgebaut** – erledigt 15.12.2026 (Doku-Commit
+  `c76e534`, Korrektur-Commit mit Version `1.36.2+76`): `project_memory/` +
+  `.clinerules/project_context.md`.
 - Flache `language_dict`-Ablage (#125), transaktionale Installation (#127),
   streamender Download (#133), Windows-Plattform (#129), Release-Signierung
   (#128), Lizenzinventar (#132), Dialoge & Lesetexte (#134),
