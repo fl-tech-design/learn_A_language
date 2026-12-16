@@ -317,9 +317,16 @@ void main() {
   });
 
   group('GrammarManagerImpl', () {
-    test('lädt und cached das Dokument', () async {
+    test('pathFor bildet den Schema-2.0.0-Pfad', () {
+      expect(GrammarManagerImpl.pathFor('A1', 'en'),
+          'grammar/grammar_de/grammar_de_a1/grammar_a1_de_en.json');
+      expect(GrammarManagerImpl.pathFor('a1', 'ES'),
+          'grammar/grammar_de/grammar_de_a1/grammar_a1_de_es.json');
+    });
+
+    test('lädt und cached das Dokument (Level + Kurssprache)', () async {
       final fs = FakeFileService(store: {
-        'grammar/grammar_de/grammar_de_en.json': {
+        GrammarManagerImpl.pathFor('A1', 'en'): {
           'schema_version': '9.9.9',
           'content_version': '123',
           'framework': 'CEFR',
@@ -333,12 +340,46 @@ void main() {
       });
       final mgr = GrammarManagerImpl(fs);
 
-      final first = await mgr.load();
-      final second = await mgr.load();
+      final first = await mgr.load(level: 'A1', language: 'en');
+      final second = await mgr.load(level: 'a1', language: 'EN');
 
       expect(first.schemaVersion, '9.9.9');
       expect(first.direction['l2'], 'en');
       expect(identical(first, second), isTrue);
+    });
+
+    test('lädt die Datei passend zur Kurssprache (de_es)', () async {
+      final fs = FakeFileService(store: {
+        GrammarManagerImpl.pathFor('A1', 'en'): {
+          'schema_version': '2.0.0',
+          'direction': {'l1': 'de', 'l2': 'en'},
+        },
+        GrammarManagerImpl.pathFor('A1', 'es'): {
+          'schema_version': '2.0.0',
+          'direction': {'l1': 'de', 'l2': 'es'},
+        },
+      });
+      final mgr = GrammarManagerImpl(fs);
+
+      final es = await mgr.load(level: 'A1', language: 'es');
+      expect(es.direction['l2'], 'es');
+      final en = await mgr.load(level: 'A1', language: 'en');
+      expect(en.direction['l2'], 'en');
+    });
+
+    test('ohne Level oder Kurssprache kommt ein leeres Dokument', () async {
+      final fs = FakeFileService(store: {
+        GrammarManagerImpl.pathFor('A1', 'en'): {
+          'schema_version': '2.0.0',
+          'direction': {'l1': 'de', 'l2': 'en'},
+        },
+      });
+      final mgr = GrammarManagerImpl(fs);
+
+      expect((await mgr.load()).blocks, isEmpty);
+      expect((await mgr.load(level: 'A1')).blocks, isEmpty);
+      expect((await mgr.load(language: 'en')).blocks, isEmpty);
+      expect((await mgr.load(level: 'B1', language: 'en')).blocks, isEmpty);
     });
   });
 }

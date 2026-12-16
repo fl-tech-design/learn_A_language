@@ -141,7 +141,9 @@ class SessionManager {
       'wordMode': navigationState.wordMode,
       'selectedCategoryId': navigationState.selectedCategoryId,
       'activeCourseId': navigationState.activeCourseId,
-      'routes': [for (final r in routes) _encodeRoute(r)],
+      'routes': [
+        for (final r in routes) _encodeRoute(r, navigationState.activeLangCode)
+      ],
     };
     try {
       await _fileService.saveJson(sessionPath, data);
@@ -161,15 +163,15 @@ class SessionManager {
 
   // ── Serialisierung ────────────────────────────────────────────
 
-  Map<String, dynamic> _encodeRoute(SessionRoute route) {
-    final args = _encodeArgs(route.arguments);
+  Map<String, dynamic> _encodeRoute(SessionRoute route, String? langCode) {
+    final args = _encodeArgs(route.arguments, langCode);
     return {
       'name': route.name,
       if (args != null) 'args': args,
     };
   }
 
-  Map<String, dynamic>? _encodeArgs(Object? args) {
+  Map<String, dynamic>? _encodeArgs(Object? args, String? langCode) {
     if (args == null) return null;
     if (args is String) {
       return {'type': 'string', 'value': args};
@@ -181,7 +183,13 @@ class SessionManager {
       };
     }
     if (args is GrammarBlock) {
-      return {'type': 'grammar_block', 'id': args.id};
+      // Level + Kurssprache (L2) bestimmen die Grammatikdatei (Ticket #145).
+      return {
+        'type': 'grammar_block',
+        'id': args.id,
+        'level': args.level,
+        'language': langCode ?? '',
+      };
     }
     return null;
   }
@@ -224,8 +232,14 @@ class SessionManager {
           break;
         case 'grammar_block':
           final id = argsRaw['id']?.toString();
-          if (id == null || id.isEmpty) return null;
-          final block = await _grammarBlockById(id);
+          final level = argsRaw['level']?.toString() ?? '';
+          final language = argsRaw['language']?.toString() ?? '';
+          // Ältere Snapshots ohne Level/Sprache sind nicht mehr auflösbar.
+          if (id == null || id.isEmpty || level.isEmpty || language.isEmpty) {
+            return null;
+          }
+          final block =
+              await _grammarBlockById(id, level: level, language: language);
           if (block == null) return null;
           args = block;
           break;
@@ -238,9 +252,11 @@ class SessionManager {
     return SessionRoute(name: name, arguments: args);
   }
 
-  Future<GrammarBlock?> _grammarBlockById(String id) async {
+  Future<GrammarBlock?> _grammarBlockById(String id,
+      {required String level, required String language}) async {
     try {
-      final doc = await _grammarManager.load();
+      final doc =
+          await _grammarManager.load(level: level, language: language);
       for (final block in doc.blocks) {
         if (block.id == id) return block;
       }

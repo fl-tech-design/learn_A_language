@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../models/grammar_models.dart';
 import '../managers/grammar_manager.dart';
+import '../managers/navigation_state.dart';
 import '../managers/user_state.dart';
 import '../widgets/app_widgets.dart';
 import '../dialogs/info_dialog.dart';
@@ -31,6 +32,8 @@ class _GrammarScreenState extends State<GrammarScreen> {
     // Optional route argument: the CEFR level of the opened course.
     final levelArg = ModalRoute.of(context)?.settings.arguments;
     final level = levelArg is String ? levelArg : null;
+    // Kurs-Sprache (L2) aus dem aktiven Kurs-Kontext.
+    final language = context.read<NavigationState>().activeLangCode;
 
     return Scaffold(
       body: Column(children: [
@@ -41,7 +44,9 @@ class _GrammarScreenState extends State<GrammarScreen> {
         const AppNavBar(),
         Expanded(
             child: FutureBuilder<GrammarDocument>(
-          future: context.read<GrammarManager>().load(level: level),
+          future: context
+              .read<GrammarManager>()
+              .load(level: level, language: language),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return const Center(

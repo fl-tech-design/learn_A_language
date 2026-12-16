@@ -87,8 +87,9 @@ void main() {
     test('GrammarBlock-Argument wird per Id aufgelöst', () async {
       final store = <String, Map<String, dynamic>>{
         // Grammatik liegt seit der Sprachpaket-Auslagerung (Ticket #68) im
-        // App-Speicher (relativer Pfad zu GrammarManagerImpl.assetPath).
-        GrammarManagerImpl.assetPath: {
+        // App-Speicher; Pfad seit Schema 2.0.0 (Ticket #145):
+        // grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json.
+        GrammarManagerImpl.pathFor('A1', 'en'): {
           'schema_version': '1.0.0',
           'content_version': '1',
           'framework': 'CEFR',
@@ -130,7 +131,12 @@ void main() {
         'routes': [
           {
             'name': '/grammardetail',
-            'args': {'type': 'grammar_block', 'id': 'b1'},
+            'args': {
+              'type': 'grammar_block',
+              'id': 'b1',
+              'level': 'A1',
+              'language': 'en',
+            },
           },
         ],
       };
@@ -138,6 +144,87 @@ void main() {
       expect(restored, isNotNull);
       expect(restored!.routes.single.arguments, isA<GrammarBlock>());
       expect((restored.routes.single.arguments! as GrammarBlock).id, 'b1');
+    });
+
+    test('Alter grammar_block-Snapshot ohne Level/Sprache wird verworfen',
+        () async {
+      final store = <String, Map<String, dynamic>>{
+        GrammarManagerImpl.pathFor('A1', 'en'): {
+          'schema_version': '2.0.0',
+          'framework': 'CEFR',
+          'levels': ['A1'],
+          'blocks': [
+            {
+              'id': 'b1',
+              'level': 'A1',
+              'category': 'cat',
+              'order': 1,
+              'title': {'de': 'Titel'},
+              'summary': {'de': 'Zusammenfassung'},
+              'explanation': {'de': 'Erklaerung'},
+            },
+          ],
+        },
+        _sessionPath: {
+          'version': 1,
+          'user': 'alice',
+          'wordMode': 'new',
+          'selectedCategoryId': null,
+          'routes': [
+            {
+              'name': '/grammardetail',
+              'args': {'type': 'grammar_block', 'id': 'b1'},
+            },
+          ],
+        },
+      };
+      final fs = FakeFileService(store: store);
+      final manager = SessionManager(fs, GrammarManagerImpl(fs));
+
+      expect(await manager.loadSnapshotForUser('alice'), isNull);
+    });
+
+    test('unbekannter Block in bekannter Grammatikdatei verwirft die Route',
+        () async {
+      final store = <String, Map<String, dynamic>>{
+        GrammarManagerImpl.pathFor('A1', 'en'): {
+          'schema_version': '2.0.0',
+          'framework': 'CEFR',
+          'levels': ['A1'],
+          'blocks': [
+            {
+              'id': 'b1',
+              'level': 'A1',
+              'category': 'cat',
+              'order': 1,
+              'title': {'de': 'Titel'},
+              'summary': {'de': 'Zusammenfassung'},
+              'explanation': {'de': 'Erklaerung'},
+            },
+          ],
+        },
+        _sessionPath: {
+          'version': 1,
+          'user': 'alice',
+          'wordMode': 'new',
+          'selectedCategoryId': null,
+          'routes': [
+            {
+              'name': '/grammardetail',
+              'args': {
+                'type': 'grammar_block',
+                'id': 'b1',
+                'level': 'A1',
+                'language': 'fr',
+              },
+            },
+          ],
+        },
+      };
+      final fs = FakeFileService(store: store);
+      final manager = SessionManager(fs, GrammarManagerImpl(fs));
+
+      expect(await manager.loadSnapshotForUser('alice'), isNull);
     });
 
     test('Unbekannte Block-Id verwirft die Route', () async {
