@@ -8,7 +8,8 @@ import 'helpers/fakes.dart';
 // Seit der Sprachpaket-Auslagerung (Ticket #68) sind die echten Grammar-JSONs
 // NICHT mehr Teil des App-Bundles, sondern kommen als nachinstallierbare
 // Sprachpakete (PackManager). Diese Gruppe prüft deshalb die Model-/Schema-Logik
-// anhand einer repräsentativen Inline-Fixture statt eines entfernten Bundle-Assets.
+// anhand repräsentativer Inline-Fixtures (Schema 2.0.0, Ticket #145) statt
+// eines entfernten Bundle-Assets.
 GrammarDocument _fixtureDoc() {
   Map<String, Object?> lr(String de, String en) => {'de': de, 'en': en};
 
@@ -22,6 +23,17 @@ GrammarDocument _fixtureDoc() {
         'title': lr('Titel $id', 'Title $id'),
         'summary': lr('Zusammenfassung $id', 'Summary $id'),
         'explanation': lr('Erklärung $id', 'Explanation $id'),
+        'examples': [
+          {
+            'l1': 'Ich lerne jeden Tag Englisch.',
+            'l2': 'I learn English every day.',
+            'hint': lr('Zeitangabe am Ende', 'time expression at the end'),
+          },
+          {
+            'l1': 'Ich mag Tee.',
+            'l2': 'I like tea.',
+          },
+        ],
         if (pitfall)
           'pitfall': {
             'wrong': 'falsch',
@@ -37,7 +49,7 @@ GrammarDocument _fixtureDoc() {
       };
 
   return GrammarDocument.fromJson({
-    'schema_version': '1.0.0',
+    'schema_version': '2.0.0',
     'content_version': '1',
     'framework': 'CEFR',
     'levels': ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
@@ -80,11 +92,85 @@ GrammarDocument _fixtureDoc() {
   });
 }
 
+/// Spanisch-Dokument wie `grammar_a1_de_es.json`: `ui_languages` nur `de`,
+/// Schema 2.0.0 mit den ES-Kategorien `ser_estar_hay` und `gustar_verbs`.
+GrammarDocument _spanishDoc() {
+  Map<String, Object?> de(String text) => {'de': text};
+
+  return GrammarDocument.fromJson({
+    'schema_version': '2.0.0',
+    'content_version': '0.2.0',
+    'framework': 'CEFR',
+    'levels': ['A1'],
+    'direction': {'l1': 'de', 'l2': 'es'},
+    'ui_languages': ['de'],
+    'categories': [
+      {
+        'id': 'ser_estar_hay',
+        'order': 1,
+        'title': de('ser, estar und hay'),
+        'levels': ['A1'],
+      },
+      {
+        'id': 'gustar_verbs',
+        'order': 2,
+        'title': de('Verben wie gustar'),
+        'levels': ['A1'],
+      },
+    ],
+    'blocks': [
+      {
+        'id': 'se_1',
+        'level': 'A1',
+        'category': 'ser_estar_hay',
+        'order': 1,
+        'title': de('Ser, estar, hay'),
+        'summary': de('Die drei Verben für «sein» und «es gibt».'),
+        'explanation': de('Ser für Wesen, estar für Zustand, hay für Existenz.'),
+        'contrast': de('Deutsch kennt nur ein «sein».'),
+        'examples': [
+          {
+            'l1': 'Es gibt einen Supermarkt in der Nähe.',
+            'l2': 'Hay un supermercado cerca.',
+            'hint': de('hay + unbestimmter Artikel'),
+          },
+        ],
+        'pitfall': {
+          'wrong': 'Soy enfermo.',
+          'correct': 'Estoy enfermo.',
+          'why': de('Zustand verlangt estar.'),
+        },
+        'quick_check': {
+          'task': de('Wie sagt man «es gibt»?'),
+          'solution': 'hay',
+          'accepted': ['Hay'],
+        },
+        'exam_focus': de('DELE A1'),
+      },
+      {
+        'id': 'gu_1',
+        'level': 'A1',
+        'category': 'gustar_verbs',
+        'order': 1,
+        'title': de('Gustar'),
+        'summary': de('Gefallen mit Dativpronomen.'),
+        'explanation': de('Das Subjekt ist die Sache, nicht die Person.'),
+        'examples': [
+          {
+            'l1': 'Ich mag Fussball.',
+            'l2': 'Me gusta el fútbol.',
+          },
+        ],
+      },
+    ],
+  });
+}
+
 void main() {
   group('GrammarDocument – repräsentative Fixture', () {
     test('lädt Schema-Informationen und Dokument-Struktur korrekt', () {
       final doc = _fixtureDoc();
-      expect(doc.schemaVersion, '1.0.0');
+      expect(doc.schemaVersion, '2.0.0');
       expect(doc.framework, 'CEFR');
       expect(doc.levels, ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
       expect(doc.direction['l1'], 'de');
@@ -133,6 +219,13 @@ void main() {
       }
       expect(doc.blocks.any((b) => b.pitfall != null), isTrue);
       expect(doc.blocks.any((b) => b.quickCheck != null), isTrue);
+      for (final b in doc.blocks) {
+        expect(b.examples, isNotEmpty);
+        for (final e in b.examples) {
+          expect(e.l1, isNotEmpty);
+          expect(e.l2, isNotEmpty);
+        }
+      }
     });
   });
 
@@ -144,24 +237,82 @@ void main() {
       expect(text.pick('fr'), 'Hallo');
       expect(const LocalizedText({}).pick('de'), isNull);
     });
+
+    test('de-only Text liefert bei en den deutschen Inhalt (Fallback)', () {
+      const text = LocalizedText({'de': 'Nur Deutsch'});
+      expect(text.pick('en'), 'Nur Deutsch');
+    });
   });
 
-  group('GrammarExample.pick', () {
-    test('fällt bei leerem Text auf die andere Sprache zurück', () {
-      const emptyDe = GrammarExample(de: '', en: 'Hello');
-      expect(emptyDe.pick('de'), 'Hello');
-      expect(emptyDe.pick('en'), 'Hello');
+  group('GrammarExample (Schema 2.0.0)', () {
+    test('liest l1, l2 und Hint aus dem JSON', () {
+      final ex = GrammarExample.fromJson({
+        'l1': 'Ich lerne jeden Tag Englisch.',
+        'l2': 'I learn English every day.',
+        'hint': {'de': 'Zeitangabe am Ende', 'en': 'time expression at the end'},
+      });
+      expect(ex.l1, 'Ich lerne jeden Tag Englisch.');
+      expect(ex.l2, 'I learn English every day.');
+      expect(ex.hint?.pick('de'), 'Zeitangabe am Ende');
+      expect(ex.hint?.pick('en'), 'time expression at the end');
+    });
 
-      const emptyEn = GrammarExample(de: 'Hallo', en: '');
-      expect(emptyEn.pick('de'), 'Hallo');
-      expect(emptyEn.pick('en'), 'Hallo');
+    test('Hint ist optional', () {
+      final ex = GrammarExample.fromJson({
+        'l1': 'Ich mag Tee.',
+        'l2': 'I like tea.',
+      });
+      expect(ex.l1, 'Ich mag Tee.');
+      expect(ex.l2, 'I like tea.');
+      expect(ex.hint, isNull);
     });
 
     test('fromJson mit kaputten Daten → leere Werte', () {
       final ex = GrammarExample.fromJson('kaputt');
-      expect(ex.de, '');
-      expect(ex.en, '');
+      expect(ex.l1, '');
+      expect(ex.l2, '');
       expect(ex.hint, isNull);
+    });
+
+    test('alte Keys de/en werden nicht mehr gelesen', () {
+      final ex = GrammarExample.fromJson({'de': 'Hallo', 'en': 'Hello'});
+      expect(ex.l1, '');
+      expect(ex.l2, '');
+    });
+  });
+
+  group('Spanisch-Dokument (nur ui_languages de) – Fallback', () {
+    test('ES-Kategorien erscheinen in der Liste und liefern Blöcke', () {
+      final doc = _spanishDoc();
+      expect(doc.sortedCategories.map((c) => c.id).toList(),
+          ['ser_estar_hay', 'gustar_verbs']);
+      expect(doc.blocksOfCategory('ser_estar_hay').single.id, 'se_1');
+      expect(doc.blocksOfCategory('gustar_verbs').single.id, 'gu_1');
+    });
+
+    test('mLang=en fällt auf die deutschen Inhalte zurück', () {
+      final doc = _spanishDoc();
+      final block = doc.blocksOfCategory('ser_estar_hay').single;
+      expect(block.title.pick('en'), 'Ser, estar, hay');
+      expect(block.summary.pick('en'),
+          'Die drei Verben für «sein» und «es gibt».');
+      expect(block.explanation.pick('en'),
+          'Ser für Wesen, estar für Zustand, hay für Existenz.');
+      expect(block.contrast?.pick('en'), 'Deutsch kennt nur ein «sein».');
+      expect(block.pitfall?.why.pick('en'), 'Zustand verlangt estar.');
+      expect(block.quickCheck?.task.pick('en'), 'Wie sagt man «es gibt»?');
+      expect(block.examFocus?.pick('en'), 'DELE A1');
+      final title = doc.sortedCategories.first.title.pick('en') ?? '';
+      expect(title, 'ser, estar und hay');
+    });
+
+    test('Beispiele zeigen l1 (deutsch) und l2 (spanisch)', () {
+      final block = _spanishDoc().blocksOfCategory('ser_estar_hay').single;
+      final example = block.examples.single;
+      expect(example.l1, 'Es gibt einen Supermarkt in der Nähe.');
+      expect(example.l2, 'Hay un supermercado cerca.');
+      expect(example.hint?.pick('de'), 'hay + unbestimmter Artikel');
+      expect(example.hint?.pick('en'), 'hay + unbestimmter Artikel');
     });
   });
 

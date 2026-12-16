@@ -34,29 +34,23 @@ class LocalizedText {
   }
 }
 
-/// One example pair: a German sentence and its English equivalent.
+/// One example pair: the L1 sentence (mother tongue) and its L2 equivalent
+/// (schema 2.0.0: `l1` / `l2`; `hint` stays keyed by UI language).
 class GrammarExample {
-  final String de;
-  final String en;
+  final String l1;
+  final String l2;
   final LocalizedText? hint;
 
-  const GrammarExample({required this.de, required this.en, this.hint});
+  const GrammarExample({required this.l1, required this.l2, this.hint});
 
   factory GrammarExample.fromJson(dynamic json) {
-    if (json is! Map) return const GrammarExample(de: '', en: '');
+    if (json is! Map) return const GrammarExample(l1: '', l2: '');
     return GrammarExample(
-      de: json['de']?.toString() ?? '',
-      en: json['en']?.toString() ?? '',
+      l1: json['l1']?.toString() ?? '',
+      l2: json['l2']?.toString() ?? '',
       hint: json['hint'] == null ? null : LocalizedText.fromJson(json['hint']),
     );
   }
-
-  /// Example text in [lang]; falls back to the other language.
-  String pick(String lang) =>
-      lang == 'de' ? _firstNonEmpty(de, en) : _firstNonEmpty(en, de);
-
-  static String _firstNonEmpty(String a, String b) =>
-      a.isNotEmpty ? a : b;
 }
 
 /// A typical pitfall (wrong/correct pattern) with an explanation.

@@ -72,12 +72,7 @@ class GrammarDetailScreen extends StatelessWidget {
   Widget _buildExamples(GrammarBlock block, String lang) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final example in block.examples)
-        Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: _BodyText(example.pick(lang) +
-                (example.hint != null
-                    ? '  (${example.hint!.pick(lang) ?? ''})'
-                    : ''))),
+        _ExampleItem(example: example, lang: lang),
     ]);
   }
 
@@ -190,5 +185,29 @@ class _BodyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(text, style: const TextStyle(fontSize: AppTheme.infFontSize));
+  }
+}
+
+/// One example pair: both sentences (`l1` → `l2`) on one line, the optional
+/// hint (keyed by UI language) on its own line below.
+class _ExampleItem extends StatelessWidget {
+  final GrammarExample example;
+  final String lang;
+
+  const _ExampleItem({required this.example, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final hint = example.hint?.pick(lang);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _BodyText('${example.l1}  →  ${example.l2}'),
+        if (hint != null && hint.isNotEmpty)
+          Text(hint,
+              style: const TextStyle(
+                  fontSize: AppTheme.smallFontSize, color: AppTheme.grey4)),
+      ]),
+    );
   }
 }
