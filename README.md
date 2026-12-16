@@ -19,10 +19,10 @@ This app **must** be fully functional **without an internet connection** after i
 
 | Component | Value |
 |---|---|
-| Commit-Hash (code state) | `563afdf56ae9c9f33d66b4a20ea4eee70763c11d` (`563afdf`) |
+| Commit-Hash (code state) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| App version | `1.38.0+81` (`pubspec.yaml`) |
-| Date | 16.12.2026 |
+| App version | `1.40.0+83` (`pubspec.yaml`) |
+| Date | 17.12.2026 |
 
 > This section is updated with every relevant change (e.g., before analysis reports) so that the documented code state remains reproducible (Ticket #57). The version is maintained exclusively in `pubspec.yaml` (`<version>+<build>`).
 

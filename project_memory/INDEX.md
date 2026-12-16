@@ -2,19 +2,45 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 16.12.2026 (Ticket #112, `563afdf`), aufbauend
-auf dem Doku-Stand zu #144 (`4f209b4`) und #143/#142/#124 (`a14fd25`, `c76e534`,
-`e95cfc7`). Geprüfter Dart-Code zu #112: `lib/theme/app_theme.dart` (Fallback-Kette)
-plus die 10 weiteren Dateien ohne `fontFamily`; davor `390fb49`
-(`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). App-Version:
-`1.38.0+81` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
+**Stand dieser Doku:** 17.12.2026 (Ticket #145 abgeschlossen – Commit
+`0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
+Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Pack-Release 17.12.2026:
+`de_a1` 1.9.0 + `fr_a1` 1.9.0, übrige Packs 1.8.0), aufbauend
+auf dem Doku-Stand zu #112 (`563afdf`), #144 (`4f209b4`) und
+#143/#142/#124 (`a14fd25`, `c76e534`,
+`e95cfc7`). Geprüfter Dart-Code zu #145: `lib/models/grammar_models.dart`
+(`GrammarExample` mit `l1`/`l2`), `lib/screens/grammar_detail_screen.dart`
+(`_ExampleItem`), `lib/managers/grammar_manager.dart` (`pathFor`),
+`lib/managers/session_manager.dart`, `lib/screens/grammar_screen.dart`,
+`test/grammar_test.dart`, `test/grammar_detail_screen_test.dart`,
+`test/session_manager_test.dart`; App-Version:
+`1.40.0+83` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
+**Am 17.12.2026 (Ticket #145):** Grammatik-Screens auf Schema 2.0.0 umgestellt –
+`GrammarExample` führt `l1`/`l2` statt `de`/`en`, die Detailansicht zeigt beide
+Sätze (`l1  →  l2`) mit Hint in eigener Zeile; `LocalizedText.pick()` hatte den
+Fallback bereits. Nachtrag: `GrammarManager.load(level:, language:)` lädt
+`grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json`
+(Kurssprache = `NavigationState.activeLangCode`), Session-Snapshot speichert
+Level + Sprache. Version `1.40.0+83`, Suite 533 Tests grün. Die
+Schema-2.0.0-Grammatikdateien sind im Pack `de_a1` 1.9.0 ausgeliefert; Belege in
+`KNOWN_ISSUES.md` (Abschnitt 1) und `DATA_AND_PACKS.md` (Abschnitt 5).
 **Am 16.12.2026 geprüft:** Ticket #59 (Routing-Alternativen) bleibt
 zurückgestellt (`lib/routes.dart`, `lib/main.dart`,
 `lib/managers/session_manager.dart`; Befund in `KNOWN_ISSUES.md`, Abschnitt 1);
 Ticket #139 (el-`past.examples[5]`) geprüft und **geschlossen** – Korrektur
-`87f10a9` im Packs-Repo, Auslieferung folgt mit dem nächsten synchronen
-Pack-Release (Befund in `KNOWN_ISSUES.md`, Abschnitte 1 und 4);
+`87f10a9` im Packs-Repo, Auslieferung weiter offen (`packs_el` bleibt 1.8.0;
+Befund in `KNOWN_ISSUES.md`, Abschnitte 1 und 4);
 alle acht READMEs auf `563afdf` / `1.38.0+81` nachgezogen.
+**Am 16.12.2026 zusätzlich (Ticket #140):** Französisch hat wieder beide
+Stimmen – männlich Piper `fr_FR-upmc` „pierre“ (UPMC, CC BY-SA 4.0), 2193
+`_m.mp3` in `packs_fr` neu erzeugt, `male`-Referenzen in allen Kategorien,
+Validator-Policy `fr` entfernt (Default `male`+`female`); Validator über acht
+Sprachen 150.390 Prüfungen / 0 Fehler / 0 Warnungen. **Kein App-Code, kein
+App-Versionsbump**. Pack-Release 17.12.2026: `packs_fr` `91cf042` gepusht,
+`fr_a1` 1.9.0 (Release `a1-v1.9.0`, 110.749.193 Bytes); Validator am 17.12.2026
+über `de` + `fr`: 37.604 Prüfungen / 0 Fehler / 0 Warnungen.
+Belege in `KNOWN_ISSUES.md` (Abschnitt 1 und 4), `AUDIO.md` (Abschnitt 3/6) und
+`DATA_AND_PACKS.md` (Abschnitt 5). Issue #140 am 16.12.2026 geschlossen.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

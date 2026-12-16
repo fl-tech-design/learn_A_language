@@ -21,7 +21,7 @@ Tempi: `normalTempo = 0.98`, `slowTempo = 0.65` (Z. 47, 51; Tickets #32/#62).
 | Verben | `audio` | Array aus **2** Listen (0 = m, 1 = f), je 6 Einträge in Konjugationsreihenfolge, parallel zu `translations` | `playVerb`/`hasVerbAudio` (`_bothPaths`, Z. 107–119) |
 | Verben | `examples_audio` (optional, Ticket #115) | `{male: [pfad…], female: [pfad…]}`, Index = Person 0..5 | `playVerbExampleAudio`/`hasVerbExampleAudio` |
 | Adjektive (Ticket #90) | `audio` | Map `{male, female}` (je 1 Pfad) | `playAdjective`/`hasAdjectiveAudio` |
-| Adjektive (Ticket #124) | `examples_audio` | `{male: [pfad…], female: [pfad…]}`, Index = `examples`-Index (fr nur `female`) | `playAdjectiveExampleAudio`/`hasAdjectiveExampleAudio` (Lemma-Lookup) |
+| Adjektive (Ticket #124) | `examples_audio` | `{male: [pfad…], female: [pfad…]}`, Index = `examples`-Index (seit Ticket #140 auch bei fr) | `playAdjectiveExampleAudio`/`hasAdjectiveExampleAudio` (Lemma-Lookup) |
 | Nomen/Funktionswörter (Ticket #106) | `audio`, optional `plural_audio`, `examples_audio` | Map bzw. `{male:[…],female:[…]}`; Eintrag über sprachunabhängige `id` | `playNoun`, `playNounPlural`, `playFunction`, `playExampleAudio` … |
 
 Alle Einträge zusammen: Klassenkommentar `audio_service.dart:9–35`.
@@ -32,6 +32,12 @@ Alle Einträge zusammen: Klassenkommentar `audio_service.dart:9–35`.
   gewürfelten Stimme, wird automatisch die andere genutzt. Fehlen beide, wird
   lautlos nichts getan (Z. 41–43).
 - `null`-Pfade/leere Strings bedeuten „keine Datei“ (Z. 103–106).
+- **Französisch (Ticket #140, 16.12.2026):** beide Stimmen sind vorhanden –
+  weiblich Kokoro `ff_siwis` (SIWIS, CC BY), männlich Piper `fr_FR-upmc-medium`,
+  Sprecher „pierre“ (Dataset UPMC, CC BY-SA 4.0). Alle `_m.mp3` (2194 Referenzen,
+  2193 Dateien – «les filles» doppelt) wurden mit pierre neu erzeugt; die frühere
+  Stimme `fr_FR-tom-medium` (AGPL-Verdacht) ist ersetzt. App-Code und
+  Stimmenlogik sind unverändert (weiterhin zwei Stimmen).
 
 ## 4. Pfad-Layout in den Packs
 
@@ -63,3 +69,11 @@ eine Datei; die Dialogansicht spielt sie turn-weise ab (Ticket #134, Commit
 `repair_verb_audio_refs.py` erzeugen/reparieren die `audio`-/
 `examples_audio`-Blöcke bzw. Ordnernamen in den Pack-Repos (Tickets #115, #119,
 #122). Nur ausführen, wenn der Nutzer es freigibt.
+Achtung: `generate_audio_entries.py` zeigt noch auf `assets/language_dict` und
+`assets/audio` **im App-Repo** – diese Ordner existieren seit Ticket #68 nicht
+mehr; das Skript ist für den heutigen Pack-Stand nicht lauffähig (Befund
+16.12.2026, Ticket #140).
+Audio selbst wird **ausserhalb** der Repos erzeugt:
+`~/project_lal_audiocreator` (venv, Piper/Kokoro, `Scripts/generate_*`).
+Für Ticket #140 neu: `Scripts/generate_male_audio_fr_pierre.py`
+(Piper `fr_FR-upmc`, `speaker_id=1` = pierre, schreibt direkt nach `packs_fr`).

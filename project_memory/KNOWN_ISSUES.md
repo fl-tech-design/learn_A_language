@@ -1,10 +1,15 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 16.12.2026 (Ticket #112 abgeschlossen, Commit `563afdf`; Ticket #59 am
-16.12.2026 geprüft – bleibt optional offen; Ticket #139 am 16.12.2026 geprüft
-und geschlossen – Korrektur `87f10a9` im Packs-Repo, Auslieferung folgt mit dem
-nächsten synchronen Pack-Release; davor #144/#143/#142/#124).
-App-Version `1.38.0+81` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
+Stand: 17.12.2026 (Ticket #145 am 17.12.2026 abgeschlossen – Commit `0537540`,
+Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
+Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Pack-Release 17.12.2026:
+`de_a1` 1.9.0 (Grammatik Schema 2.0.0) und `fr_a1` 1.9.0 (Männerstimme
+„pierre“, #140), alle übrigen Packs bleiben 1.8.0; davor Ticket #112
+abgeschlossen, Commit `563afdf`; Ticket #59 am 16.12.2026 geprüft – bleibt
+optional offen; Ticket #139 am 16.12.2026 geprüft und geschlossen – Korrektur
+`87f10a9` im Packs-Repo, aber noch nicht released (`packs_el` bleibt 1.8.0);
+davor #144/#143/#142/#124).
+App-Version `1.40.0+83` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
@@ -21,14 +26,15 @@ Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub am 16.12.2026; 4 Issues + 2 PRs = 6 Einträge offen – offene Issues: #141, #140, #103, #59; geschlossen: #112, #135, #124, #143, #136, #144 und #139)
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #141, #103, #59; geschlossen: #145, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
+| #145 | Grammatik-Screens auf Schema 2.0.0 umstellen (`l1`/`l2` in `GrammarExample`, beide Sätze in der Detailansicht) – **erledigt 17.12.2026** (Commit `0537540`, Version `1.39.0+82`), Issue geschlossen; Nachtrag „Grammatikdatei pro Kurs/Sprache“ in `1789771` (Version `1.40.0+83`) |
 | #144 | Manifest-Abfragen bei «Netz ohne Antwort» härten (Timeout senken, Fail-fast) – Restrisiko aus #143; **erledigt 16.12.2026** (Version `1.37.2+80`, Commit `390fb49`), Issue geschlossen |
-| #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
-| #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
-| #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) bereits auf `main`, Validator 0 Fehler, Issue geschlossen; **im ausgelieferten Pack 1.8.0 noch nicht enthalten** – Auslieferung mit dem nächsten synchronen Pack-Release (Hinweis unten) |
+| #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen – **FR-Teil am 16.12.2026 mit #140 erledigt** (alle `_m.mp3` neu mit Piper `fr_FR-upmc` „pierre“, CC BY-SA 4.0); **offen bleibt el** (313 Dialog-MP3, `el_GR-joy-medium`, CC BY-NC 4.0) |
+| #140 | Französisch: zweite Frauenstimme statt männlicher Stimme – **am 16.12.2026 entschieden und umgesetzt**: keine zweite Frauenstimme, sondern lizenzsaubere Männerstimme Piper `fr_FR-upmc` „pierre“ (CC BY-SA 4.0); 2194 Male-Dateien in `packs_fr` ersetzt/ergänzt, `male`-Referenzen in allen Kategorien, Validator-Policy `fr` = Default. Kein App-Code, kein App-Versionsbump; **Issue geschlossen**; **Pack-Release 17.12.2026**: `packs_fr` `91cf042` gepusht, `fr_a1` 1.9.0 (Release `a1-v1.9.0`, 110.749.193 Bytes) |
+| #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) bereits auf `main`, Validator 0 Fehler, Issue geschlossen; **noch nicht ausgeliefert**: der Pack-Release vom 17.12.2026 umfasste nur `de_a1` + `fr_a1`, `packs_el` steht weiter auf 1.8.0 |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
@@ -60,6 +66,38 @@ Route `/top_category` fehlt in `restorableRoutes` und wird beim Wiederherstellen
 keine optionale Nacheiferung. Kein App-Code geändert, kein Versionsbump
 (`1.38.0+81` bleibt); Issue #59 bleibt **offen**.
 
+### Ticket #145 am 17.12.2026 im Code umgesetzt – Grammatik-Beispiele Schema 2.0.0
+
+Befund am Code (nicht aus der Doku): `LocalizedText.pick()`
+(`grammar_models.dart:29–34`) hat den im Ticket geforderten Fallback auf den
+ersten verfügbaren Key **bereits seit dem Initial-Commit** `ecedc7d` – Aufgabe 3
+des Tickets war damit schon erledigt. Offen waren Aufgabe 1 und 2:
+`GrammarExample` las noch `de`/`en` (mit Schema-2.0.0-Dateien blieben alle
+Beispiele leer) und `_buildExamples()` zeigte nur einen Satz. Umgesetzt:
+`GrammarExample` mit `l1`/`l2` (`grammar_models.dart:37–53`), `pick()` und
+`_firstNonEmpty()` entfernt; `_ExampleItem` in `grammar_detail_screen.dart`
+zeigt `l1  →  l2` in einer Zeile, den Hint (`hint.pick(lang)`) in eigener Zeile
+darunter; `grammar_screen.dart` unverändert (Ticket-Aufgabe 4 bestätigt).
+Kein Alt-Schema-Fallback auf `de`/`en` (Entscheid des Nutzers) – die im Release
+1.8.0 ausgelieferten Schema-1.0.0-Grammatikdateien liefern mit dieser Version
+keine Beispielsätze mehr; Abhilfe ist das Grammatik-Pack-Release (Arbeitsstand
+in `packs_de/grammar/grammar_de/grammar_de_a1/`). Tests: `test/grammar_test.dart`
+(15 Tests, Fixtures auf Schema 2.0.0, ES-Dokument mit `ui_languages: [de]`),
+neu `test/grammar_detail_screen_test.dart` (4 Tests: `mLang` de/en, Fallback).
+Validierung: `flutter analyze` „No issues found!“, Suite **528 Tests grün**.
+Version `1.39.0+82` (`pubspec.yaml`); Commit `0537540` am 17.12.2026 gepusht,
+Issue #145 mit Befund-Kommentar geschlossen. **Nachtrag am 17.12.2026 –
+Grammatikdatei pro Kurs/Sprache** (im Ticket ausgeklammert, Commit `1789771`,
+Version `1.40.0+83`): `GrammarManager.load({level, language})` lädt
+`grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<language>.json`
+(`GrammarManagerImpl.pathFor`, `grammar_manager.dart`); `GrammarScreen` übergibt
+`level` (Route-Argument) und `language = NavigationState.activeLangCode`;
+`SessionManager` speichert `level` + `language` im `grammar_block`-Snapshot
+(ältere Snapshots ohne diese Felder werden verworfen). Tests: `grammar_test.dart`
+(18 Tests), `session_manager_test.dart` (+2). `flutter analyze` sauber, Suite
+**533 Tests grün**. Die Schema-2.0.0-Grammatikdateien sind seit 17.12.2026 im
+Paket `de_a1` 1.9.0 ausgeliefert (`packs_de` `b50d799`).
+
 ## 2. Doku-Diskrepanzen – für `README.md`/`README_de.md` erledigt (15.12.2026, Ticket #135)
 
 | Befund (vorher) | Beleg | Status |
@@ -89,6 +127,29 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | **erledigt 16.12.2026 (#144)** – Manifest-Abfragen konnten auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host); die Netzprüfung aus #143 fängt nur „kein Netz“ ab. Jetzt Manifest-Timeout 10 s und Fail-fast im Batch | `pack_manager.dart` (`defaultManifestTimeout`, `_fetchAllManifests`, `_ManifestNetworkError`), `network_status.dart` |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
+
+- **#140 Französische Männerstimme (16.12.2026)** – Entscheid des Projektinhabers
+  nach Hörtest: **keine** zweite Frauenstimme, sondern eine lizenzsaubere
+  Männerstimme. Piper `fr_FR-upmc-medium`, Sprecher „pierre“ (Dataset UPMC,
+  **CC BY-SA 4.0**, Model-Card-Beleg `fr/fr_FR/upmc/medium/MODEL_CARD`), ersetzt
+  die frühere Stimme `fr_FR-tom-medium` (AGPL-Verdacht). Umgesetzt:
+  **2194 Referenzen / 2193 Dateien** `_m.mp3` in `packs_fr` erzeugt (1080 Verb-
+  Konjugationen, 540 Verb-Beispielsätze, 200 Dialog-Turns, 225 Adjektiv-, 314
+  Nomen-, 375 Funktionswort-Audio), `male`-Referenzen in Adjektiven, Nomen und
+  Funktionswörtern ergänzt (633 JSON-Änderungen, Format byte-identisch erhalten).
+  App-Code, Schema und Stimmenlogik **unverändert** (weiterhin zwei Stimmen,
+  Zufall+Fallback); Validator-Policy `fr` entfällt (`voicePolicy = {}`, Default
+  `male`+`female`). Validierung: alle acht Sprachen **150.390 Prüfungen, 0 Fehler,
+  0 Warnungen**; Stichprobe 300 Male-Dateien: 22050 Hz, keine leeren/überlangen
+  Dateien. Generator (ausserhalb der Repos):
+  `~/project_lal_audiocreator/Scripts/generate_male_audio_fr_pierre.py`.
+  Lizenzen: `NOTICE` Abschnitt 3 (Namensnennung UPMC) und `LICENSES.md`
+  (Abschnitte 6/6.1/10/12) nachgezogen. Kein App-Versionsbump
+  (`1.38.0+81` bleibt); **Pack-Release** (Manifest 1.9.0, synchron über alle
+  Sprachen) offen – Commit/Push erfolgen zusammen mit den Grammatikdateien in
+  einem separaten Arbeitsschritt. Issue #140 am 16.12.2026 **geschlossen**
+  (Kommentar mit Befund und Kennzahlen).
+
 
 - **#139 el-Datenfehler `past.examples[5]`** – geprüft und geschlossen am
   16.12.2026. Korrektur bereits im Packs-Repo: Commit `87f10a9` (14.12.2026)

@@ -30,19 +30,27 @@ Nutzungsbedingungen dieser Modelle wurden noch nicht geprüft (`LICENSES.md`, Q1
 | kikiri-tts/kikiri-german-victoria | Apache-2.0 | `victoria` (de) |
 | zaakirio/kokoro-ru | Weights OpenRAIL, Code Apache-2.0 | `sveta`, `dima` (ru) |
 | ComputationalLinguisticsPlatform/tiny-voca-gr | CC BY 4.0 | `F`, `M` (el) |
-| rhasspy/piper-voices | Modelle MIT, Datensätze je Stimme | `fr_FR-tom-medium`, `el_GR-joy-medium` |
+| rhasspy/piper-voices | Modelle MIT, Datensätze je Stimme | `fr_FR-upmc-medium` (Dataset UPMC, CC BY-SA 4.0), `el_GR-joy-medium` |
 
 **Zitationspflicht (tiny-voca-gr, CC BY 4.0):** Perifanos, Konstantinos (2026),
 tiny-voca-gr: Greek M/F text-to-speech; Raptakis, Pantazis, Angelakis: STOMA – A
 Multi-Speaker Greek Speech Corpus; Nazeem, Muhammed (2026): tiny-voca.
 
-**Ungeklärte Fälle:**
-- `fr_FR-tom-medium`: Datensatz-Lizenz laut Model Card **AGPLv3**, Repo-Angabe dagegen MIT.
+**Namensnennung (UPMC, CC BY-SA 4.0):** Alle französischen `_m.mp3` wurden mit
+Piper `fr_FR-upmc-medium` und der Stimme „pierre“ erzeugt. Sprachaufnahmen:
+„jessica“ und „pierre“ aus dem UPMC/MaryTTS-Datensatz
+(<https://github.com/marytts/upmc-jessica-data>,
+<https://github.com/marytts/upmc-pierre-data>), bereitgestellt über
+`rhasspy/piper-voices` (Ticket #140). Änderungen: Textauswahl aus den
+Kursdaten, MP3-Kodierung 128 kbit/s mono.
+
+**Ungeklärter Fall:**
 - `el_GR-joy-medium`: Datensatz-Lizenz **CC BY-NC 4.0** (Sprecherin Chara Kaltsou);
   NC erfüllt keine freie Lizenz.
 
-Beide Fälle sind nicht abschliessend bewertet – siehe `LICENSES.md` (Q13) und
-Ticket #141 bzw. #140.
+Der el-Fall ist nicht abschliessend bewertet – siehe `LICENSES.md` (Q13) und
+Ticket #141. Der frühere französische Fall `fr_FR-tom-medium` (AGPLv3-Verdacht)
+ist seit Ticket #140 erledigt.
 
 ## 4. Bilder
 

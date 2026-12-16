@@ -38,8 +38,8 @@ Legende: `BELEGT` = im Repo nachweisbar · `TEILWEISE` = teilweise nachweisbar �
 
 | Punkt | Befund | Status |
 |---|---|---|
-| Fundstelle | `packs_<lang>/grammar/grammar_<lang>/*.json`; in `packs_de` neun Dateien (A1, A2, B1, B2, C1, C2 + Sammeldatei + Sprachrichtungen `de→en/es/fr`) | BELEGT |
-| Metadaten im Kopf | `grammar_de_en.json`: `schema_version 1.0.0`, `content_version 0.1.0`, `generated: 2026-11-16`, `framework: CEFR`, `content_status: draft`, `german_variant: de-CH`, `english_variant: en-GB` | BELEGT |
+| Fundstelle | `packs_<lang>/grammar/grammar_<lang>/…`; in `packs_de` (Arbeitsstand 17.12.2026) sieben A1-Dateien unter `grammar/grammar_de/grammar_de_a1/` (`de→en/es/fr/it/pt/ru/el`); im ausgelieferten Release 1.8.0 noch die neun alten Dateien (A1, A2, B1, B2, C1, C2 + Sammeldatei + Sprachrichtungen `de→en/es/fr`) | BELEGT |
+| Metadaten im Kopf | `grammar_a1_de_en.json`: `schema_version 2.0.0`, `content_version 0.3.0`, `generated: 2026-12-16`, `framework: CEFR`, `content_status: draft`, `l1_variant: de-CH`, `l2_variant: en-GB`, `ui_languages: [de, en]`; die übrigen sechs Dateien `ui_languages: [de]`, `content_version 0.1.0`/`0.2.0`, `generated: 2026-12-16`/`-17`. Die frühere Angabe `schema_version 1.0.0`/`content_version 0.1.0` betraf `grammar_de_en.json` (Release 1.8.0) | BELEGT |
 | Quelle / Urheber | Kein Feld für Autor, Auftraggeber, Quelle oder Erstellungsmethode | OFFEN |
 | Lizenz | Keine Lizenzangabe in den Grammatikdateien oder im Pack-README | OFFEN |
 
@@ -90,7 +90,7 @@ lokal und schreiben direkt in die Ordner der Packs.
 | es | `ef_dora` | `em_alex` | hexgrad/Kokoro-82M | Apache-2.0 |
 | it | `if_sara` | `im_nicola` | hexgrad/Kokoro-82M | Apache-2.0 |
 | pt | `pf_dora` | `pm_alex` | hexgrad/Kokoro-82M | Apache-2.0 |
-| fr | `ff_siwis` | Piper `fr_FR-tom-medium` | hexgrad/Kokoro-82M; rhasspy/piper-voices | `ff_siwis`: CC BY (SIWIS); `tom`: Datensatz **AGPLv3** (Model Card) bei Repo-Angabe MIT – Widerspruch |
+| fr | `ff_siwis` | `pierre` (Piper `fr_FR-upmc-medium`) | hexgrad/Kokoro-82M; rhasspy/piper-voices | `ff_siwis`: CC BY (SIWIS); `pierre`: **CC BY-SA 4.0** (Dataset UPMC jessica/pierre, MaryTTS) – seit Ticket #140 ersetzt `pierre` die frühere Stimme `tom` (AGPLv3-Verdacht) |
 | ru | `sveta` | `dima` | zaakirio/kokoro-ru (Kokoro-82M-Port) | Weights **OpenRAIL**, Code Apache-2.0; Stimmen von „consented studio actors“ (Dialogs-Korpus) |
 | el | Speaker A: Piper `el_GR-joy-medium`; sonst tiny-voca-gr `F` | tiny-voca-gr `M` | rhasspy/piper-voices; ComputationalLinguisticsPlatform/tiny-voca-gr | `joy`: **CC BY-NC 4.0** (Sprecherin Chara Kaltsou); tiny-voca-gr: CC BY 4.0 |
 
@@ -103,12 +103,14 @@ lokal und schreiben direkt in die Ordner der Packs.
 | CC BY (SIWIS / `ff_siwis`) | Namensnennung des SIWIS-Datensatzes | nicht vorhanden |
 | OpenRAIL (`zaakirio/kokoro-ru`) | Attribution + Weitergabe der Use-Restrictions, keine kommerzielle Nutzung im Widerspruch zu den Restrictions | nicht vorhanden |
 | CC BY-NC 4.0 (`el_GR-joy`) | Namensnennung **und** Beschränkung auf nicht-kommerzielle Nutzung → keine freie Lizenz | nicht vorhanden; Rechtsfolge für F-Droid/Play offen |
-| AGPLv3-Datensatz (`fr_FR-tom`) | Rechtslage ungeklärt (Model Card AGPLv3 vs. Repo MIT) | offen |
+| CC BY-SA 4.0 (UPMC `jessica`/`pierre`, fr männlich) | Namensnennung (UPMC Jessica/Pierre data, MaryTTS), Share-Alike, Änderungen kennzeichnen | seit Ticket #140 in `NOTICE` Abschnitt 3 und hier dokumentiert |
 | Tools (espeak-ng, piper, ffmpeg) | Nur Werkzeuge, nicht mitverteilt; keine Weitergabepflicht der Programme | zutreffend |
 
-**Betroffene Dateien bei den zwei offenen Fällen** (nur zur Kenntnis, keine Änderung erfolgt):
-`packs_el/audio/el/dialogues` = 313 MP3 (Piper Joy, CC BY-NC 4.0);
-`packs_fr/audio/.../_m.mp3` = 1280 MP3 (Piper Tom, AGPLv3-Datensatz).
+**Betroffene Dateien:** `packs_el/audio/el/dialogues` = 313 MP3 (Piper Joy,
+CC BY-NC 4.0) – weiterhin offen (Ticket #141). Die früheren 1280
+`packs_fr/audio/.../_m.mp3` (Piper Tom, AGPLv3-Datensatz) sind seit Ticket #140
+durch 2194 mit Piper `fr_FR-upmc` (Sprecher "pierre", CC BY-SA 4.0) neu erzeugte
+Dateien ersetzt – der FR-Fall ist damit erledigt.
 
 ### 6.2 TTS in der App
 
@@ -170,8 +172,10 @@ Damit betrifft dieses Ticket **10 Repositories**.
 - **Q11 – Nutzungsbedingungen DeepSeek/Qwen:** Ob die Bedingungen der beiden Modelle die
   Rechte an den erzeugten Texten vollständig auf das Projekt übertragen, ist nicht geprüft.
 - **Q12 – Logo-Herkunft:** `logo_main.png` und `icon.png` sind nicht mehr nachvollziehbar.
-- **Q13 – Rechtsfolge der zwei Audio-Fälle:** `el_GR-joy-medium` (CC BY-NC 4.0) und
-  `fr_FR-tom-medium` (AGPLv3-Datensatz); Bearbeitung in Ticket #141 und #140.
+- **Q13 – Rechtsfolge der Audio-Fälle:** `el_GR-joy-medium` (CC BY-NC 4.0) weiterhin
+  offen (Ticket #141). Der FR-Fall `fr_FR-tom-medium` (AGPLv3-Datensatz) ist seit
+  Ticket #140 erledigt: alle 2194 `_m.mp3` wurden mit Piper `fr_FR-upmc`
+  (Sprecher "pierre", CC BY-SA 4.0) neu erzeugt.
 
 ## 11. Status der Akzeptanzkriterien von Ticket #132
 
@@ -179,7 +183,7 @@ Damit betrifft dieses Ticket **10 Repositories**.
 |---|---|
 | App-Lizenz eindeutig dokumentiert | 🟡 entschieden (GPL-3.0-or-later), Lizenzdatei noch nicht angelegt |
 | Sprachpaket-Lizenz eindeutig dokumentiert | 🟡 entschieden (Code GPL-3.0-or-later, Inhalte CC BY-SA 4.0), `pack.json`-Platzhalter noch nicht ersetzt |
-| Audio-Lizenz und Herkunft dokumentiert | 🟡 Herkunft vollständig belegt (Abschnitt 6), zwei Lizenzfälle offen (Q13) |
+| Audio-Lizenz und Herkunft dokumentiert | 🟡 Herkunft vollständig belegt (Abschnitt 6), ein Lizenzfall offen (el, Q13) |
 | Drittanbieter-Abhängigkeiten berücksichtigt | ✅ erfüllt – `NOTICES.Z` mit allen Paketlizenzen, automatisch bei jedem Build |
 | Offene Lizenzfragen ausdrücklich gekennzeichnet | ✅ erfüllt durch Abschnitte 6.1, 7 und 10 |
 | Veröffentlichungsvoraussetzungen F-Droid/Google Play nachvollziehbar | ✅ dokumentiert in Abschnitt 12 (Einordnung der zwei Audio-Fälle offen) |
@@ -220,10 +224,10 @@ Policy-Center (u. a. „Intellectual Property“) <https://support.google.com/go
 | GPL-3.0-or-later (Code) | ✅ FLOSS | ✅ |
 | CC BY-SA 4.0 (Inhalte) | ✅ freie Lizenz, Attribution/Share-Alike erfüllen | ✅ |
 | Apache-2.0 (Audio de/en/es/it/pt, Bilder) | ✅ | ✅ |
-| CC BY 4.0 (tiny-voca-gr, el) und CC BY (SIWIS, fr weiblich) | ✅ mit Namensnennung | ✅ mit Namensnennung |
+| CC BY 4.0 (tiny-voca-gr, el), CC BY (SIWIS, fr weiblich) und CC BY-SA 4.0 (UPMC `pierre`, fr männlich) | ✅ mit Namensnennung | ✅ mit Namensnennung |
 | OpenRAIL (ru-Weights) | ⚠️ nicht in DFSG/FSF/OSI-Listen; betrifft nur Trainings-Weights, ausgeliefert werden MP3s – Rechtsfolge offen | ⚠️ offen |
 | CC BY-NC 4.0 (`el_GR-joy`, 313 Dialoge) | ⚠️ NC; Policy lässt NC für non-functional assets zu, wenn Weitergabe erlaubt – Einordnung offen (Ticket #141) | ⚠️ offen |
-| AGPLv3-Datensatz (`fr_FR-tom`, 1280 MP3) | ⚠️ ungeklärt (Ticket #141/#140) | ⚠️ ungeklärt |
+| ~~AGPLv3-Datensatz (`fr_FR-tom`, 1280 MP3)~~ | ✅ erledigt (Ticket #140): 2194 MP3 mit `fr_FR-upmc` (`pierre`, CC BY-SA 4.0) neu erzeugt | ✅ |
 
 ## 13. Nächste Schritte (erst nach Freigabe)
 

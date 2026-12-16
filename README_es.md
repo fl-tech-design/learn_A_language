@@ -19,10 +19,10 @@ Esta aplicación **debe** ser totalmente funcional **sin conexión a Internet** 
 
 | Componente | Valor |
 |---|---|
-| Hash de commit (estado del código) | `563afdf56ae9c9f33d66b4a20ea4eee70763c11d` (`563afdf`) |
+| Hash de commit (estado del código) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Rama | `main` |
-| Versión de la app | `1.38.0+81` (`pubspec.yaml`) |
-| Fecha | 16.12.2026 |
+| Versión de la app | `1.40.0+83` (`pubspec.yaml`) |
+| Fecha | 17.12.2026 |
 
 > Esta sección se actualiza con cada cambio relevante (p. ej., antes de los informes de análisis) para que el estado documentado del código siga siendo reproducible (Ticket #57). La versión se gestiona exclusivamente en `pubspec.yaml` (`<version>+<build>`).
 

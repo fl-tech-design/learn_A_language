@@ -106,13 +106,13 @@ Manifeste eines einzelnen Repos bleiben lokal – ein ausgefallenes Repo kostet
 weiterhin nur dessen Kurse (Semantik aus #108). Tests: Gruppe „Netz ohne
 Antwort (Ticket #144)“ in `test/pack_manager_test.dart`.
 
-**Manifest-Schema v2** (Beispiel `packs_de/manifest/manifest.json`):
+**Manifest-Schema v2** (Beispiel `packs_de/manifest/manifest.json`, Stand 17.12.2026 `de_a1` 1.9.0):
 
 ```json
-{ "schema_version": 2, "version": "1.8.0",
-  "packs": [ { "id": "de_a1", "lang": "de", "level": "a1", "version": "1.8.0",
-               "url": "…/releases/download/a1-v1.8.0/pack_de_a1.zip",
-               "size_bytes": 120673554, "sha256": "9c1153…",
+{ "schema_version": 2, "version": "1.9.0",
+  "packs": [ { "id": "de_a1", "lang": "de", "level": "a1", "version": "1.9.0",
+               "url": "…/releases/download/a1-v1.9.0/pack_de_a1.zip",
+               "size_bytes": 120752627, "sha256": "2f7e0b97…",
                "min_app_version": "1.28.0",
                "contents": ["language_dict","audio","grammar"] } ] }
 ```
@@ -121,9 +121,36 @@ Validierung: `PackEntry.fromJson` (`pack_manager.dart:82–133`) prüft ID-Forma
 `lang`-Passung und doppelte IDs; `_validateManifestLanguage` (Z. 484–496)
 verhindert fremde Kurse in einem Sprach-Repo.
 
-**Lieferstand 15.12.2026 (verifiziert):** alle 8 Repos Manifest `1.8.0`.
-`de`: a1–c2 (6 Packs, `de_a1` = 120,7 MB); en/el/es/fr/it/pt/ru: je `a1`
-(90,8–144,6 MB). `min_app_version` überall `1.28.0`.
+**Lieferstand 17.12.2026:** Version pro Sprachpaket (Konvention in
+`learn_A_language_packs/README.md` seit 17.12.2026 angepasst; die App vergleicht
+ohnehin pro Kurs-Pack). Neu released: `de_a1` **1.9.0** (Grammatik
+Schema 2.0.0, Release `a1-v1.9.0`, 120.752.627 Bytes, SHA-256 `2f7e0b97…`) und
+`fr_a1` **1.9.0** (Männerstimme „pierre“, Release `a1-v1.9.0`, 110.749.193
+Bytes, SHA-256 `80a49459…`); alle übrigen Packs stehen weiter auf `1.8.0`.
+Zentrales Manifest `learn_A_language_packs/manifest/v2/manifest.json`:
+`version: "multi"`, 8 Packs (die Grammar-only-Packs `de_a2…de_c2` entfallen,
+weil nur noch A1-Grammatikdateien existieren). Validator am 17.12.2026 über
+`de` + `fr`: 37.604 Prüfungen, 0 Fehler, 0 Warnungen.
+**Offen (`el`):** die Korrektur aus #139 (`past.examples[5]`) steckt weiterhin
+nicht in einem Release (`packs_el` bleibt 1.8.0).
+
+**Grammatikdaten (Schema 2.0.0, Ticket #145):** Dateien liegen nur im
+`de`-Pack unter `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json`
+(A1: `de→en/es/fr/it/pt/ru/el`); `examples` enthalten `l1`/`l2`/`hint`, `hint`
+und alle Erklärtexte sind nach UI-Sprache keyed (`ui_languages`), nur
+`grammar_a1_de_en.json` hat `["de","en"]`. Die App lädt
+`grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json` über
+`GrammarManagerImpl.pathFor(level, language)` (`grammar_manager.dart`), wobei
+`language` = `NavigationState.activeLangCode` (Kurssprache) und `level` das
+Route-Argument von `/grammar` ist; `SessionManager` speichert `level` +
+`language` im `grammar_block`-Snapshot mit (alte Snapshots ohne diese Felder
+werden verworfen).
+
+**Update-Verhalten:** `packsWithUpdates()` (`pack_manager.dart:729–740`)
+vergleicht die Marker-Version je `packId` mit `entry.version` des Manifests;
+eine gemeinsame Version über alle Packs ist nicht nötig – die Top-Level-Version
+des zusammengeführten Manifests wird nur `'multi'`, wenn die Repos abweichen,
+und nicht ausgewertet.
 
 **Installation** (`PackManager.install`, `pack_manager.dart:616–660`):
 Manifest → `packNotFound` → `min_app_version` via `isVersionAtLeast`

@@ -19,10 +19,10 @@ Diese App **muss** nach der Installation **ohne Internetverbindung** voll funkti
 
 | Komponente | Wert |
 |---|---|
-| Commit-Hash (Code-Stand) | `563afdf56ae9c9f33d66b4a20ea4eee70763c11d` (`563afdf`) |
+| Commit-Hash (Code-Stand) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| App-Version | `1.38.0+81` (`pubspec.yaml`) |
-| Datum | 16.12.2026 |
+| App-Version | `1.40.0+83` (`pubspec.yaml`) |
+| Datum | 17.12.2026 |
 
 > Dieser Abschnitt wird bei jeder relevanten Änderung (z. B. vor Analyse-Berichten) aktualisiert, damit der dokumentierte Code-Stand reproduzierbar bleibt (Ticket #57). Die Version wird ausschließlich in `pubspec.yaml` gepflegt (`<version>+<build>`).
 
