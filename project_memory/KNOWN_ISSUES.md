@@ -1,6 +1,6 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 16.12.2026 (Ticket #112 im Arbeitsstand vor Commit; davor #144/#143/#142/#124).
+Stand: 16.12.2026 (Ticket #112 abgeschlossen, Commit `563afdf`; davor #144/#143/#142/#124).
 App-Version `1.38.0+81` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
@@ -18,7 +18,7 @@ Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub; 6 Issues + 2 PRs = 8 Einträge offen – #112 im Code umgesetzt, Issue nach Commit zu schliessen; #135, #124, #143, #136 und #144 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub; 6 Issues + 2 PRs = 8 Einträge offen – #112 am 16.12.2026 abgeschlossen und Issue geschlossen; #135, #124, #143, #136 und #144 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -60,7 +60,7 @@ und SHA-256 deckungsgleich mit den Manifesten).
 ## 4. Erledigt, aber für das Verständnis wichtig
 
 - **#112 Schriftarten auf native Schriftarten** – im Code umgesetzt 16.12.2026
-  (Version `1.38.0+81`, Commit ausstehend): `assets/fonts/` (6 Dateien, 1,08 MB)
+  (Version `1.38.0+81`, Commit `563afdf`): `assets/fonts/` (6 Dateien, 1,08 MB)
   gelöscht, `fonts:`-Block aus `pubspec.yaml` entfernt, alle 14 `fontFamily`-
   Zuweisungen aus 11 Dart-Dateien entfernt. Das Theme setzt keine `fontFamily`
   (Plattform-Standardschrift) und übergibt `fontFamilyFallback:

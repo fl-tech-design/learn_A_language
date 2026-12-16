@@ -2,7 +2,7 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 16.12.2026 (Ticket #112, Arbeitsstand vor Commit), aufbauend
+**Stand dieser Doku:** 16.12.2026 (Ticket #112, `563afdf`), aufbauend
 auf dem Doku-Stand zu #144 (`4f209b4`) und #143/#142/#124 (`a14fd25`, `c76e534`,
 `e95cfc7`). Geprüfter Dart-Code zu #112: `lib/theme/app_theme.dart` (Fallback-Kette)
 plus die 10 weiteren Dateien ohne `fontFamily`; davor `390fb49`

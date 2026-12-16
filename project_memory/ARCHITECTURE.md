@@ -1,7 +1,7 @@
 # Architektur (App)
 
-Gilt für den Dart-Code-Stand Ticket #112 (Version `1.38.0+81`, Arbeitsstand vor
-Commit); davor Ticket #143 (`a14fd25`, Version `1.37.1+79`) und `aad3709`
+Gilt für den Dart-Code-Stand Ticket #112 (Version `1.38.0+81`, Commit `563afdf`);
+davor Ticket #143 (`a14fd25`, Version `1.37.1+79`) und `aad3709`
 (Version `1.36.0+74`). Quellen: Code, nicht README.
 
 ## 1. Start und Initialisierung
