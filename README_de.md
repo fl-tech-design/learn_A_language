@@ -13,16 +13,16 @@ Diese App **muss** nach der Installation **ohne Internetverbindung** voll funkti
 
 **Regel:** Keine Abhängigkeit darf im laufenden Betrieb Internet voraussetzen. Jedes neue Feature und jede neue Dependency **muss** diese Restriktion erfüllen – andernfalls wird sie nicht akzeptiert.
 
-> `pubspec.yaml`-Prüfung (15.12.2026): keine versteckten Online-Abhängigkeiten. Die einzige Netzwerk-Bibliothek (`http`) dient ausschließlich dem erlaubten Sprachpaket-Download; Audiowiedergabe nutzt ausschließlich lokale Dateien.
+> `pubspec.yaml`-Prüfung (16.12.2026): keine versteckten Online-Abhängigkeiten. Die einzige Netzwerk-Bibliothek (`http`) dient ausschließlich dem erlaubten Sprachpaket-Download; Audiowiedergabe nutzt ausschließlich lokale Dateien.
 
 ## Aktueller Stand
 
 | Komponente | Wert |
 |---|---|
-| Commit-Hash (Code-Stand) | `8c225062632c2f414ee488d6bb56be06dc1f6854` (`8c22506`) |
+| Commit-Hash (Code-Stand) | `563afdf56ae9c9f33d66b4a20ea4eee70763c11d` (`563afdf`) |
 | Branch | `main` |
-| App-Version | `1.36.3+77` (`pubspec.yaml`) |
-| Datum | 15.12.2026 |
+| App-Version | `1.38.0+81` (`pubspec.yaml`) |
+| Datum | 16.12.2026 |
 
 > Dieser Abschnitt wird bei jeder relevanten Änderung (z. B. vor Analyse-Berichten) aktualisiert, damit der dokumentierte Code-Stand reproduzierbar bleibt (Ticket #57). Die Version wird ausschließlich in `pubspec.yaml` gepflegt (`<version>+<build>`).
 

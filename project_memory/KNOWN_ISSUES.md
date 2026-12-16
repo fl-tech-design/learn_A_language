@@ -1,6 +1,7 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 16.12.2026 (Ticket #112 abgeschlossen, Commit `563afdf`; davor #144/#143/#142/#124).
+Stand: 16.12.2026 (Ticket #112 abgeschlossen, Commit `563afdf`; Ticket #59 am
+16.12.2026 geprüft – bleibt optional offen; davor #144/#143/#142/#124).
 App-Version `1.38.0+81` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
@@ -18,7 +19,7 @@ Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub; 6 Issues + 2 PRs = 8 Einträge offen – #112 am 16.12.2026 abgeschlossen und Issue geschlossen; #135, #124, #143, #136 und #144 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub am 16.12.2026; 5 Issues + 2 PRs = 7 Einträge offen – offene Issues: #141, #140, #139, #103, #59; geschlossen: #112, #135, #124, #143, #136 und #144)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -27,7 +28,35 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
-| #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse |
+| #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
+
+### Ticket #59 am 16.12.2026 geprüft – weiterhin offen, kein Bedarf
+
+Befund am Code (nicht aus der Doku): `lib/routes.dart` enthält **25**
+`AppRoutes.*`-Konstanten (`:40–70`) und **25** `appRoutes`-Einträge
+(`:74–100`); `lib/main.dart:103–104` übergibt nur `initialRoute` + `routes`.
+Suche nach `onGenerateRoute|onUnknownRoute|GoRouter|go_router` in `lib/`
+**und** `pubspec.yaml`: **0 Treffer**. Es gibt 47 echte `pushNamed`-Aufrufe
+(51 Fundstellen, 4 davon nur Kommentare) und **11 Argument-Übergaben** an
+**8 der 25** Routen, je Route maximal **eines** (`/category`, `/collection`,
+`/top_category`, `/progress_group`, `/grammardetail` sowie optional
+`/grammar`, `/dialogue`, `/reading`). Keine nested Navigation, keine
+Deep-Links/URL-Routen.
+
+Damit ist der im Ticket genannte Auslöser nicht eingetreten; die eigene
+Sperrklausel („Nicht starten, solange der einfache `routes:`-Ansatz
+ausreicht“) gilt weiter. Einzige festgehaltene Doppelung: das Wissen
+„Route → Argument-Typ“ steht in **12 Screens** (`ModalRoute…settings.arguments`
+mit untypisiertem Cast: category, collection, crossword, dialogue, fill_in,
+grammar, grammar_detail, hangman, progress_group, reading, top_category,
+word_search) **und** in `SessionManager` (`restorableRoutes`,
+`stringArgRoutes`, `collectionArgRoutes`, `grammarBlockArgRoutes` sowie
+`_encodeArgs`/`_decodeRoute`; `session_manager.dart:52–77,164–260`).
+`TopCategoryScreenArgs` (`app_models.dart:622`) ist dort nicht kodiert, die
+Route `/top_category` fehlt in `restorableRoutes` und wird beim Wiederherstellen
+übersprungen. Das ist Refactoring ohne belegtes Fehlerbild – nach Projektregel
+keine optionale Nacheiferung. Kein App-Code geändert, kein Versionsbump
+(`1.38.0+81` bleibt); Issue #59 bleibt **offen**.
 
 ## 2. Doku-Diskrepanzen – für `README.md`/`README_de.md` erledigt (15.12.2026, Ticket #135)
 
@@ -52,7 +81,7 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | `pack_manager.dart` ist mit 1.603 Zeilen der größte Block (Manifest, Download, ZIP, Transaktion, Recovery in einer Datei) – Änderungen dort sind risikoreich | `lib/services/pack_manager.dart` |
 | `docs/` liegt außerhalb des Repos und ist nicht versioniert; Analysen dort können unbemerkt veralten | `find docs` (Workspace-Ebene, kein Git-Repo) |
 | `min_app_version` in den Manifesten koppelt App- und Pack-Releases: ein zu niedriger App-Stand blockiert Installationen | `packs_*/manifest/manifest.json` (`1.28.0`) |
-| README-Drift entsteht erneut, weil der „Aktuelle Stand“-Block manuell gepflegt wird | `README.md:26` |
+| README-Drift entsteht erneut, weil der „Aktuelle Stand“-Block manuell gepflegt wird – **am 16.12.2026 nachgezogen** (alle acht READMEs auf `563afdf` / `1.38.0+81`); erneuter Drift bei jedem Code-Commit möglich | `README.md:19–26` (analog `README_de/el/es/fr/it/pt/ru.md`) |
 | Sprachpakete sind groß (`de_a1` 120,7 MB; `ru_a1` 144,6 MB) – Download/Platz bleibt kritischer Pfad | Manifeste `packs_*` |
 | „Immutable“ Release-Tags sind Policy, keine Plattformgarantie: GitHub-Releases sind technisch mutierbar (`immutable: false`); Überschreiben verhindert nur die Release-Disziplin | Packs-`README.md:385–397`, Release-Metadaten (D8) |
 | **erledigt 16.12.2026 (#144)** – Manifest-Abfragen konnten auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host); die Netzprüfung aus #143 fängt nur „kein Netz“ ab. Jetzt Manifest-Timeout 10 s und Fail-fast im Batch | `pack_manager.dart` (`defaultManifestTimeout`, `_fetchAllManifests`, `_ManifestNetworkError`), `network_status.dart` |

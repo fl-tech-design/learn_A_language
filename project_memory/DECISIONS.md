@@ -8,7 +8,7 @@ prägen – nicht jede Codeänderung.
 | D1 | **Offline-First** ist hartes Kriterium: Online nur App-Install/-Update und Pack-Download | `CONTRIBUTING.md:3–17`; PR-Checkliste dort |
 | D2 | Keine Analytics-/Crash-/Ads-/Remote-Config-SDKs; `http` nur für Pack-Download | `pubspec.yaml` (keine solchen Pakete), `README.md:16` |
 | D3 | Datengetriebener Sprachkatalog: neue Sprache = ein Eintrag in `languages.json` | Ticket #52, `language_registry.dart:6–27` |
-| D4 | Kein GoRouter/`onGenerateRoute`: deklarative `MaterialApp.routes` + `Navigator.pushNamed` | Ticket #50 (`routes.dart:1–7`); Umbau nur bei echtem Bedarf → offenes Ticket #59 |
+| D4 | Kein GoRouter/`onGenerateRoute`: deklarative `MaterialApp.routes` + `Navigator.pushNamed` | Ticket #50 (`routes.dart:1–7`); Umbau nur bei echtem Bedarf → offenes Ticket #59. **Am 16.12.2026 nachgeprüft und bestätigt**: 25 Routen (`routes.dart:40–70,74–100`), davon 8 mit je einem Argument und 11 Übergabestellen, keine nested Navigation/Deep-Links; Argument-Typwissen liegt in den 12 Screens (`settings.arguments`) und in `session_manager.dart:52–77,164–260` |
 | D5 | Aufteilung des früheren `AppState`-God-Objects in `DataState`, `NavigationState`, `UserState` | `data_state.dart:11–13`, `navigation_state.dart:12` |
 | D6 | Zielsprache folgt dem **Kurs-Kontext**, nicht der Muttersprache; deterministischer Fallback | Tickets #74/#75, `navigation_state.dart:67–90`, `audio_service.dart:37–39` |
 | D7 | **Keine Sprache vorinstalliert**; alles über nachinstallierbare Packs | Ticket #68, `data_state.dart:24–27`, `file_service.dart:268–271` |

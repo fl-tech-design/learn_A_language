@@ -58,9 +58,17 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 
 ## 4. Navigation
 
-- Einzige Quelle: `lib/routes.dart` – `AppRoutes.*`-Konstanten + `appRoutes`-Map
-  (Ticket #50). `main.dart:103–104` nutzt nur diese Tabelle, `initialRoute = '/'`.
-- Bewusst **kein** GoRouter/`onGenerateRoute` (offene Option: Ticket #59).
+- Einzige Quelle: `lib/routes.dart` – **25** `AppRoutes.*`-Konstanten
+  (`:40–70`) + **25** Einträge in `appRoutes` (`:74–100`, Ticket #50).
+  `main.dart:103–104` nutzt nur diese Tabelle, `initialRoute = '/'`;
+  47 echte `pushNamed`-Aufrufe (51 Fundstellen, 4 davon nur Kommentare) und
+  11 Argument-Übergaben.
+- Bewusst **kein** GoRouter/`onGenerateRoute` (offene Option: Ticket #59) –
+  am 16.12.2026 erneut geprüft und **weiterhin zurückgestellt**: 8 von 25
+  Routen nehmen Argumente (je maximal eines: `/category`, `/collection`,
+  `/top_category`, `/progress_group`, `/grammardetail` sowie optional
+  `/grammar`, `/dialogue`, `/reading`), keine nested Navigation, keine
+  Deep-Links/URL-Routen. Belege: `KNOWN_ISSUES.md`, Abschnitt 1.
 - Session-Wiederherstellung: `SessionObserver`
   (`lib/managers/session_manager.dart`, 358 Z.) speichert Routenname +
   Argumente (`data_app/last_session.json`) und registriert sich in

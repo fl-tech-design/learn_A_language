@@ -13,16 +13,16 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 
 **Règle :** Aucune dépendance ne doit nécessiter Internet en cours d'exécution. Chaque nouvelle fonctionnalité et dépendance **doit** respecter cette restriction — sinon elle ne sera pas acceptée.
 
-> Vérification `pubspec.yaml` (15.12.2026) : aucune dépendance en ligne cachée. La seule bibliothèque réseau (`http`) sert exclusivement au téléchargement autorisé des packs de langues ; la lecture audio utilise uniquement des fichiers locaux.
+> Vérification `pubspec.yaml` (16.12.2026) : aucune dépendance en ligne cachée. La seule bibliothèque réseau (`http`) sert exclusivement au téléchargement autorisé des packs de langues ; la lecture audio utilise uniquement des fichiers locaux.
 
 ## État actuel
 
 | Composant | Valeur |
 |---|---|
-| Hash de commit (état du code) | `8c225062632c2f414ee488d6bb56be06dc1f6854` (`8c22506`) |
+| Hash de commit (état du code) | `563afdf56ae9c9f33d66b4a20ea4eee70763c11d` (`563afdf`) |
 | Branche | `main` |
-| Version de l'app | `1.36.3+77` (`pubspec.yaml`) |
-| Date | 15.12.2026 |
+| Version de l'app | `1.38.0+81` (`pubspec.yaml`) |
+| Date | 16.12.2026 |
 
 > Cette section est mise à jour à chaque changement pertinent (p. ex., avant les rapports d'analyse) afin que l'état documenté du code reste reproductible (Ticket #57). La version est gérée exclusivement dans `pubspec.yaml` (`<version>+<build>`).
 

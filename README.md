@@ -13,16 +13,16 @@ This app **must** be fully functional **without an internet connection** after i
 
 **Rule:** No dependency may require internet during runtime. Every new feature and dependency **must** comply with this restriction — otherwise it will not be accepted.
 
-> `pubspec.yaml` check (15.12.2026): no hidden online dependencies. The only network library (`http`) is used exclusively for the allowed language-pack download; audio playback uses local files only.
+> `pubspec.yaml` check (16.12.2026): no hidden online dependencies. The only network library (`http`) is used exclusively for the allowed language-pack download; audio playback uses local files only.
 
 ## Current Status
 
 | Component | Value |
 |---|---|
-| Commit-Hash (code state) | `8c225062632c2f414ee488d6bb56be06dc1f6854` (`8c22506`) |
+| Commit-Hash (code state) | `563afdf56ae9c9f33d66b4a20ea4eee70763c11d` (`563afdf`) |
 | Branch | `main` |
-| App version | `1.36.3+77` (`pubspec.yaml`) |
-| Date | 15.12.2026 |
+| App version | `1.38.0+81` (`pubspec.yaml`) |
+| Date | 16.12.2026 |
 
 > This section is updated with every relevant change (e.g., before analysis reports) so that the documented code state remains reproducible (Ticket #57). The version is maintained exclusively in `pubspec.yaml` (`<version>+<build>`).
 

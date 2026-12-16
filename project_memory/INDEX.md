@@ -8,6 +8,10 @@ auf dem Doku-Stand zu #144 (`4f209b4`) und #143/#142/#124 (`a14fd25`, `c76e534`,
 plus die 10 weiteren Dateien ohne `fontFamily`; davor `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). App-Version:
 `1.38.0+81` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
+**Am 16.12.2026 geprüft:** Ticket #59 (Routing-Alternativen) bleibt
+zurückgestellt (`lib/routes.dart`, `lib/main.dart`,
+`lib/managers/session_manager.dart`; Befund in `KNOWN_ISSUES.md`, Abschnitt 1);
+alle acht READMEs auf `563afdf` / `1.38.0+81` nachgezogen.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?
