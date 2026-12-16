@@ -1,7 +1,9 @@
 # Offene Punkte und bekannte Probleme
 
 Stand: 16.12.2026 (Ticket #112 abgeschlossen, Commit `563afdf`; Ticket #59 am
-16.12.2026 geprüft – bleibt optional offen; davor #144/#143/#142/#124).
+16.12.2026 geprüft – bleibt optional offen; Ticket #139 am 16.12.2026 geprüft
+und geschlossen – Korrektur `87f10a9` im Packs-Repo, Auslieferung folgt mit dem
+nächsten synchronen Pack-Release; davor #144/#143/#142/#124).
 App-Version `1.38.0+81` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
@@ -19,14 +21,14 @@ Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub am 16.12.2026; 5 Issues + 2 PRs = 7 Einträge offen – offene Issues: #141, #140, #139, #103, #59; geschlossen: #112, #135, #124, #143, #136 und #144)
+## 1. Offene Tickets (verifiziert über GitHub am 16.12.2026; 4 Issues + 2 PRs = 6 Einträge offen – offene Issues: #141, #140, #103, #59; geschlossen: #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
 | #144 | Manifest-Abfragen bei «Netz ohne Antwort» härten (Timeout senken, Fail-fast) – Restrisiko aus #143; **erledigt 16.12.2026** (Version `1.37.2+80`, Commit `390fb49`), Issue geschlossen |
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
-| #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
+| #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) bereits auf `main`, Validator 0 Fehler, Issue geschlossen; **im ausgelieferten Pack 1.8.0 noch nicht enthalten** – Auslieferung mit dem nächsten synchronen Pack-Release (Hinweis unten) |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
@@ -87,6 +89,21 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | **erledigt 16.12.2026 (#144)** – Manifest-Abfragen konnten auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host); die Netzprüfung aus #143 fängt nur „kein Netz“ ab. Jetzt Manifest-Timeout 10 s und Fail-fast im Batch | `pack_manager.dart` (`defaultManifestTimeout`, `_fetchAllManifests`, `_ManifestNetworkError`), `network_status.dart` |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
+
+- **#139 el-Datenfehler `past.examples[5]`** – geprüft und geschlossen am
+  16.12.2026. Korrektur bereits im Packs-Repo: Commit `87f10a9` (14.12.2026)
+  ergänzt in `packs_el/language_dict/el_verbs/el_verbs_a1/el_to_should.json`
+  die zwei fehlenden Slots (`['Έπρεπε να μείνουν.', '', '']`), ohne
+  inhaltliche Änderung. Befund: Validator 148.356 Prüfungen / 0 Fehler / 0
+  Warnungen (el allein 18.787 / 0); `tools/id_baseline.json` unverändert;
+  Anzeige unberührt, weil `vocab_manager.dart:247–261` je Person die Slot-Liste
+  baut und `word_screen.dart:549–559` nur nicht-leere Einträge zeigt (Audio ist
+  personenbezogen, `examples_audio.male/female` je 6 Einträge).
+  **Offen bleibt nur die Auslieferung:** `87f10a9` liegt nach Tag `a1-v1.8.0`
+  (`fa3a3ed`), im Release-Pack 1.8.0 ist der alte Stand. Kein Einzel-Release –
+  die Korrektur geht mit dem nächsten regulären, sprachübergreifend synchronen
+  Pack-Release mit (Konvention `learn_A_language_packs`-README, «Versioning /
+  Releasing»). Kein App-Code, kein App-Versionsbump (`1.38.0+81` bleibt).
 
 - **#112 Schriftarten auf native Schriftarten** – im Code umgesetzt 16.12.2026
   (Version `1.38.0+81`, Commit `563afdf`): `assets/fonts/` (6 Dateien, 1,08 MB)

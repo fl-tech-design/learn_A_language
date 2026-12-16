@@ -11,6 +11,9 @@ plus die 10 weiteren Dateien ohne `fontFamily`; davor `390fb49`
 **Am 16.12.2026 geprüft:** Ticket #59 (Routing-Alternativen) bleibt
 zurückgestellt (`lib/routes.dart`, `lib/main.dart`,
 `lib/managers/session_manager.dart`; Befund in `KNOWN_ISSUES.md`, Abschnitt 1);
+Ticket #139 (el-`past.examples[5]`) geprüft und **geschlossen** – Korrektur
+`87f10a9` im Packs-Repo, Auslieferung folgt mit dem nächsten synchronen
+Pack-Release (Befund in `KNOWN_ISSUES.md`, Abschnitte 1 und 4);
 alle acht READMEs auf `563afdf` / `1.38.0+81` nachgezogen.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
