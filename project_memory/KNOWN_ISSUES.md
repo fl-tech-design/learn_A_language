@@ -1,7 +1,7 @@
 # Offene Punkte und bekannte Probleme
 
 Stand: 16.12.2026 (Ticket #144, davor #143/#142/#124); App-Version
-`1.37.2+80` (`pubspec.yaml`), geprüfter Dart-Code: Arbeitsstand zu #144
+`1.37.2+80` (`pubspec.yaml`), geprüfter Dart-Code: `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
 Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen (15.12.2026,
