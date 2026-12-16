@@ -119,9 +119,7 @@ spielt ausschliesslich vorhandene MP3 über `audioplayers` ab.
 
 | Asset | Fundstelle | Quelle / Lizenz (belegt) | Status |
 |---|---|---|---|
-| Schriften – Jura | `assets/fonts/Jura-{Light,Medium,DemiBold}.otf` | Metadaten in den Dateien: „Copyright 2009, 2010, 2011 by Daniel Johnson. Released under the terms of the Open Font License.“ → **SIL OFL** | BELEGT |
-| Schrift – LiberationSerif | `assets/fonts/LiberationSerif-Regular.ttf` | Metadaten: „Licensed under the SIL Open Font License, Version 1.1“ (Digitalisierung: Google 2010, Red Hat 2012) → **OFL 1.1** | BELEGT |
-| Schriften – Boycott, Cmunobx | `assets/fonts/BOYCOTT_.ttf`, `assets/fonts/cmunobx.ttf` | Keine Lizenz-/Copyright-Angabe in den Dateien; laut Inhaber von einer Free-Font-Seite geladen. Entfernung erfolgt mit Ticket #112 (native Schriftarten) | OFFEN – entfällt mit #112 |
+| Schriften | – | **Keine gebündelten Schriften mehr** (Ticket #112, Version `1.38.0+81`): App nutzt die Plattform-Standardschrift plus Fallback-Kette (`AppTheme.fontFallback`, `lib/theme/app_theme.dart`). Die früheren Dateien `assets/fonts/*` wurden entfernt: Jura (OFL), LiberationSerif (OFL 1.1), Boycott (ohne Lizenzangabe, im Code ungenutzt), Cmunobx = CMU Concrete Bold (OFL 1.1 laut Fontdatei – diese Zeile führte Cmunobx zuvor fälschlich als „ohne Angabe“) | ERLEDIGT mit #112 |
 | Flaggen, Splash, Spiel-Assets | `assets/images/flag_*.png`, `spl_start.png`; `assets/game_assets/{clock,heart,heart_empty,trophy}.png` | PNG-Chunk „Created with GIMP“; Erzeugung laut Inhaber mit dem Qwen-Bildmodell; Qwen-Image ist laut Model Card **Apache-2.0** | TEILWEISE |
 | Logo | `assets/images/logo_main.png`, `assets/images/icon.png` | Herkunft laut Inhaber nicht mehr nachvollziehbar; nur GIMP-Chunk in der Datei | OFFEN |
 | App-Daten | `assets/data_app/{app_data,languages}.json`, `assets/data_base/base_data.json` | Eigene Projektdateien, keine Fremdinhalte erkennbar | TEILWEISE |
@@ -158,8 +156,10 @@ Damit betrifft dieses Ticket **10 Repositories**.
 - **Q4/Q5 – Herkunft aller Textinhalte:** Sämtliche Text- und JSON-Inhalte wurden laut
   Projektinhaber mit **DeepSeek** und **Qwen-4** erstellt bzw. übersetzt.
 - **Q6 – Audio/TTS:** belegt, siehe Abschnitt 6 (Modelle, Stimmen, Lizenzen).
-- **Q7 – Schriften:** Jura und LiberationSerif sind belegt OFL (Abschnitt 7); Boycott und
-  Cmunobx ohne Angabe – entfällt durch Ticket #112.
+- **Q7 – Schriften:** Mit Ticket #112 entfallen die gebündelten Schriften vollständig
+  (Abschnitt 7); die App nutzt Plattform-Standardschriften plus Fallback-Kette. Frühere
+  Angaben: Jura und LiberationSerif belegt OFL 1.1, Cmunobx (CMU Concrete Bold) belegt
+  OFL 1.1 laut Fontdatei, Boycott ohne Lizenzangabe und im Code ungenutzt.
 - **Q8 – Bilder:** laut Projektinhaber mit dem Qwen-Bildmodell erzeugt; Qwen-Image ist
   Apache-2.0. Logo-Herkunft weiterhin unklar.
 - **Q9 – Abhängigkeiten:** Flutter-Automatik `NOTICES.Z` genügt; keine manuelle Datei.

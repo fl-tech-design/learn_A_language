@@ -26,6 +26,7 @@ prägen – nicht jede Codeänderung.
 | D19 | Windows als dritte Plattform; Windows-Build nur auf Windows, Verteilung als kompletter Ordner | Ticket #129, `README.md:149–172` |
 | D20 | CI pinnt Flutter **3.47.9** statt `stable` | `.github/workflows/ci.yml:26–32` (Kommentar) |
 | D21 | Offline-Erkennung **vor** Manifest-/Update-Prüfung mit `dart:io`-Bordmitteln (kein Connectivity-Paket); Ergebnis kurz gecacht, Manifest-Abfragen gebündelt | Ticket #143, `network_status.dart`, `pack_manager.dart` (`loadManifest`, `_loadManifestOnce`) |
+| D22 | **Keine gebündelten Schriften**: Plattform-Standardschrift + `fontFamilyFallback`-Kette (`AppTheme.fontFallback`) für Skripte ausserhalb der Systemschrift (CJK, Arabisch, Emoji); Dialogtitel nur noch `fontWeight.w700` | Ticket #112, Version `1.38.0+81`: `app_theme.dart:94–103,127`, `pubspec.yaml` ohne `fonts:`/`assets/fonts/`; Begründung: weltweite Sprachpakete ohne Bundle-Wachstum (1,08 MB) und ohne Font-Lizenzfragen (Boycott ohne Lizenzangabe) |
 
 ## Versionierung
 

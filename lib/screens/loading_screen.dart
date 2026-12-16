@@ -157,7 +157,6 @@ class _LoadingScreenState extends State<LoadingScreen> {
               style: const TextStyle(
                 fontSize: 23,
                 color: Colors.white,
-                fontFamily: 'Jura',
               ),
             ),
           ),

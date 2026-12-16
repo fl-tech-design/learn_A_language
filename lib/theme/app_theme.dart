@@ -86,6 +86,22 @@ class AppTheme {
   // App version
   static const String appTitle = 'learn A language';
 
+  /// Schrift-Fallback-Kette (Ticket #112): Die App bündelt keine Schriften mehr
+  /// und nutzt die Plattform-Standardschrift. Diese Familien werden der Reihe
+  /// nach für Zeichen geprüft, die die Standardschrift nicht enthält (CJK,
+  /// Arabisch, Emoji). Nicht vorhandene Familien werden übersprungen; greift
+  /// keine, verwendet Flutter die Plattformfamilie (`TextStyle.fontFamilyFallback`).
+  static const List<String> fontFallback = <String>[
+    'Noto Sans',
+    'Noto Sans CJK SC',
+    'Noto Sans CJK JP',
+    'Noto Sans Arabic',
+    'PingFang SC',
+    'Segoe UI',
+    'Microsoft YaHei',
+    'Noto Color Emoji',
+  ];
+
   /// Platform-safe app exit (kills process on desktop, pops on mobile).
   static void closeApp() {
     if (Platform.isAndroid || Platform.isIOS) {
@@ -106,7 +122,9 @@ class AppTheme {
         secondary: colorPrimary,
         surface: grey1,
       ),
-      fontFamily: 'Jura',
+      // Ticket #112: keine gebündelte Schrift mehr – Plattform-Standard plus
+      // Fallback-Kette für Skripte, die die Systemschrift nicht abdeckt.
+      fontFamilyFallback: fontFallback,
       appBarTheme: const AppBarTheme(
         backgroundColor: grey1,
         foregroundColor: colorPrimary,
@@ -141,7 +159,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: dialogShape(),
         titleTextStyle: const TextStyle(
-          fontFamily: 'Cmunobx',
+          fontWeight: FontWeight.w700,
           color: colorPrimary,
           fontSize: titleFontSize,
         ),

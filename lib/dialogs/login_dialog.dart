@@ -19,7 +19,7 @@ Future<String?> showLoginDialog(
       shape: AppTheme.dialogShape(),
       title: Text(loginTitle,
           style: const TextStyle(
-              fontFamily: 'Cmunobx', color: AppTheme.colorPrimary)),
+              color: AppTheme.colorPrimary)),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(

@@ -50,7 +50,7 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 - **Audio** : `audioplayers`, uniquement des fichiers locaux
 - **Réseau** : `http` exclusivement pour le téléchargement des packs de langues ; `archive` décompresse les ZIP de cours
 - **Localisation** : l10n de Flutter (`lib/l10n/app_<lang>.arb`, `generate: true`) ; langues de l'interface : de, en, es, fr, ru, el, it, pt
-- **UI/Design** : Polices intégrées (Jura, Boycott, Cmunobx, LiberationSerif) et un AppTheme personnalisé pour une apparence cohérente.
+- **UI/Design** : Polices par défaut de la plateforme avec chaîne de secours (aucune police intégrée, Ticket #112) et un AppTheme personnalisé pour une apparence cohérente.
 
 ## Plateformes prises en charge
 

@@ -50,7 +50,7 @@ Diese App **muss** nach der Installation **ohne Internetverbindung** voll funkti
 - **Audio**: `audioplayers`, ausschließlich lokale Dateien
 - **Netzwerk**: `http` ausschließlich für Sprachpaket-Downloads; `archive` entpackt die Kurs-ZIPs
 - **Lokalisierung**: Flutter l10n (`lib/l10n/app_<lang>.arb`, `generate: true`); UI-Sprachen de, en, es, fr, ru, el, it, pt
-- **UI/Design**: Gebündelte Fonts (Jura, Boycott, Cmunobx, LiberationSerif) und ein massgeschneidertes AppTheme für ein konsistentes Erscheinungsbild.
+- **UI/Design**: Plattform-Standardschriften mit Fallback-Kette (keine gebündelten Fonts, Ticket #112) und ein massgeschneidertes AppTheme für ein konsistentes Erscheinungsbild.
 
 ## Unterstützte Plattformen
 

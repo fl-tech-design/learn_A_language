@@ -18,7 +18,7 @@ Future<bool?> showConfirmDialog(
       shape: AppTheme.dialogShape(),
       title: Text(title,
           style: const TextStyle(
-              fontFamily: 'Cmunobx', color: AppTheme.colorPrimary)),
+              color: AppTheme.colorPrimary)),
       content: Text(message,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16, color: Colors.white)),

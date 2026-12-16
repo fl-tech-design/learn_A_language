@@ -50,7 +50,7 @@ Questa app **deve** essere completamente funzionante **senza connessione a Inter
 - **Audio**: `audioplayers`, solo file locali
 - **Rete**: `http` esclusivamente per il download dei pacchetti lingua; `archive` decomprime gli ZIP dei corsi
 - **Localizzazione**: l10n di Flutter (`lib/l10n/app_<lang>.arb`, `generate: true`); lingue dell'interfaccia: de, en, es, fr, ru, el, it, pt
-- **UI/Design**: Font inclusi (Jura, Boycott, Cmunobx, LiberationSerif) e un AppTheme personalizzato per un aspetto coerente.
+- **UI/Design**: Font predefiniti della piattaforma con catena di fallback (nessun font incluso, Ticket #112) e un AppTheme personalizzato per un aspetto coerente.
 
 ## Piattaforme supportate
 

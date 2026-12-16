@@ -50,7 +50,7 @@ Esta aplicación **debe** ser totalmente funcional **sin conexión a Internet** 
 - **Audio**: `audioplayers`, solo archivos locales
 - **Red**: `http` exclusivamente para la descarga de paquetes de idiomas; `archive` descomprime los ZIP de cursos
 - **Localización**: l10n de Flutter (`lib/l10n/app_<lang>.arb`, `generate: true`); idiomas de la interfaz: de, en, es, fr, ru, el, it, pt
-- **UI/Diseño**: Fuentes integradas (Jura, Boycott, Cmunobx, LiberationSerif) y un AppTheme personalizado para una apariencia consistente.
+- **UI/Diseño**: Fuentes predeterminadas de la plataforma con cadena de respaldo (sin fuentes integradas, Ticket #112) y un AppTheme personalizado para una apariencia consistente.
 
 ## Plataformas compatibles
 

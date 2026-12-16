@@ -44,7 +44,6 @@ class _VersionLabelState extends State<VersionLabel> {
       style: const TextStyle(
         fontSize: AppTheme.smallFontSize,
         color: Colors.white54,
-        fontFamily: 'Jura',
       ),
     );
   }

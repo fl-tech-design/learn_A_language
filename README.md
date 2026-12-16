@@ -50,7 +50,7 @@ This app **must** be fully functional **without an internet connection** after i
 - **Audio**: `audioplayers`, playing local files only
 - **Network**: `http` exclusively for language-pack downloads; `archive` unpacks the course ZIPs
 - **Localization**: Flutter l10n (`lib/l10n/app_<lang>.arb`, `generate: true`); UI languages de, en, es, fr, ru, el, it, pt
-- **UI/Design**: Bundled fonts (Jura, Boycott, Cmunobx, LiberationSerif) and a custom AppTheme for a consistent look and feel.
+- **UI/Design**: Platform default fonts with a fallback chain (no bundled fonts, Ticket #112) and a custom AppTheme for a consistent look and feel.
 
 ## Supported Platforms
 

@@ -49,12 +49,13 @@ Ticket #141 bzw. #140.
 Erzeugt mit dem Qwen-Bildmodell (`Qwen/Qwen-Image`, Apache-2.0).
 Herkunft von `logo_main.png` und `icon.png` ist nicht mehr nachvollziehbar.
 
-## 5. Gebündelte Schriften
+## 5. Schriften
 
-- Jura, Copyright 2009–2011 Daniel Johnson – SIL Open Font License
-- Liberation Serif, Copyright 2010 Google / 2012 Red Hat – SIL Open Font License 1.1
-- `BOYCOTT_.ttf`, `cmunobx.ttf` – keine Lizenzangabe in den Dateien; Entfernung ist in
-  Ticket #112 vorgesehen.
+Seit Ticket #112 (Version 1.38.0+81) bündelt die App keine Schriften mehr. Verwendet
+werden die Plattform-Standardschriften, ergänzt um eine Fallback-Kette für Skripte, die
+die Systemschrift nicht abdeckt (`AppTheme.fontFallback` in `lib/theme/app_theme.dart`).
+Damit entfallen die früheren Font-Lizenzhinweise (Jura, Liberation Serif, `BOYCOTT_.ttf`,
+`cmunobx.ttf`).
 
 ## 6. Dart-/Flutter-Pakete
 

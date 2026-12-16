@@ -1,7 +1,8 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 16.12.2026 (Ticket #144, davor #143/#142/#124); App-Version
-`1.37.2+80` (`pubspec.yaml`), geprüfter Dart-Code: `390fb49`
+Stand: 16.12.2026 (Ticket #112 im Arbeitsstand vor Commit; davor #144/#143/#142/#124).
+App-Version `1.38.0+81` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
+`390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
 Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen (15.12.2026,
@@ -17,7 +18,7 @@ Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135, #124, #143, #136 und #144 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub; 6 Issues + 2 PRs = 8 Einträge offen – #112 im Code umgesetzt, Issue nach Commit zu schliessen; #135, #124, #143, #136 und #144 geschlossen)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -25,7 +26,6 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
-| #112 | Schriftarten auf native Schriftarten umschalten |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse |
 
@@ -58,6 +58,24 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | **erledigt 16.12.2026 (#144)** – Manifest-Abfragen konnten auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host); die Netzprüfung aus #143 fängt nur „kein Netz“ ab. Jetzt Manifest-Timeout 10 s und Fail-fast im Batch | `pack_manager.dart` (`defaultManifestTimeout`, `_fetchAllManifests`, `_ManifestNetworkError`), `network_status.dart` |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
+
+- **#112 Schriftarten auf native Schriftarten** – im Code umgesetzt 16.12.2026
+  (Version `1.38.0+81`, Commit ausstehend): `assets/fonts/` (6 Dateien, 1,08 MB)
+  gelöscht, `fonts:`-Block aus `pubspec.yaml` entfernt, alle 14 `fontFamily`-
+  Zuweisungen aus 11 Dart-Dateien entfernt. Das Theme setzt keine `fontFamily`
+  (Plattform-Standardschrift) und übergibt `fontFamilyFallback:
+  AppTheme.fontFallback` (`app_theme.dart:94–103,127`: Noto Sans, Noto Sans CJK
+  SC/JP, Noto Sans Arabic, PingFang SC, Segoe UI, Microsoft YaHei, Noto Color
+  Emoji); Dialogtitel betonen mit `fontWeight: FontWeight.w700` (`:162`).
+  Begründung: weltweite Sprachen (CJK, Arabisch) ohne Bundle-Wachstum und ohne
+  Font-Lizenzfragen. Die Fallback-Kette ist **best-effort**: Fehlt auf dem Gerät
+  eine passende Systemschrift (z. B. Linux ohne Noto CJK), bleiben Tofu-Lücken –
+  ein Gerätetest steht aus. Nebenbefund: `cmunobx.ttf` enthält selbst den
+  OFL-1.1-Hinweis (CMU Concrete Bold), die frühere Angabe „ohne Lizenzangabe“ in
+  `LICENSES.md:124` war falsch; Boycott hatte tatsächlich keine Lizenzangabe und
+  war im Code ungenutzt. `NOTICE` (Abschnitt 5), `LICENSES.md` (Abschnitt 7, Q7)
+  und die acht READMEs sind angepasst. Validierung: `flutter analyze`
+  „No issues found!“, Testsuite **518 Tests grün**.
 
 - **#136 Deutsche Sprachausgabe für Cline** – erledigt 15.12.2026 (Issue
   geschlossen). Lösung liegt **ausserhalb** des App-Repos im Workspace:

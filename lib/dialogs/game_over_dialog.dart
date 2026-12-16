@@ -23,7 +23,7 @@ Future<String?> showGameOverDialog(
       title: Text(gameOverTitle,
           textAlign: TextAlign.center,
           style: const TextStyle(
-              fontFamily: 'Cmunobx', color: AppTheme.colorPrimary)),
+              color: AppTheme.colorPrimary)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -32,7 +32,7 @@ Future<String?> showGameOverDialog(
           const SizedBox(height: 4),
           Text('$score',
               style: const TextStyle(
-                  fontSize: 40, color: AppTheme.yellow1, fontFamily: 'Jura')),
+                  fontSize: 40, color: AppTheme.yellow1)),
           const SizedBox(height: 8),
           Text(l10n.recordWithHighscore(highscore, ptsLabel),
               style: const TextStyle(fontSize: 14, color: Colors.white70)),

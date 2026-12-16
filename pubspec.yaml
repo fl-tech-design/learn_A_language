@@ -1,7 +1,7 @@
 name: learn_a_language
 description: A language learning app - Flutter migration from Kivy.
 publish_to: 'none'
-version: 1.37.2+80
+version: 1.38.0+81
 
 environment:
   sdk: '>=3.1.0 <4.0.0'
@@ -30,26 +30,7 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/fonts/
     - assets/game_assets/
     - assets/data_base/
     - assets/data_app/
 
-  fonts:
-    - family: Jura
-      fonts:
-        - asset: assets/fonts/Jura-Light.otf
-          weight: 300
-        - asset: assets/fonts/Jura-Medium.otf
-          weight: 500
-        - asset: assets/fonts/Jura-DemiBold.otf
-          weight: 700
-    - family: Boycott
-      fonts:
-        - asset: assets/fonts/BOYCOTT_.ttf
-    - family: Cmunobx
-      fonts:
-        - asset: assets/fonts/cmunobx.ttf
-    - family: LiberationSerif
-      fonts:
-        - asset: assets/fonts/LiberationSerif-Regular.ttf

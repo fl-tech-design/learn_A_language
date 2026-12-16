@@ -18,7 +18,7 @@ Future<String?> showDeleteUserDialog(
       shape: AppTheme.dialogShape(),
       title: Text(title,
           style: const TextStyle(
-              fontFamily: 'Cmunobx', color: AppTheme.colorPrimary)),
+              color: AppTheme.colorPrimary)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

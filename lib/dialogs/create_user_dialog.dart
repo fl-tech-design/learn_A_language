@@ -25,7 +25,7 @@ Future<Map<String, String>?> showCreateUserDialog(
         shape: AppTheme.dialogShape(),
         title: Text(title,
             style: const TextStyle(
-                fontFamily: 'Cmunobx', color: AppTheme.colorPrimary)),
+                color: AppTheme.colorPrimary)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

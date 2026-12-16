@@ -13,7 +13,7 @@ void showInfoDialog(BuildContext context, String message, String title) {
       shape: AppTheme.dialogShape(),
       title: Text(title,
           style: const TextStyle(
-              fontFamily: 'Cmunobx', color: AppTheme.colorPrimary)),
+              color: AppTheme.colorPrimary)),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(

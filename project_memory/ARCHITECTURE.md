@@ -1,6 +1,7 @@
 # Architektur (App)
 
-Gilt für den Dart-Code-Stand Ticket #143 (Version `1.37.1+79`); davor `aad3709`
+Gilt für den Dart-Code-Stand Ticket #112 (Version `1.38.0+81`, Arbeitsstand vor
+Commit); davor Ticket #143 (`a14fd25`, Version `1.37.1+79`) und `aad3709`
 (Version `1.36.0+74`). Quellen: Code, nicht README.
 
 ## 1. Start und Initialisierung
@@ -80,6 +81,14 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   `lib/widgets/version_label.dart`; Dialogs in `lib/dialogs/`.
 - Theme/Farben: `lib/theme/app_theme.dart`, Farben aus `base_data.json`
   (Fallback in `DataState`, `data_state.dart:30–32,113–118`).
+- Schriften (Ticket #112, Version `1.38.0+81`): **keine gebündelten Fonts** mehr,
+  `assets/fonts/` ist entfernt. Das Theme setzt keine `fontFamily` (Plattform-
+  Standardschrift) und übergibt `fontFamilyFallback: AppTheme.fontFallback`
+  (`app_theme.dart:94–103,127`) für Skripte ausserhalb der Systemschrift (CJK,
+  Arabisch, Emoji). Dialogtitel betonen per `fontWeight: FontWeight.w700`
+  (`app_theme.dart:162`) statt über eine eigene Schrift. Voraussetzung für neue
+  Skripte sind Systemschriften auf dem Gerät oder später paketgelieferte Fonts
+  via `FontLoader`.
 - l10n: `lib/l10n/app_<lang>.arb` + generierte `app_localizations_*.dart`
   (`l10n.yaml`, `flutter: generate: true`). UI-Sprachen: de, en, es, fr, ru, el,
   it, pt (`DataState.appLocale`).

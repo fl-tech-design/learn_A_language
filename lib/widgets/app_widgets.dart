@@ -98,7 +98,6 @@ class BoxTitle extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: AppTheme.grey2,
-                  fontFamily: 'Jura',
                   fontWeight: FontWeight.w700,
                   fontSize: AppTheme.titleFontSize,
                 ),
@@ -265,7 +264,6 @@ class FlagBox extends StatelessWidget {
                 toBeginningOfSentenceCase(label),
                 style: const TextStyle(
                   color: AppTheme.colorPrimary,
-                  fontFamily: 'Jura',
                   fontWeight: FontWeight.w500,
                 ),
               ),
