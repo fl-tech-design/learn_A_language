@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -348,6 +349,77 @@ void main() {
       // defaultPackManifestUrls() = 8 Sprach-Repos: genau EIN Batch, obwohl
       // loadManifest zweimal aufgerufen wurde.
       expect(requests, 8);
+    });
+  });
+
+  group('Netz ohne Antwort (Ticket #144)', () {
+    test('hängende Abfragen enden innerhalb des Manifest-Timeouts', () async {
+      final never = Completer<http.Response>();
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: MockClient((request) => never.future),
+        networkStatus: FakeNetworkStatus(),
+        manifestTimeout: const Duration(milliseconds: 100),
+      );
+
+      final watch = Stopwatch()..start();
+      await expectLater(
+        manager.loadManifest(),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+      );
+      watch.stop();
+      // Vor #144 hing jede der 8 Abfragen bis zu 30 s; jetzt begrenzt das
+      // Manifest-Timeout die Wartezeit.
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
+    test('harter Netzfehler beendet den Batch sofort', () async {
+      final never = Completer<http.Response>();
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: MockClient((request) async {
+          if (request.url.toString().contains('packs_de/')) {
+            throw http.ClientException('Verbindung abgelehnt', request.url);
+          }
+          return never.future;
+        }),
+        networkStatus: FakeNetworkStatus(),
+      );
+
+      final watch = Stopwatch()..start();
+      await expectLater(
+        manager.loadManifest(),
+        throwsA(isA<PackException>()
+            .having((e) => e.kind, 'kind', PackErrorKind.manifestUnavailable)),
+      );
+      watch.stop();
+      // Ohne Fail-fast würde hier auf das Timeout der übrigen 7 Abfragen
+      // gewartet (Default 10 s).
+      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
+    test('HTTP-Fehler eines Repos blockieren die übrigen Sprachen nicht',
+        () async {
+      final zip = validZip('de_a1');
+      final manifest =
+          buildManifest('de_a1', sha256: sha256Hex(zip), size: zip.length);
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: MockClient((request) async {
+          if (request.url.toString().contains('packs_el/')) {
+            return http.Response('nicht da', 404);
+          }
+          return http.Response(jsonEncode(manifest), 200,
+              headers: {'content-type': 'application/json'});
+        }),
+        networkStatus: FakeNetworkStatus(),
+      );
+
+      final result = await manager.loadManifest();
+
+      // Ein ausgefallenes Repo kostet nur dessen Kurse (Semantik aus #108).
+      expect(result.packIds, {'de_a1'});
     });
   });
 

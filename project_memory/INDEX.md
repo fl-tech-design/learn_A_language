@@ -2,13 +2,13 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 15.12.2026 (Ticket #143), aufbauend auf dem Doku-Stand
-zu #142/#124 (`c76e534`, `e95cfc7`). Geprüfter Dart-Code: `a14fd25`
-(15.12.2026; `lib/services/network_status.dart`,
-`lib/services/pack_manager.dart`, `lib/screens/word_screen.dart`); davor
-`6f4eb17`. App-Version: `1.37.1+79` laut
-`pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`). Bei größeren
-Änderungen wird dieser Kopf aktualisiert.
+**Stand dieser Doku:** 16.12.2026 (Ticket #144), aufbauend auf dem Doku-Stand
+zu #143 (`a14fd25`) und #142/#124 (`c76e534`, `e95cfc7`). Geprüfter Dart-Code:
+Arbeitsstand zu #144 (16.12.2026; `lib/services/pack_manager.dart`,
+`test/pack_manager_test.dart`), davor `a14fd25`
+(`lib/services/network_status.dart`, `lib/screens/word_screen.dart`). App-Version:
+`1.37.2+80` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
+Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?
 

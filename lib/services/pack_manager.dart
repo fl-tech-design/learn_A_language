@@ -237,6 +237,11 @@ abstract class PackManager {
   /// Ein einzelnes nicht erreichbares Sprach-Repo wird übersprungen (dessen
   /// Kurse fehlen dann); erst wenn kein Manifest verfügbar ist, wird
   /// [PackException] (`manifestUnavailable`) geworfen.
+  ///
+  /// Ticket #144: Antwortet das Netz nicht (Captive Portal, blockierter Host),
+  /// beendet ein Netz-/Timeout-Fehler das Warten sofort – die Abfrage ist nach
+  /// dem Manifest-Timeout (10 s) spätestens beendet, statt bis zu 30 s zu
+  /// hängen. Bereits eingetroffene Manifeste werden weiterverwendet.
   Future<PackManifest> loadManifest();
 
   /// Installationsstatus von [packId] (ohne Netzwerkzugriff).
@@ -360,6 +365,28 @@ abstract class PackManager {
 // ██  Konkrete Implementierung
 // ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
+/// Ergebnis eines Manifest-Batches (Ticket #144): das je URL geladene Manifest
+/// (`null` = nicht erreichbar oder ungültig) und – falls das Netz nicht
+/// antwortete – die auslösende Ursache.
+class _ManifestBatch {
+  final List<PackManifest?> manifests;
+  final Object? networkError;
+
+  const _ManifestBatch(this.manifests, {this.networkError});
+}
+
+/// Signal aus [_fetchManifest]: Das Netz hat nicht geantwortet (Timeout,
+/// Socket-/Client-Fehler) – anders als ein einzelnes kaputtes Repo, das nur
+/// dessen Kurse kostet (Ticket #108).
+class _ManifestNetworkError implements Exception {
+  final Object cause;
+
+  const _ManifestNetworkError(this.cause);
+
+  @override
+  String toString() => 'ManifestNetworkError($cause)';
+}
+
 class PackManagerImpl implements PackManager {
   final FileService _fileService;
   final http.Client _httpClient;
@@ -378,8 +405,15 @@ class PackManagerImpl implements PackManager {
   /// Muttersprachen-Pflege gleichzeitig ab).
   Future<PackManifest>? _manifestLoad;
 
-  static const Duration manifestTimeout = Duration(seconds: 30);
+  /// Timeout einer einzelnen Manifest-Abfrage (Ticket #144: von 30 s auf 10 s
+  /// gesenkt – „Netz ohne Antwort“ darf die Manifest-/Update-Prüfung nicht
+  /// eine halbe Minute aufhalten).
+  static const Duration defaultManifestTimeout = Duration(seconds: 10);
   static const Duration downloadTimeout = Duration(seconds: 120);
+
+  /// Timeout einer einzelnen Manifest-Abfrage (injizierbar, damit Tests nicht
+  /// auf das echte Timeout warten müssen).
+  final Duration manifestTimeout;
 
   static const String _markerDirName = '.pack_marker';
   static const String _tmpDirName = '.pack_tmp';
@@ -412,6 +446,7 @@ class PackManagerImpl implements PackManager {
     List<String>? manifestUrls,
     StorageSpace? storageSpace,
     NetworkStatus? networkStatus,
+    this.manifestTimeout = defaultManifestTimeout,
   })  : _fileService = fileService,
         _httpClient = httpClient ?? http.Client(),
         _networkStatus = networkStatus ?? NetworkStatusImpl(),
@@ -438,15 +473,23 @@ class PackManagerImpl implements PackManager {
 
   /// Eigentliche Manifest-Abfrage. Ticket #143: Ist keine Verbindung
   /// vorhanden, wird KEINE HTTP-Anfrage gestartet – der Aufrufer bekommt
-  /// sofort `manifestUnavailable` statt nach dem 30-s-Timeout.
+  /// sofort `manifestUnavailable`, statt auf HTTP-Timeouts zu warten.
+  ///
+  /// Ticket #144: Antwortet das Netz nicht, endet das Warten beim ersten
+  /// Netz-/Timeout-Fehler; bis dahin eingetroffene Manifeste werden
+  /// zusammengeführt (siehe [_fetchAllManifests]).
   Future<PackManifest> _loadManifestOnce() async {
     if (!await _networkStatus.isOnline()) {
       log('pack_manager: offline – Manifest-/Update-Prüfung ausgesetzt');
       throw PackException(PackErrorKind.manifestUnavailable, '', manifestUrls);
     }
 
-    final manifests = await Future.wait(
-        [for (final url in manifestUrls) _fetchManifest(url)]);
+    final batch = await _fetchAllManifests();
+    final manifests = batch.manifests;
+    if (batch.networkError != null) {
+      log('pack_manager: Netz ohne Antwort – Manifest-Batch vorzeitig beendet '
+          '(${batch.networkError})');
+    }
 
     final packsById = <String, PackEntry>{};
     final versions = <String>{};
@@ -491,11 +534,60 @@ class PackManagerImpl implements PackManager {
     );
   }
 
+  /// Lädt alle Manifeste parallel und wartet dabei NICHT auf die langsamste
+  /// Abfrage, wenn das Netz zwar besteht, aber nicht antwortet (Ticket #144).
+  ///
+  /// Endet eine Abfrage mit einem Netz-/Timeout-Fehler, wird das Warten
+  /// beendet. Bis dahin eingetroffene Manifeste bleiben erhalten, damit ein
+  /// einzelnes ausgefallenes Repo die übrigen Sprachen nicht blockiert
+  /// (Ticket #108); ist nichts eingetroffen, wirft der Aufrufer sofort
+  /// `manifestUnavailable`. HTTP-Fehler und ungültige Manifeste eines
+  /// einzelnen Repos beenden den Batch nicht.
+  Future<_ManifestBatch> _fetchAllManifests() {
+    final results = List<PackManifest?>.filled(manifestUrls.length, null);
+    if (manifestUrls.isEmpty) {
+      return Future<_ManifestBatch>.value(_ManifestBatch(results));
+    }
+
+    final done = Completer<_ManifestBatch>();
+    var pending = manifestUrls.length;
+
+    for (var i = 0; i < manifestUrls.length; i++) {
+      final index = i;
+      final url = manifestUrls[index];
+      _fetchManifest(url).then<void>((manifest) {
+        if (done.isCompleted) return;
+        results[index] = manifest;
+        pending--;
+        if (pending == 0) done.complete(_ManifestBatch(results));
+      }, onError: (Object error) {
+        if (done.isCompleted) return;
+        if (error is _ManifestNetworkError) {
+          log('pack_manager: Manifest-Abfrage für $url abgebrochen '
+              '(${error.cause}) – restliche Antworten werden nicht abgewartet');
+          done.complete(_ManifestBatch(results, networkError: error.cause));
+          return;
+        }
+        // Fehler ausserhalb der Netzwerk-Schicht (z. B. Programmierfehler in
+        // der Auswertung): wie ein ausgefallenes Repo behandeln.
+        results[index] = null;
+        pending--;
+        if (pending == 0) done.complete(_ManifestBatch(results));
+      });
+    }
+
+    return done.future;
+  }
+
   /// Lädt und parst das Manifest EINER Sprach-Repo-URL.
   ///
   /// Liefert `null`, wenn das Repo nicht erreichbar oder das Manifest ungültig
   /// ist – ein einzelnes ausgefallenes Sprach-Repo blockiert die übrigen
   /// Sprachen nicht.
+  ///
+  /// Netz-/Timeout-Fehler werden dagegen als [_ManifestNetworkError]
+  /// weitergegeben (Ticket #144): Sie betreffen alle Repos und beenden den
+  /// Batch, statt den vollen Timeout abzuwarten.
   Future<PackManifest?> _fetchManifest(String url) async {
     try {
       final response =
@@ -512,6 +604,12 @@ class PackManagerImpl implements PackManager {
       final manifest = PackManifest.fromJson(decoded);
       _validateManifestLanguage(url, manifest);
       return manifest;
+    } on TimeoutException catch (e) {
+      throw _ManifestNetworkError(e);
+    } on SocketException catch (e) {
+      throw _ManifestNetworkError(e);
+    } on http.ClientException catch (e) {
+      throw _ManifestNetworkError(e);
     } catch (e) {
       log('pack_manager: Manifest $url unbrauchbar ($e)');
       return null;

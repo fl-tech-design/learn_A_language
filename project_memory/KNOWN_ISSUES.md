@@ -1,12 +1,14 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 15.12.2026 (Ticket #143, davor #142/#124), geprüfter Dart-Code `a14fd25`
-(Version `1.37.1+79`); davor `aad3709`. Ticket #135 am
-15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo,
-`c700fcb8` Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen
-(15.12.2026, Version `1.37.0+78`). Ticket #143 am 15.12.2026 abgeschlossen
-(Commit `a14fd25`, Version `1.37.1+79`, Issue geschlossen); das dort
-dokumentierte Restrisiko ist als **#144** offen (bewusst zurückgestellt).
+Stand: 16.12.2026 (Ticket #144, davor #143/#142/#124); App-Version
+`1.37.2+80` (`pubspec.yaml`), geprüfter Dart-Code: Arbeitsstand zu #144
+(`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
+am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
+Packs-Repo), Ticket #124 abgeschlossen und Issue geschlossen (15.12.2026,
+Version `1.37.0+78`). Ticket #143 am 15.12.2026 abgeschlossen (Commit
+`a14fd25`, Version `1.37.1+79`, Issue geschlossen); das dort dokumentierte
+Restrisiko ist am 16.12.2026 als **#144** im Code umgesetzt (Version
+`1.37.2+80`: Manifest-Timeout 10 s, Fail-fast im Batch) – Issue noch offen.
 Ticket #136 (deutsche Sprachausgabe für Cline) am 15.12.2026 abgeschlossen
 und Issue geschlossen – reines Tooling ausserhalb des App-Repos, kein
 App-Code und kein Versionsbump betroffen.
@@ -14,11 +16,11 @@ Unterscheidung: **Fehler** (belegt),
 **Risiko** (plausibel, nicht bewiesen), **Idee** (Vorschlag). Keine
 Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 
-## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135, #124, #143 und #136 geschlossen)
+## 1. Offene Tickets (verifiziert über GitHub, 7 Issues + 2 PRs = 9 Einträge; #135, #124, #143 und #136 geschlossen; #144 im Code umgesetzt, Issue noch offen)
 
 | Ticket | Titel / Bezug |
 |---|---|
-| #144 | Manifest-Abfragen bei «Netz ohne Antwort» härten (Timeout senken, Fail-fast) – Restrisiko aus #143 |
+| #144 | Manifest-Abfragen bei «Netz ohne Antwort» härten (Timeout senken, Fail-fast) – Restrisiko aus #143; **im Code umgesetzt 16.12.2026** (Version `1.37.2+80`), Issue noch offen |
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme (Audio-Schema, Generatoren, Validator-Policy) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hat 1 statt 3 Einträge |
@@ -52,7 +54,7 @@ und SHA-256 deckungsgleich mit den Manifesten).
 | README-Drift entsteht erneut, weil der „Aktuelle Stand“-Block manuell gepflegt wird | `README.md:26` |
 | Sprachpakete sind groß (`de_a1` 120,7 MB; `ru_a1` 144,6 MB) – Download/Platz bleibt kritischer Pfad | Manifeste `packs_*` |
 | „Immutable“ Release-Tags sind Policy, keine Plattformgarantie: GitHub-Releases sind technisch mutierbar (`immutable: false`); Überschreiben verhindert nur die Release-Disziplin | Packs-`README.md:385–397`, Release-Metadaten (D8) |
-| Manifest-Abfragen können auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host) – die Netzprüfung aus #143 fängt nur „kein Netz“ ab, nicht „Netz ohne Antwort“; offen als **#144** | `pack_manager.dart` (`manifestTimeout`, `_fetchManifest`), `network_status.dart` |
+| **erledigt 16.12.2026 (#144)** – Manifest-Abfragen konnten auch MIT gemeldeter Verbindung bis zu 30 s hängen (Captive Portal, blockierter Host); die Netzprüfung aus #143 fängt nur „kein Netz“ ab. Jetzt Manifest-Timeout 10 s und Fail-fast im Batch | `pack_manager.dart` (`defaultManifestTimeout`, `_fetchAllManifests`, `_ManifestNetworkError`), `network_status.dart` |
 
 ## 4. Erledigt, aber für das Verständnis wichtig
 
@@ -67,6 +69,16 @@ und SHA-256 deckungsgleich mit den Manifesten).
   Suchliste) – deshalb Auslösung durch den Agenten bzw. den Wächter.
   Kein App-Code, kein Versionsbump (`1.37.1+79` bleibt).
 
+- **#144 Manifest-Abfragen bei «Netz ohne Antwort»** – im Code umgesetzt
+  16.12.2026 (Version `1.37.2+80`): `manifestTimeout` von 30 s auf 10 s
+  (`defaultManifestTimeout`, `pack_manager.dart:411`, für Tests injizierbar);
+  `_fetchAllManifests` (Z. 546) wartet nicht mehr auf die langsamste der 8
+  Abfragen – ein Timeout-/Socket-/Client-Fehler (`_ManifestNetworkError`,
+  Z. 381) beendet das Warten sofort, bereits eingetroffene Manifeste werden
+  weiterverwendet. HTTP-Fehler/ungültige Manifeste eines einzelnen Repos
+  bleiben lokal (#108-Semantik). Tests: Gruppe „Netz ohne Antwort (Ticket
+  #144)“ in `test/pack_manager_test.dart` (hängender Client, harter
+  Netzfehler, 404 eines Repos). Issue noch offen.
 - **#143 Offline-Start ohne 30-s-Wartezeit** – im Code umgesetzt 15.12.2026,
   abgeschlossen mit Commit `a14fd25` (Version `1.37.1+79`), Issue am 15.12.2026
   geschlossen. Neue Verbindungsprüfung `NetworkStatus`
