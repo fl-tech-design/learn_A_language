@@ -5,7 +5,11 @@ Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien la
 **Stand dieser Doku:** 17.12.2026 (Ticket #141 abgeschlossen – `packs_el` 1.9.0
 released, Issue geschlossen; Ticket #145 abgeschlossen – Commit
 `0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
-Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Pack-Release 17.12.2026:
+Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Ticket #149 abgeschlossen –
+IPA-Lautschrift für alle 2.488 Lemmata (311 je Sprache, 8 Packs; Commits
+`4fdecfc`, `ea39010`, `34525f8`, `ddec614`, `2d33fbe`, `ee6524b`, `fa3439b`,
+`99d54f5`), Validator-Pflichtfeld `ipa` + Konventionen (`be455787`);
+Pack-Release 17.12.2026:
 `de_a1` 1.9.0 + `fr_a1` 1.9.0, übrige Packs 1.8.0), aufbauend
 auf dem Doku-Stand zu #112 (`563afdf`), #144 (`4f209b4`) und
 #143/#142/#124 (`a14fd25`, `c76e534`,
@@ -77,6 +81,24 @@ a1_1|a1_2; Felder optional, unbekannte Felder im Eintrag = Fehler
 (`_checkUnknownEntryFields`); Selbsttest 19/0, Validator 167.455 Prüfungen /
 0 Fehler; kein Versionsbump (`1.40.0+83` bleibt); Issue geschlossen, #149/#153/
 #151 entsperrt. Belege: `KNOWN_ISSUES.md` Abschnitt 1.
+**Am 17.12.2026 (Ticket #149):** IPA-Lautschrift in allen acht Packs ergänzt –
+2.488 `ipa`-Werte (je 81 Nomen, 125 Funktionswörter, 75 Adjektive, 30 Verben;
+`packs_de` `4fdecfc`, `packs_en` `ea39010`, `packs_el` `34525f8`, `packs_es`
+`ddec614`, `packs_fr` `2d33fbe`, `packs_it` `ee6524b`, `packs_pt` `fa3439b`,
+`packs_ru` `99d54f5`); je Eintrag nur das Feld `ipa` eingefügt (311 Einfügungen,
+0 Löschungen je Repo), keine ID-/Manifest-/Versionsänderung. Konventionen:
+Lemma ohne Artikel, Klammer-Notizen und Satzzeichen nicht transkribiert,
+Alternativen beidseitig mit ` / `, englische Verben inkl. `to`, Stress `ˈ`
+(fr ohne Stresszeichen); `en` RP, `es` Kastilisch (θ), `pt` pt-BR (passend zu
+Kokoro `p`), `de` Standard (r = ʁ/ɐ̯), `it` mit Gemination, `ru` mit
+Vokalreduktion, `el` Standardgriechisch; Quelle espeak-ng 1.51 roh plus manuelle
+Korrektur, offline. Validator: `ipa` ist Pflichtfeld in allen vier Kategorien
+(`requiredEntryFields`, neues `requiredVerbFields`), `ipa_plural` bleibt leer;
+Selbsttest 21/0, Validator 174.679 Prüfungen / 0 Fehler / 0 Warnungen
+(`learn_A_language_packs` `be455787`, inkl. README-Abschnitt „IPA conventions“).
+Kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben). Issue
+geschlossen; Belege in `KNOWN_ISSUES.md` Abschnitt 1 und `DATA_AND_PACKS.md`
+Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

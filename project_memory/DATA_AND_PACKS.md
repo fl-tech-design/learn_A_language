@@ -135,6 +135,14 @@ A1-Grammatikdateien existieren); `el_a1` 1.9.0 mit Commit `419a2ea7`
 eingetragen. Validator am 17.12.2026 über `de` + `fr`: 37.604 Prüfungen,
 0 Fehler, 0 Warnungen; `el` allein: 18.787 Prüfungen, 0 Fehler, 0 Warnungen.
 
+**IPA in den Packs (Ticket #149, 17.12.2026):** Jedes der 2.488 Lemmata
+(311 je Sprache: 81 Nomen, 125 Funktionswörter, 75 Adjektive, 30 Verben) hat ein
+Feld `ipa`; `ipa_plural` bleibt leer (optional, #148) und `tags` kommt mit #153.
+Der Validator verlangt `ipa` als Pflichtfeld (Sammel-Einträge und Verben,
+`learn_A_language_packs` `be455787`); Konventionen und Quellen stehen in
+`learn_A_language_packs/README.md`, Abschnitt „IPA conventions (Ticket #149)“.
+Kein Versionsbump – die Daten sind noch in keinem Pack-Release.
+
 **Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
 `packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200
 Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit tiny-voca-gr `M`

@@ -1,6 +1,8 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 17.12.2026 (Ticket #141 am 17.12.2026 abgeschlossen – el-Dialoge auf
+Stand: 17.12.2026 (Ticket #149 am 17.12.2026 abgeschlossen – IPA für 2.488
+Lemmata in acht Packs, Validator `ipa` Pflicht (`be455787`), kein Versionsbump,
+Issue geschlossen; Ticket #141 am 17.12.2026 abgeschlossen – el-Dialoge auf
 tiny-voca-gr `M` umgestellt, `packs_el` 1.9.0 released (Commit `8173845`),
 Issue geschlossen; Ticket #145 am 17.12.2026 abgeschlossen – Commit
 `0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
@@ -46,7 +48,23 @@ Fehler. Validator 167.455 Prüfungen / 0 Fehler / 0 Warnungen, Selbsttest 19/0;
 kein Versionsbump (`1.40.0+83` bleibt), `id_baseline.json` unverändert. #149,
 #153 und #151 sind damit entsperrt.
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #149, #150, #151, #152, #153, #154, #155, #59; geschlossen: #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 17.12.2026 wurde #149 (IPA-Lautschrift) abgeschlossen – Belege im Issue;
+8 Pack-Repos: `packs_de` `4fdecfc`, `packs_en` `ea39010`, `packs_el` `34525f8`,
+`packs_es` `ddec614`, `packs_fr` `2d33fbe`, `packs_it` `ee6524b`, `packs_pt`
+`fa3439b`, `packs_ru` `99d54f5` (je 33 Dateien, 311 Einfügungen = 2.488 `ipa`,
+0 Löschungen); `learn_A_language_packs` `be455787` (Validator: `ipa` Pflicht in
+allen vier Kategorien, `requiredVerbFields = ['ipa']`, `optionalVerbFields =
+['tags']`; README-Abschnitt „IPA conventions (Ticket #149)“). Konventionen:
+Lemma ohne Artikel, Klammern/Satzzeichen nicht transkribiert, Alternativen
+beidseitig mit ` / `, englische Verben inkl. `to`, `ipa_plural` leer; `en` RP,
+`es` Kastilisch (θ), `pt` pt-BR (Kokoro `p`), `de` r = ʁ/ɐ̯, `fr` ohne
+Stresszeichen, `it` mit Gemination, `ru` mit Vokalreduktion, `el`
+Standardgriechisch; Quelle espeak-ng 1.51 roh plus manuelle Korrektur (offline,
+keine Paketinstallation). Validator 174.679 Prüfungen / 0 Fehler / 0 Warnungen,
+Selbsttest 21/0; kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben);
+Issue geschlossen.
+
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #150, #151, #152, #153, #154, #155, #59; geschlossen: #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -57,7 +75,7 @@ kein Versionsbump (`1.40.0+83` bleibt), `id_baseline.json` unverändert. #149,
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) auf `main`, Validator 0 Fehler, Issue geschlossen; **Auslieferung**: seit 17.12.2026 im Release `el_a1` 1.9.0 (Ticket #141, `packs_el` `8173845`) |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) – **am 17.12.2026 geprüft**: Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“ gestrichen (Entscheid 17.12.2026); bleibt offen bis A1-Datenabschluss, Arbeitspakete = #148–#154 |
 | #148 | A1-Daten: Schema und Wertelisten für IPA und Tags festlegen (Voraussetzung; blockiert #149/#153/#151) – **erledigt 17.12.2026** (Commit `e4fb6b68` in `learn_A_language_packs`, Selbsttest 19/0, Validator 0 Fehler), Issue geschlossen |
-| #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen (0 von 311 Lemmata je Sprache) – offen |
+| #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen – **erledigt 17.12.2026**: 2.488 `ipa`-Werte (311 je Sprache), Commits in allen 8 Pack-Repos (`4fdecfc`/`ea39010`/`34525f8`/`ddec614`/`2d33fbe`/`ee6524b`/`fa3439b`/`99d54f5`), Validator `ipa` Pflicht + Konventionen (`be455787`), kein Versionsbump, Issue geschlossen |
 | #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – offen |
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – offen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – offen |
