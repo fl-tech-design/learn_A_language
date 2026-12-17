@@ -32,11 +32,11 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 Am 17.12.2026 wurde #103 (A1-Zieldefinition) gegen Code und Pack-Daten geprüft:
 Der Prüfbefund steht als Kommentar im Issue; der DoD-Punkt „Audio für Lesetexte“
 ist gestrichen (Lesetexte sind reines Leseverständnis, `reading_models.dart`
-hat kein `audio`-Feld). Die offenen A1-Arbeitspakete sind als Tickets #148–#154
-angelegt (Details in Abschnitt 1). Kein App-Code, kein Versionsbump
-(`1.40.0+83` bleibt).
+hat kein `audio`-Feld). Die offenen A1-Arbeitspakete sind als Tickets #148–#155
+angelegt und in #103 als Abschnitt „Arbeitspakete (Stand 17.12.2026)“ verlinkt
+(Details in Abschnitt 1). Kein App-Code, kein Versionsbump (`1.40.0+83` bleibt).
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #148, #149, #150, #151, #152, #153, #154, #59; geschlossen: #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #148, #149, #150, #151, #152, #153, #154, #155, #59; geschlossen: #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -53,6 +53,7 @@ angelegt (Details in Abschnitt 1). Kein App-Code, kein Versionsbump
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – offen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – offen |
 | #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – offen |
+| #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – offen |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
 ### Ticket #59 am 16.12.2026 geprüft – weiterhin offen, kein Bedarf

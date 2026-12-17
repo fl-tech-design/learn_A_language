@@ -60,9 +60,10 @@ Belege in `KNOWN_ISSUES.md` (Abschnitt 1 und 4), `AUDIO.md` (Abschnitt 3/6) und
 **Am 17.12.2026 (Ticket #103):** A1-Zieldefinition gegen Code und Pack-Daten
 geprüft – Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“
 gestrichen (Lesetexte sind reines Leseverständnis, `reading_models.dart` ohne
-`audio`-Feld); die offenen A1-Arbeitspakete sind als Tickets #148–#154 angelegt
+`audio`-Feld); die offenen A1-Arbeitspakete sind als Tickets #148–#155 angelegt
 (Schema IPA/Tags, IPA-Daten, Tags, Satzmuster, Grammatik der sieben weiteren
-Kurssprachen, Morphologie-Tags, Kollokationen/Synonyme). Belege:
+Kurssprachen, Morphologie-Tags, Kollokationen/Synonyme, Konsistenzprüfung) und
+in #103 als Abschnitt „Arbeitspakete (Stand 17.12.2026)“ verlinkt. Belege:
 `KNOWN_ISSUES.md` Abschnitt 1. Kein App-Code, kein Versionsbump
 (`1.40.0+83` bleibt).
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
