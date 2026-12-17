@@ -2,7 +2,10 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 17.12.2026 (Ticket #150 abgeschlossen – Satzmuster in
+**Stand dieser Doku:** 17.12.2026 (Tickets #151 und #150 abgeschlossen – #151
+Morphologie-Tags `gender`/`plural_type`/`conjugation_type`/`separation` in acht
+Packs plus Validator/README, kein Versionsbump, Issue geschlossen; #150
+Satzmuster in
 acht Packs, Validator-Kategorie `sentence_patterns`, Baseline
 `sentence_patterns/a1`, kein Versionsbump, Issue geschlossen; Ticket #141
 abgeschlossen – `packs_el` 1.9.0
@@ -116,6 +119,16 @@ Prüfungen / 0 Fehler / 0 Warnungen, `tools/id_baseline.json` um
 `19a7a7e` (pt), `884a0e7` (ru). Kein App-Code, kein Versionsbump
 (`1.40.0+83`, Packs 1.9.0/1.8.0 bleiben); App-Anzeige nicht Teil des Tickets,
 Reihenfolge-/Gruppenprüfung bleibt #155.
+**Am 17.12.2026 (Ticket #151):** Morphologie-Felder in allen acht Packs –
+Nomen `gender` (`m|f|n|pl`, in `en` nicht erlaubt) und `plural_type`
+(`regular|irregular|none`), Verben `conjugation_type`
+(`regular|irregular|mixed`) und `separation` (nur `de`); Commits `3403a36` (de),
+`8de283f` (en), `495a461` (el), `a767be0` (es), `4a52d59` (fr), `203cd71` (it),
+`10f69a6` (pt), `4a21069` (ru), Validator/README `learn_A_language_packs`
+`57e1236d` (Selbsttest 37/0, Validator 182.085 Prüfungen / 0 Fehler /
+0 Warnungen). Kein App-Code, kein Versionsbump (`1.40.0+83`, Packs 1.9.0/1.8.0
+bleiben), `tools/id_baseline.json` unverändert; Regeln in
+`learn_A_language_packs/README.md` („Morphology (Ticket #151)“).
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

@@ -144,6 +144,19 @@ Der Validator verlangt `ipa` als Pflichtfeld (Sammel-Einträge und Verben,
 `learn_A_language_packs/README.md`, Abschnitt „IPA conventions (Ticket #149)“.
 Kein Versionsbump – die Daten sind noch in keinem Pack-Release.
 
+**Morphologie-Felder in den Packs (Ticket #151, 17.12.2026):** Nomen tragen
+`gender` (`m|f|n|pl`; in `en` fehlt das Feld, `pl` = reine Pluralform) und
+`plural_type` (`regular|irregular|none`, `none` genau bei `plural: null`);
+Verben tragen `conjugation_type` (`regular|irregular|mixed`) und – nur `de` –
+`separation` (`separable|inseparable|none`). Der Validator erzwingt die Regeln
+(`_validateNounMorphology`, `_validateVerbMorphology`, Konstanten
+`allowedGenders`, `allowedPluralTypes`, `allowedConjugationTypes`,
+`allowedSeparations`, `languagesWithoutGender`, `languagesWithSeparation`;
+`learn_A_language_packs` `57e1236d`). Regeln, Wertelisten und Beispiele stehen in
+`learn_A_language_packs/README.md`, Abschnitt „Morphology (Ticket #151)“.
+Kein Versionsbump, `id_baseline.json` unverändert; die App liest die Felder
+noch nicht aus.
+
 **Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
 `packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200
 Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit tiny-voca-gr `M`

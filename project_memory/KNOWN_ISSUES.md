@@ -83,7 +83,26 @@ Selbsttest 26/0, Validator 175.767 Prüfungen / 0 Fehler / 0 Warnungen;
 Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben); Anzeige in der App
 ist nicht Teil des Tickets. Reihenfolge-/Gruppenprüfung bleibt #155.
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #151, #152, #153, #154, #155, #59; geschlossen: #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 17.12.2026 wurde #151 (Morphologie-Tags) abgeschlossen – das Schema wurde am
+Code festgelegt, weil das Schema-Ticket #148 keine Morphologie-Felder enthielt:
+Nomen `gender` (`m|f|n|pl`; Pflicht, in `en` nicht erlaubt; `pl` = reine
+Pluralform: fr `les fruits`/`les légumes`, pt `os legumes`, el `τα φρούτα`/`τα
+λαχανικά`, ru `фрукты`/`овощи`/`часы`), `plural_type`
+(`regular|irregular|none`; `none` genau bei `plural: null`), Verben
+`conjugation_type` (`regular|irregular|mixed`; `mixed` nur ru `хотеть`) und
+`separation` (`separable|inseparable|none`; nur `de`: 3 untrennbar `beginnen`,
+`verstehen`, `verkaufen`, 0 trennbar). Daten je Pack 31 Dateien, 0 Löschungen
+(de +222, en +111, übrige +192 Zeilen): `packs_de` `3403a36`, `packs_en`
+`8de283f`, `packs_el` `495a461`, `packs_es` `a767be0`, `packs_fr` `4a52d59`,
+`packs_it` `203cd71`, `packs_pt` `10f69a6`, `packs_ru` `4a21069`;
+`learn_A_language_packs` `57e1236d` (`_validateNounMorphology`,
+`_validateVerbMorphology`, README-Abschnitt „Morphology (Ticket #151)“),
+Selbsttest 37/0, Validator 182.085 Prüfungen / 0 Fehler / 0 Warnungen,
+`tools/id_baseline.json` unverändert. Kein App-Code, kein Versionsbump (App
+`1.40.0+83`, Packs 1.9.0/1.8.0 bleiben), Adjektivfelder unverändert; die Daten
+sind noch in keinem Pack-Release.
+
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #152, #153, #154, #155, #59; geschlossen: #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -96,7 +115,7 @@ ist nicht Teil des Tickets. Reihenfolge-/Gruppenprüfung bleibt #155.
 | #148 | A1-Daten: Schema und Wertelisten für IPA und Tags festlegen (Voraussetzung; blockiert #149/#153/#151) – **erledigt 17.12.2026** (Commit `e4fb6b68` in `learn_A_language_packs`, Selbsttest 19/0, Validator 0 Fehler), Issue geschlossen |
 | #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen – **erledigt 17.12.2026**: 2.488 `ipa`-Werte (311 je Sprache), Commits in allen 8 Pack-Repos (`4fdecfc`/`ea39010`/`34525f8`/`ddec614`/`2d33fbe`/`ee6524b`/`fa3439b`/`99d54f5`), Validator `ipa` Pflicht + Konventionen (`be455787`), kein Versionsbump, Issue geschlossen |
 | #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – **erledigt 17.12.2026**: Kategorie `sentence_patterns` in allen 8 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator `_validateSentencePatterns` (`a567a8d2`), Baseline `sentence_patterns/a1`, kein Versionsbump, Issue geschlossen |
-| #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – offen |
+| #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – **erledigt 17.12.2026**: `gender`/`plural_type` (81 Nomen), `conjugation_type` (30 Verben), `separation` nur `de`, alle 8 Packs (31 Dateien, 0 Löschungen), Validator `57e1236d`, Selbsttest 37/0, Validator 182.085/0/0, kein Versionsbump, Issue geschlossen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – offen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – offen |
 | #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – offen |
