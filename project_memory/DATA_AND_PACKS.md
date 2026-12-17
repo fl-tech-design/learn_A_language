@@ -34,9 +34,10 @@ müssen bei Formatwechseln **nicht** umgebaut werden (`pack_paths.dart:22–27`)
 
 Geladene Wortschatz-Kategorien (`dictCategories`, `pack_paths.dart:98–103`):
 `verbs`, `adjectives`, `nouns`, `functions`. Nomen/Funktionswörter nutzen
-dieselbe Pack-Struktur (Ticket #98). `dialogues` und `reading_texts` haben
-eigene Schemata und werden levelgenau als Sammeldatei gelesen
-(`collectionFile()`, `pack_paths.dart:49–57`).
+dieselbe Pack-Struktur (Ticket #98). `dialogues`, `reading_texts` und
+`sentence_patterns` haben eigene Schemata und werden levelgenau als
+Sammeldatei gelesen (`collectionFile()`, `pack_paths.dart:49–57`);
+`sentence_patterns` (Ticket #150) hat in der App noch keine Anzeige.
 
 Kategorie-Ordner-Konvention: `<lang>_<category>`; Sprache = 2–3 Kleinbuchstaben
 vor dem **ersten** `_` (`parseCategoryDirName`, `pack_paths.dart:66–81`). Der Alt-
@@ -165,6 +166,23 @@ und alle Erklärtexte sind nach UI-Sprache keyed (`ui_languages`), nur
 Route-Argument von `/grammar` ist; `SessionManager` speichert `level` +
 `language` im `grammar_block`-Snapshot mit (alte Snapshots ohne diese Felder
 werden verworfen).
+
+**Satzmuster (Ticket #150):** neue Kategorie
+`language_dict/<lang>_sentence_patterns/<lang>_sentence_patterns_a1.json` in
+allen acht Packs (je 3 Gruppen `wunsch_besitz`/`fragen`/`person`, 7 Muster,
+3 Variationen; IDs `want_01`, `have_01`, `where_01`, `cost_01`, `from_01`,
+`live_01`, `work_01`). Wurzel wie Lesetexte (`pack`, `language`, `level`,
+`type: "sentence_patterns"`, `version`, `groups[]`); je Muster `id`, `pattern`
+(Schablone mit `{X}`), `example`, `variations[]` (genau 3 Strings, gleiche
+Positionen über alle Sprachen), optional `note`; `title`/`note` in der
+Zielsprache, kein Audio. Validator `_validateSentencePatterns` (Pflichtfelder,
+genau 3 Variationen, unbekannte Felder = Fehler, IDs unter
+`sentence_patterns/a1` in `tools/id_baseline.json`); Selbsttest 26/0, Validator
+175.767 Prüfungen / 0 Fehler / 0 Warnungen. Kein App-Code, kein Versionsbump
+(`1.40.0+83`, Packs 1.9.0/1.8.0 bleiben); Commits: `packs_de` `ca4f5ed`,
+`packs_en` `e448238`, `packs_el` `7cbef54`, `packs_es` `8fb5bf8`, `packs_fr`
+`17484f5`, `packs_it` `b485817`, `packs_pt` `19a7a7e`, `packs_ru` `884a0e7`,
+`learn_A_language_packs` `a567a8d2`.
 
 **Update-Verhalten:** `packsWithUpdates()` (`pack_manager.dart:729–740`)
 vergleicht die Marker-Version je `packId` mit `entry.version` des Manifests;

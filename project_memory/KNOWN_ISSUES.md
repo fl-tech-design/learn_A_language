@@ -1,6 +1,9 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 17.12.2026 (Ticket #149 am 17.12.2026 abgeschlossen – IPA für 2.488
+Stand: 17.12.2026 (Ticket #150 am 17.12.2026 abgeschlossen – Satzmuster in acht
+Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator-Kategorie
+`sentence_patterns`, Baseline-Schlüssel `sentence_patterns/a1`, kein
+Versionsbump; Ticket #149 am 17.12.2026 abgeschlossen – IPA für 2.488
 Lemmata in acht Packs, Validator `ipa` Pflicht (`be455787`), kein Versionsbump,
 Issue geschlossen; Ticket #141 am 17.12.2026 abgeschlossen – el-Dialoge auf
 tiny-voca-gr `M` umgestellt, `packs_el` 1.9.0 released (Commit `8173845`),
@@ -64,7 +67,23 @@ keine Paketinstallation). Validator 174.679 Prüfungen / 0 Fehler / 0 Warnungen,
 Selbsttest 21/0; kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben);
 Issue geschlossen.
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #150, #151, #152, #153, #154, #155, #59; geschlossen: #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 17.12.2026 wurde #150 (Satzmuster) abgeschlossen – Belege im Issue. Neue
+Kategorie `language_dict/<lang>_sentence_patterns/<lang>_sentence_patterns_a1.json`
+in allen acht Packs (je 3 Gruppen `wunsch_besitz`/`fragen`/`person`, 7 Muster
+`want_01`, `have_01`, `where_01`, `cost_01`, `from_01`, `live_01`, `work_01`,
+je 3 Variationen, `title`/`note` in der Zielsprache, kein Audio); Schema wie
+Lesetexte (`groups[]`). Validator `_validateSentencePatterns`
+(Pflichtfelder `id`/`pattern`/`example`/`variations`, genau 3 Variationen,
+optional `note`, unbekannte Felder = Fehler, IDs unter `sentence_patterns/a1`),
+Selbsttest 26/0, Validator 175.767 Prüfungen / 0 Fehler / 0 Warnungen;
+`tools/id_baseline.json` um `sentence_patterns/a1` (7 IDs) erweitert. Commits:
+`packs_de` `ca4f5ed`, `packs_en` `e448238`, `packs_el` `7cbef54`, `packs_es`
+`8fb5bf8`, `packs_fr` `17484f5`, `packs_it` `b485817`, `packs_pt` `19a7a7e`,
+`packs_ru` `884a0e7`, `learn_A_language_packs` `a567a8d2`. Kein App-Code, kein
+Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben); Anzeige in der App
+ist nicht Teil des Tickets. Reihenfolge-/Gruppenprüfung bleibt #155.
+
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #151, #152, #153, #154, #155, #59; geschlossen: #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -76,7 +95,7 @@ Issue geschlossen.
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) – **am 17.12.2026 geprüft**: Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“ gestrichen (Entscheid 17.12.2026); bleibt offen bis A1-Datenabschluss, Arbeitspakete = #148–#154 |
 | #148 | A1-Daten: Schema und Wertelisten für IPA und Tags festlegen (Voraussetzung; blockiert #149/#153/#151) – **erledigt 17.12.2026** (Commit `e4fb6b68` in `learn_A_language_packs`, Selbsttest 19/0, Validator 0 Fehler), Issue geschlossen |
 | #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen – **erledigt 17.12.2026**: 2.488 `ipa`-Werte (311 je Sprache), Commits in allen 8 Pack-Repos (`4fdecfc`/`ea39010`/`34525f8`/`ddec614`/`2d33fbe`/`ee6524b`/`fa3439b`/`99d54f5`), Validator `ipa` Pflicht + Konventionen (`be455787`), kein Versionsbump, Issue geschlossen |
-| #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – offen |
+| #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – **erledigt 17.12.2026**: Kategorie `sentence_patterns` in allen 8 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator `_validateSentencePatterns` (`a567a8d2`), Baseline `sentence_patterns/a1`, kein Versionsbump, Issue geschlossen |
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – offen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – offen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – offen |

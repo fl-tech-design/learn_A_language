@@ -2,7 +2,10 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 17.12.2026 (Ticket #141 abgeschlossen – `packs_el` 1.9.0
+**Stand dieser Doku:** 17.12.2026 (Ticket #150 abgeschlossen – Satzmuster in
+acht Packs, Validator-Kategorie `sentence_patterns`, Baseline
+`sentence_patterns/a1`, kein Versionsbump, Issue geschlossen; Ticket #141
+abgeschlossen – `packs_el` 1.9.0
 released, Issue geschlossen; Ticket #145 abgeschlossen – Commit
 `0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
 Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Ticket #149 abgeschlossen –
@@ -99,6 +102,20 @@ Selbsttest 21/0, Validator 174.679 Prüfungen / 0 Fehler / 0 Warnungen
 Kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben). Issue
 geschlossen; Belege in `KNOWN_ISSUES.md` Abschnitt 1 und `DATA_AND_PACKS.md`
 Abschnitt 5.
+**Am 17.12.2026 (Ticket #150):** Satzmuster als neue Kategorie
+`language_dict/<lang>_sentence_patterns/<lang>_sentence_patterns_a1.json` in
+allen acht Packs angelegt – je 3 Gruppen (`wunsch_besitz`, `fragen`, `person`),
+7 Muster (`want_01`, `have_01`, `where_01`, `cost_01`, `from_01`, `live_01`,
+`work_01`) mit `pattern` (Schablone mit `{X}`), `example`, 3 `variations` und
+`note` (Zielsprache), kein Audio. Schema wie Lesetexte (`groups[]`),
+`type: "sentence_patterns"`. Validator `_validateSentencePatterns` +
+Selbsttest 26/0 (`learn_A_language_packs` `a567a8d2`), Validator 175.767
+Prüfungen / 0 Fehler / 0 Warnungen, `tools/id_baseline.json` um
+`sentence_patterns/a1` (7 IDs) erweitert; Pack-Commits `ca4f5ed` (de),
+`e448238` (en), `7cbef54` (el), `8fb5bf8` (es), `17484f5` (fr), `b485817` (it),
+`19a7a7e` (pt), `884a0e7` (ru). Kein App-Code, kein Versionsbump
+(`1.40.0+83`, Packs 1.9.0/1.8.0 bleiben); App-Anzeige nicht Teil des Tickets,
+Reihenfolge-/Gruppenprüfung bleibt #155.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?
