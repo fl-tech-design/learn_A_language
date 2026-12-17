@@ -2,7 +2,10 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 17.12.2026 (Tickets #151 und #150 abgeschlossen – #151
+**Stand dieser Doku:** 17.12.2026 (Tickets #152, #151 und #150 abgeschlossen –
+#152 Kollokationen, Wortfamilien, Synonyme und Antonyme in acht Packs (vier
+optionale Listenfelder, 39 Lemmata je Sprache), Validator + README, kein
+Versionsbump, Issue geschlossen; #151
 Morphologie-Tags `gender`/`plural_type`/`conjugation_type`/`separation` in acht
 Packs plus Validator/README, kein Versionsbump, Issue geschlossen; #150
 Satzmuster in
@@ -129,6 +132,17 @@ Nomen `gender` (`m|f|n|pl`, in `en` nicht erlaubt) und `plural_type`
 0 Warnungen). Kein App-Code, kein Versionsbump (`1.40.0+83`, Packs 1.9.0/1.8.0
 bleiben), `tools/id_baseline.json` unverändert; Regeln in
 `learn_A_language_packs/README.md` („Morphology (Ticket #151)“).
+**Am 17.12.2026 (Ticket #152):** Vier optionale Listenfelder in allen acht Packs –
+Verben `collocations` (genau 2; 10 Verben), `word_family` (2–3; 7 der 10 Verben),
+`synonyms` (1–2; 5 Verben), `antonyms` (1–2; vier Gegensatzpaare), Nomen
+`collocations` (10 Nomen), Adjektive `synonyms` (19 von 20, `opposite`
+unverändert); Commits `c3e1171` (de), `2819700` (en), `144c0f4` (el), `913cd6e`
+(es), `f10a678` (fr), `15d814b` (it), `e8e867f` (pt), `917a6e2` (ru),
+Validator/README `learn_A_language_packs` `d8cbf933` (Selbsttest 47/0,
+Validator 183.949 Prüfungen / 0 Fehler / 0 Warnungen). Kein App-Code, kein
+Versionsbump (`1.40.0+83`, Packs 1.9.0/1.8.0 bleiben), `tools/id_baseline.json`
+unverändert; Regeln in `learn_A_language_packs/README.md` („Collocations, word
+families, synonyms, antonyms (Ticket #152)“).
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

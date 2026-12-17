@@ -1,6 +1,8 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 17.12.2026 (Ticket #150 am 17.12.2026 abgeschlossen – Satzmuster in acht
+Stand: 17.12.2026 (Ticket #152 am 17.12.2026 abgeschlossen – vier optionale
+Listenfelder (`collocations`, `word_family`, `synonyms`, `antonyms`) in acht
+Packs, Validator + README, kein Versionsbump, Issue geschlossen; Ticket #150 am 17.12.2026 abgeschlossen – Satzmuster in acht
 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator-Kategorie
 `sentence_patterns`, Baseline-Schlüssel `sentence_patterns/a1`, kein
 Versionsbump; Ticket #149 am 17.12.2026 abgeschlossen – IPA für 2.488
@@ -102,7 +104,27 @@ Selbsttest 37/0, Validator 182.085 Prüfungen / 0 Fehler / 0 Warnungen,
 `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben), Adjektivfelder unverändert; die Daten
 sind noch in keinem Pack-Release.
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #152, #153, #154, #155, #59; geschlossen: #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 17.12.2026 wurde #152 (Kollokationen, Wortfamilien, Synonyme, Antonyme)
+abgeschlossen – Belege im Issue. Vier optionale Listenfelder (Strings in der
+Zielsprache, ohne Duplikate, Lemma nicht in eigener Liste): `collocations`
+(genau 2; Nomen + Verben), `word_family` (2–3; nur Verben), `synonyms` (1–2;
+Adjektive + Verben), `antonyms` (1–2; nur Verben); Adjektive behalten `opposite`.
+Bestückt je Sprache: 10 Verben (`to_begin`, `to_end`, `to_open`, `to_close`,
+`to_come`, `to_go`, `to_buy`, `to_sell`, `to_speak`, `to_work`; `word_family`
+nur bei 7, `synonyms` nur bei to_begin/to_end/to_come/to_go/to_speak,
+`antonyms` bei den Paaren begin/end, open/close, come/go, buy/sell), 10 Nomen
+(`collocations`: food_06, work_01, work_04, work_05, work_08, leisure_01,
+leisure_02, leisure_03, home_01, home_03), 20 Adjektive (`synonyms` bei 19,
+`state_06` ohne). Felder ohne saubere Entsprechung fehlen in allen acht Sprachen
+gleich. Commits `c3e1171`, `2819700`, `144c0f4`, `913cd6e`, `f10a678`, `15d814b`,
+`e8e867f`, `917a6e2` (de/en/el/es/fr/it/pt/ru), `learn_A_language_packs`
+`d8cbf933` (`_validateTextListFields`, `optionalTextListBounds`, README
+„Collocations, word families, synonyms, antonyms (Ticket #152)“), Selbsttest
+47/0, Validator 183.949 Prüfungen / 0 Fehler / 0 Warnungen. Kein App-Code, kein
+Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben),
+`tools/id_baseline.json` unverändert, Issue geschlossen.
+
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #153, #154, #155, #59; geschlossen: #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -116,7 +138,7 @@ sind noch in keinem Pack-Release.
 | #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen – **erledigt 17.12.2026**: 2.488 `ipa`-Werte (311 je Sprache), Commits in allen 8 Pack-Repos (`4fdecfc`/`ea39010`/`34525f8`/`ddec614`/`2d33fbe`/`ee6524b`/`fa3439b`/`99d54f5`), Validator `ipa` Pflicht + Konventionen (`be455787`), kein Versionsbump, Issue geschlossen |
 | #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – **erledigt 17.12.2026**: Kategorie `sentence_patterns` in allen 8 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator `_validateSentencePatterns` (`a567a8d2`), Baseline `sentence_patterns/a1`, kein Versionsbump, Issue geschlossen |
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – **erledigt 17.12.2026**: `gender`/`plural_type` (81 Nomen), `conjugation_type` (30 Verben), `separation` nur `de`, alle 8 Packs (31 Dateien, 0 Löschungen), Validator `57e1236d`, Selbsttest 37/0, Validator 182.085/0/0, kein Versionsbump, Issue geschlossen |
-| #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – offen |
+| #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – **erledigt 17.12.2026**: vier optionale Listenfelder in allen 8 Packs (10 Verben, 10 Nomen, 20 Adjektive je Sprache), Validator `d8cbf933` (Selbsttest 47/0, 183.949 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – offen |
 | #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – offen |
 | #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – offen |

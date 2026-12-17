@@ -157,6 +157,29 @@ Verben tragen `conjugation_type` (`regular|irregular|mixed`) und – nur `de` �
 Kein Versionsbump, `id_baseline.json` unverändert; die App liest die Felder
 noch nicht aus.
 
+**Kollokationen, Wortfamilien, Synonyme, Antonyme (Ticket #152, 17.12.2026):**
+Vier optionale Listenfelder (Wert = Liste nicht-leerer Strings in der
+Zielsprache, ohne Duplikate, Lemma nicht in eigener Liste): `collocations`
+(genau 2; Nomen und Verben), `word_family` (2–3; nur Verben), `synonyms` (1–2;
+Adjektive und Verben), `antonyms` (1–2; nur Verben). Adjektive behalten
+`opposite` als Antonym, Funktionswörter haben keines der Felder. Validator:
+`optionalEntryFields`/`optionalVerbFields` erweitert, Konstante
+`optionalTextListBounds`, Prüfung `_validateTextListFields` (Selbsttest 47/0,
+Validator 183.949 Prüfungen / 0 Fehler / 0 Warnungen,
+`learn_A_language_packs` `d8cbf933`). Bestückt je Sprache (dieselben IDs in
+allen acht Packs): `collocations` bei 10 Verben (`to_begin`, `to_end`,
+`to_open`, `to_close`, `to_come`, `to_go`, `to_buy`, `to_sell`, `to_speak`,
+`to_work`) und 10 Nomen (`food_06`, `work_01`, `work_04`, `work_05`,
+`work_08`, `leisure_01`, `leisure_02`, `leisure_03`, `home_01`, `home_03`);
+`word_family` bei 7 Verben (`to_end`, `to_open`, `to_close`, `to_buy`,
+`to_sell`, `to_speak`, `to_work`); `synonyms` bei `to_begin`, `to_end`,
+`to_come`, `to_go`, `to_speak` und 19 Adjektiven; `antonyms` bei den Paaren
+begin/end, open/close, come/go, buy/sell. Felder ohne saubere Entsprechung
+fehlen in allen acht Sprachen gleich (`word_family` bei `to_begin`, `to_come`,
+`to_go`; `synonyms` bei `state_06` offen/open, `to_open`, `to_close`, `to_buy`,
+`to_sell`, `to_work`). Kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0),
+`tools/id_baseline.json` unverändert; die App liest die Felder nicht aus.
+
 **Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
 `packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200
 Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit tiny-voca-gr `M`
