@@ -2,92 +2,90 @@
 #
 # Regeln (bewusst konservativ):
 #   - pub-Pakete + GitHub Actions (patch/minor): automatisch mergen,
-#     sobald der CI-Check "Flutter analyze + test" erfolgreich war.
-#   - Gradle/Android (AGP, Kotlin, Gradle-Wrapper): NIE automatisch,
-#     weil die CI kein Android/Gradle baut (siehe ci.yml) – manuell prüfen.
-#   - Major-Updates: immer manuell.
+#     sobald der CI-Workflow "CI" für den PR einmal komplett grün war
+#     (alle vier Pflicht-Checks: Flutter analyze + test, Linux-, Android-,
+#     Windows-Build – so verlangt es die Branch-Protection auf main).
+#   - Gradle/Android (AGP, Kotlin, Gradle-Wrapper): NIE automatisch – manuell
+#     prüfen (CI baut zwar seit Ticket #131 ein Debug-APK, die Policy bleibt
+#     aber konservativ).
+#   - Major-Updates (Commit-Trailer "version-update:semver-major"): immer manuell.
 #
 # Hinweis: Der Merge läuft als github-actions-Bot über GITHUB_TOKEN.
 # Es sind keine Review-Freigaben nötig; der Branch wird nach dem Merge
 # gelöscht (Repository-Setting "Automatically delete head branches").
 #
-# Trigger ist bewusst pull_request_target, nicht pull_request:
-# Bei Dependabot-PRs ist das GITHUB_TOKEN bei `pull_request` nur lesend
-# (wie bei Fork-PRs). pull_request_target nutzt den Workflow-Stand von
-# main und hat Schreibrechte. Es wird KEIN PR-Code ausgecheckt/ausgeführt,
-# es werden nur gh-Befehle gegen die API ausgeführt.
+# Trigger ist bewusst workflow_run, nicht pull_request_target:
+# GitHub blockiert `pull_request_target` auf öffentlichen Repositories per
+# Default-Policy – solche Läufe enden sofort mit `startup_failure`
+# ("GitHub restricts pull_request_target on public repositories by default").
+# `pull_request` scheidet aus, weil das GITHUB_TOKEN bei Dependabot-PRs nur
+# lesend ist. workflow_run startet nach dem abgeschlossenen CI-Lauf, nutzt den
+# Workflow-Stand von main und hat die hier angeforderten Schreibrechte.
+# Es wird KEIN PR-Code ausgecheckt/ausgeführt, nur gh-Befehle gegen die API.
 name: Dependabot Automerge
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  group: dependabot-automerge-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   automerge:
     name: Dependabot auto-merge
     if: >
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
       github.repository == 'fl-tech-design/learn_A_language'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - name: Dependabot-Metadaten lesen
-        id: meta
-        uses: dependabot/fetch-metadata@v3
-
-      - name: Auto-Merge erlaubt?
+      - name: PR und Update-Typ ermitteln
         id: gate
         env:
-          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
-          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          echo "update-type=$UPDATE_TYPE ecosystem=$ECOSYSTEM"
-          if [ "$ECOSYSTEM" = "gradle" ]; then
-            echo "Gradle-Update: CI baut kein Android -> manuell reviewen."
-            echo "merge=false" >> "$GITHUB_OUTPUT"
+          set -eu
+          echo "branch=$BRANCH sha=$SHA"
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq 'map(select(.state == "open")) | .[0].number // empty')
+          if [ -z "${pr:-}" ]; then
+            echo "Kein offener PR zum CI-Lauf gefunden -> kein Auto-Merge."
             exit 0
           fi
-          case "$UPDATE_TYPE" in
-            version-update:semver-patch|version-update:semver-minor)
-              echo "merge=true" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "Major-Update oder unbekannter Typ -> manuell reviewen."
-              echo "merge=false" >> "$GITHUB_OUTPUT"
+          echo "PR=#$pr"
+          case "$BRANCH" in
+            dependabot/gradle/*)
+              echo "Gradle-Update: bleibt manuell (Policy in dependabot.yml)."
+              exit 0
               ;;
           esac
-
-      - name: Auf CI warten (max. 15 Minuten)
-        if: steps.gate.outputs.merge == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          for i in $(seq 1 45); do
-            bucket=$(gh pr checks "$PR" --json name,bucket \
-              --jq '.[] | select(.name == "Flutter analyze + test") | .bucket' \
-              2>/dev/null || true)
-            echo "Versuch $i: CI-Status = ${bucket:-noch nicht gestartet}"
-            case "$bucket" in
-              pass) exit 0 ;;
-              fail|cancel) echo "CI nicht grün -> kein Auto-Merge."; exit 1 ;;
-            esac
-            sleep 20
-          done
-          echo "Timeout beim Warten auf die CI -> kein Auto-Merge."; exit 1
+          msg=$(gh api "repos/$REPO/commits/$SHA" --jq '.commit.message')
+          printf '%s\n' "$msg" | grep -v '^$' | head -n 3
+          if printf '%s' "$msg" | grep -q 'version-update:semver-major'; then
+            echo "Major-Update -> manuell reviewen."
+            exit 0
+          fi
+          echo "CI grün, Patch/Minor -> Auto-Merge."
+          echo "merge=true" >> "$GITHUB_OUTPUT"
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
 
       - name: PR squash-mergen und Branch löschen
         if: steps.gate.outputs.merge == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.gate.outputs.pr }}
         run: gh pr merge "$PR" --squash --delete-branch
+
