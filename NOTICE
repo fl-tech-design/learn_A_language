@@ -30,11 +30,13 @@ Nutzungsbedingungen dieser Modelle wurden noch nicht geprüft (`LICENSES.md`, Q1
 | kikiri-tts/kikiri-german-victoria | Apache-2.0 | `victoria` (de) |
 | zaakirio/kokoro-ru | Weights OpenRAIL, Code Apache-2.0 | `sveta`, `dima` (ru) |
 | ComputationalLinguisticsPlatform/tiny-voca-gr | CC BY 4.0 | `F`, `M` (el) |
-| rhasspy/piper-voices | Modelle MIT, Datensätze je Stimme | `fr_FR-upmc-medium` (Dataset UPMC, CC BY-SA 4.0), `el_GR-joy-medium` |
+| rhasspy/piper-voices | Modelle MIT, Datensätze je Stimme | `fr_FR-upmc-medium` (Dataset UPMC, CC BY-SA 4.0) |
 
 **Zitationspflicht (tiny-voca-gr, CC BY 4.0):** Perifanos, Konstantinos (2026),
 tiny-voca-gr: Greek M/F text-to-speech; Raptakis, Pantazis, Angelakis: STOMA – A
 Multi-Speaker Greek Speech Corpus; Nazeem, Muhammed (2026): tiny-voca.
+Verwendet für alle griechischen Audios (Wörter, Beispiele, Dialoge; Stimmen `F`
+und `M`). Änderungen: Textauswahl aus den Kursdaten, MP3-Kodierung 128 kbit/s mono.
 
 **Namensnennung (UPMC, CC BY-SA 4.0):** Alle französischen `_m.mp3` wurden mit
 Piper `fr_FR-upmc-medium` und der Stimme „pierre“ erzeugt. Sprachaufnahmen:
@@ -44,13 +46,14 @@ Piper `fr_FR-upmc-medium` und der Stimme „pierre“ erzeugt. Sprachaufnahmen:
 `rhasspy/piper-voices` (Ticket #140). Änderungen: Textauswahl aus den
 Kursdaten, MP3-Kodierung 128 kbit/s mono.
 
-**Ungeklärter Fall:**
-- `el_GR-joy-medium`: Datensatz-Lizenz **CC BY-NC 4.0** (Sprecherin Chara Kaltsou);
-  NC erfüllt keine freie Lizenz.
+**Frühere Fälle (erledigt, keine Dateien mehr in den Packs):**
+- `el_GR-joy-medium` (Piper, Datensatz-Lizenz CC BY-NC 4.0, Sprecherin Chara
+  Kaltsou): seit Ticket #141 nicht mehr verwendet – die 200 Speaker-A-Dialoge
+  (`packs_el/audio/el/dialogues/*_m.mp3`) wurden mit tiny-voca-gr `M` neu erzeugt
+  (Pack `el_a1` 1.9.0).
+- `fr_FR-tom-medium` (AGPLv3-Verdacht): seit Ticket #140 ersetzt.
 
-Der el-Fall ist nicht abschliessend bewertet – siehe `LICENSES.md` (Q13) und
-Ticket #141. Der frühere französische Fall `fr_FR-tom-medium` (AGPLv3-Verdacht)
-ist seit Ticket #140 erledigt.
+Siehe `LICENSES.md` (Q13).
 
 ## 4. Bilder
 

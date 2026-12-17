@@ -38,6 +38,11 @@ Alle Einträge zusammen: Klassenkommentar `audio_service.dart:9–35`.
   2193 Dateien – «les filles» doppelt) wurden mit pierre neu erzeugt; die frühere
   Stimme `fr_FR-tom-medium` (AGPL-Verdacht) ist ersetzt. App-Code und
   Stimmenlogik sind unverändert (weiterhin zwei Stimmen).
+- **Griechisch (Ticket #141, 17.12.2026):** alle Audios kommen aus tiny-voca-gr
+  (CC BY 4.0) – Wörter/Beispiele mit `F` und `M`, Dialoge Speaker A mit `M`
+  (`*_m.mp3`, 200 Dateien) und Speaker B mit `F` (`*_f.mp3`, 113 Dateien). Die
+  frühere Speaker-A-Stimme Piper `el_GR-joy-medium` (CC BY-NC 4.0) ist in
+  `packs_el` 1.9.0 ersetzt; JSON, Dateinamen und Pfade sind unverändert.
 
 ## 4. Pfad-Layout in den Packs
 
@@ -77,3 +82,6 @@ Audio selbst wird **ausserhalb** der Repos erzeugt:
 `~/project_lal_audiocreator` (venv, Piper/Kokoro, `Scripts/generate_*`).
 Für Ticket #140 neu: `Scripts/generate_male_audio_fr_pierre.py`
 (Piper `fr_FR-upmc`, `speaker_id=1` = pierre, schreibt direkt nach `packs_fr`).
+Für Ticket #141 neu: `Scripts/scripts_dialogues/generate_dialogue_audio_el_tinyvoca.py`
+(tiny-voca-gr `M` für Speaker A, `F` für Speaker B; liest die Dialog-JSON aus
+`packs_el`, schreibt nur MP3, `HF_HUB_OFFLINE=1`, keine Netzanfrage).

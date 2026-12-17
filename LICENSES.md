@@ -5,8 +5,9 @@ Lizenz erteilt, geändert oder vorgeschlagen. Alle Angaben sind aus den
 Repositories selbst belegt (Datei:Zeile). Was nicht belegt ist, steht als
 `OFFEN` und ist unten als offene Frage (Q-ID) geführt.
 
-- Stand: 2026-12-14
-- Aktualisiert: 2026-12-14 – Q1–Q3 entschieden, Audio-Herkunft (Q6) belegt (Abschnitt 6)
+- Stand: 2026-12-17
+- Aktualisiert: 2026-12-14 – Q1–Q3 entschieden, Audio-Herkunft (Q6) belegt (Abschnitt 6);
+  2026-12-17 – el-Dialoge auf tiny-voca-gr `M` umgestellt, damit ist Q13 erledigt (Ticket #141)
 - Geprüfter Code-Stand: `main` @ `5966116` (Version 1.32.1+67); dieses Dokument selbst
   wird mit Version 1.33.0+71 ausgeliefert.
 - Vorgehen: reine Lese-Prüfung, keine Änderung an Code, Daten oder Lizenzen.
@@ -73,7 +74,7 @@ Belegte Mengen (Stand lokal, zentrales Packs-Verzeichnis `Project_lAl/packs_<lan
 | Ablage | `packs_<lang>/audio/<lang>/{nouns,adjectives,verbs,functions,dialogues}/…mp3` | BELEGT |
 | Datei-Metadaten | Stichprobe (`ffprobe`): nur Encoder-Kennung `Lavf60.16.100` / `Lavc60.31` (ffmpeg); keine ID3-Angaben zu Sprecher, TTS-Engine, Urheber, Rechteinhaber | OFFEN |
 | Sprecher / Stimmen | Belegt, siehe Abschnitt 6 (Matrix Sprache → Modell → Stimme) | BELEGT |
-| Lizenz / Weiterverbreitung | Siehe Abschnitt 6; zwei Fälle rechtlich offen (CC BY-NC, AGPLv3-Datensatz) | TEILWEISE |
+| Lizenz / Weiterverbreitung | Siehe Abschnitt 6; keine offenen Fälle – fr seit Ticket #140 und el seit Ticket #141 auf freie Lizenzen umgestellt | BELEGT |
 | Namensnennung | Pflichten in Abschnitt 6.1 aufgelistet; im Repo nicht erfüllt (keine NOTICE) | OFFEN |
 
 ## 6. TTS-Modelle und Audio-Herkunft
@@ -92,25 +93,27 @@ lokal und schreiben direkt in die Ordner der Packs.
 | pt | `pf_dora` | `pm_alex` | hexgrad/Kokoro-82M | Apache-2.0 |
 | fr | `ff_siwis` | `pierre` (Piper `fr_FR-upmc-medium`) | hexgrad/Kokoro-82M; rhasspy/piper-voices | `ff_siwis`: CC BY (SIWIS); `pierre`: **CC BY-SA 4.0** (Dataset UPMC jessica/pierre, MaryTTS) – seit Ticket #140 ersetzt `pierre` die frühere Stimme `tom` (AGPLv3-Verdacht) |
 | ru | `sveta` | `dima` | zaakirio/kokoro-ru (Kokoro-82M-Port) | Weights **OpenRAIL**, Code Apache-2.0; Stimmen von „consented studio actors“ (Dialogs-Korpus) |
-| el | Speaker A: Piper `el_GR-joy-medium`; sonst tiny-voca-gr `F` | tiny-voca-gr `M` | rhasspy/piper-voices; ComputationalLinguisticsPlatform/tiny-voca-gr | `joy`: **CC BY-NC 4.0** (Sprecherin Chara Kaltsou); tiny-voca-gr: CC BY 4.0 |
+| el | tiny-voca-gr `F` | tiny-voca-gr `M` | ComputationalLinguisticsPlatform/tiny-voca-gr | **CC BY 4.0** (Zitationspflicht, siehe `NOTICE`) – seit Ticket #141 ersetzt tiny-voca-gr `M` die frühere Speaker-A-Stimme `joy` (Piper `el_GR-joy-medium`, CC BY-NC 4.0) in den Dialogen |
 
 ### 6.1 Erfüllungspflichten aus diesen Lizenzen
 
 | Lizenz | Pflicht | Status im Repo |
 |---|---|---|
 | Apache-2.0 | Lizenztext + NOTICE beilegen, Änderungen kennzeichnen, keinen Endorsement-Anschein erwecken | keine NOTICE vorhanden |
-| CC BY 4.0 (tiny-voca-gr) | Namensnennung + Zitation laut Model Card: Perifanos 2026, STOMA-Korpus (Raptakis/Pantazis/Angelakis), tiny-voca (Nazeem 2026), Lizenz-URI, Hinweis auf Änderungen | nicht vorhanden |
+| CC BY 4.0 (tiny-voca-gr) | Namensnennung + Zitation laut Model Card: Perifanos 2026, STOMA-Korpus (Raptakis/Pantazis/Angelakis), tiny-voca (Nazeem 2026), Lizenz-URI, Hinweis auf Änderungen | seit Ticket #132 in `NOTICE` Abschnitt 3; seit Ticket #141 auch für die el-Dialoge (Stimme `M`) und mit Hinweis auf Änderungen |
 | CC BY (SIWIS / `ff_siwis`) | Namensnennung des SIWIS-Datensatzes | nicht vorhanden |
 | OpenRAIL (`zaakirio/kokoro-ru`) | Attribution + Weitergabe der Use-Restrictions, keine kommerzielle Nutzung im Widerspruch zu den Restrictions | nicht vorhanden |
-| CC BY-NC 4.0 (`el_GR-joy`) | Namensnennung **und** Beschränkung auf nicht-kommerzielle Nutzung → keine freie Lizenz | nicht vorhanden; Rechtsfolge für F-Droid/Play offen |
+| ~~CC BY-NC 4.0 (`el_GR-joy`)~~ | entfällt – kein `joy`-Audio mehr in den Packs | ✅ erledigt (Ticket #141): die 200 `_m.mp3` in `packs_el/audio/el/dialogues` mit tiny-voca-gr `M` neu erzeugt |
 | CC BY-SA 4.0 (UPMC `jessica`/`pierre`, fr männlich) | Namensnennung (UPMC Jessica/Pierre data, MaryTTS), Share-Alike, Änderungen kennzeichnen | seit Ticket #140 in `NOTICE` Abschnitt 3 und hier dokumentiert |
 | Tools (espeak-ng, piper, ffmpeg) | Nur Werkzeuge, nicht mitverteilt; keine Weitergabepflicht der Programme | zutreffend |
 
-**Betroffene Dateien:** `packs_el/audio/el/dialogues` = 313 MP3 (Piper Joy,
-CC BY-NC 4.0) – weiterhin offen (Ticket #141). Die früheren 1280
+**Betroffene Dateien:** keine mehr. `packs_el/audio/el/dialogues` umfasste 313
+MP3: die 200 Speaker-A-Dateien (`*_m.mp3`, zuvor Piper `joy`, CC BY-NC 4.0) sind
+seit Ticket #141 mit tiny-voca-gr `M` neu erzeugt (Pack `el_a1` 1.9.0), die 113
+Speaker-B-Dateien (`*_f.mp3`) nutzten bereits tiny-voca-gr `F`. Die früheren 1280
 `packs_fr/audio/.../_m.mp3` (Piper Tom, AGPLv3-Datensatz) sind seit Ticket #140
 durch 2194 mit Piper `fr_FR-upmc` (Sprecher "pierre", CC BY-SA 4.0) neu erzeugte
-Dateien ersetzt – der FR-Fall ist damit erledigt.
+Dateien ersetzt – auch der FR-Fall ist damit erledigt.
 
 ### 6.2 TTS in der App
 
@@ -166,16 +169,16 @@ Damit betrifft dieses Ticket **10 Repositories**.
   Apache-2.0. Logo-Herkunft weiterhin unklar.
 - **Q9 – Abhängigkeiten:** Flutter-Automatik `NOTICES.Z` genügt; keine manuelle Datei.
 - **Q10 – Veröffentlichungsvoraussetzungen:** dokumentiert in Abschnitt 12.
+- **Q13 – Rechtsfolge der Audio-Fälle:** erledigt – fr seit Ticket #140 (2194 `_m.mp3`
+  mit Piper `fr_FR-upmc`, Sprecher "pierre", CC BY-SA 4.0), el seit Ticket #141
+  (200 Dialog-`_m.mp3` mit tiny-voca-gr `M`, CC BY 4.0); keine Datei mit CC BY-NC
+  oder AGPLv3-Lage mehr in den Packs.
 
 **Weiterhin offen:**
 
 - **Q11 – Nutzungsbedingungen DeepSeek/Qwen:** Ob die Bedingungen der beiden Modelle die
   Rechte an den erzeugten Texten vollständig auf das Projekt übertragen, ist nicht geprüft.
 - **Q12 – Logo-Herkunft:** `logo_main.png` und `icon.png` sind nicht mehr nachvollziehbar.
-- **Q13 – Rechtsfolge der Audio-Fälle:** `el_GR-joy-medium` (CC BY-NC 4.0) weiterhin
-  offen (Ticket #141). Der FR-Fall `fr_FR-tom-medium` (AGPLv3-Datensatz) ist seit
-  Ticket #140 erledigt: alle 2194 `_m.mp3` wurden mit Piper `fr_FR-upmc`
-  (Sprecher "pierre", CC BY-SA 4.0) neu erzeugt.
 
 ## 11. Status der Akzeptanzkriterien von Ticket #132
 
@@ -183,12 +186,12 @@ Damit betrifft dieses Ticket **10 Repositories**.
 |---|---|
 | App-Lizenz eindeutig dokumentiert | 🟡 entschieden (GPL-3.0-or-later), Lizenzdatei noch nicht angelegt |
 | Sprachpaket-Lizenz eindeutig dokumentiert | 🟡 entschieden (Code GPL-3.0-or-later, Inhalte CC BY-SA 4.0), `pack.json`-Platzhalter noch nicht ersetzt |
-| Audio-Lizenz und Herkunft dokumentiert | 🟡 Herkunft vollständig belegt (Abschnitt 6), ein Lizenzfall offen (el, Q13) |
+| Audio-Lizenz und Herkunft dokumentiert | ✅ erfüllt – Herkunft vollständig belegt (Abschnitt 6), keine offenen Lizenzfälle mehr (fr seit #140, el seit #141, Q13) |
 | Drittanbieter-Abhängigkeiten berücksichtigt | ✅ erfüllt – `NOTICES.Z` mit allen Paketlizenzen, automatisch bei jedem Build |
 | Offene Lizenzfragen ausdrücklich gekennzeichnet | ✅ erfüllt durch Abschnitte 6.1, 7 und 10 |
-| Veröffentlichungsvoraussetzungen F-Droid/Google Play nachvollziehbar | ✅ dokumentiert in Abschnitt 12 (Einordnung der zwei Audio-Fälle offen) |
+| Veröffentlichungsvoraussetzungen F-Droid/Google Play nachvollziehbar | ✅ dokumentiert in Abschnitt 12 (Audio-Fälle seit #140/#141 erledigt) |
 
-**Gesamtstand:** 3 von 6 Kriterien vollständig erfüllt, 3 teilweise (Entscheidungen liegen vor,
+**Gesamtstand:** 4 von 6 Kriterien vollständig erfüllt, 2 teilweise (Entscheidungen liegen vor,
 Lizenzdateien und `pack.json`-Angaben noch nicht umgesetzt).
 
 ## 12. Veröffentlichungsvoraussetzungen (F-Droid und Google Play)
@@ -200,8 +203,8 @@ Quelle: <https://f-droid.org/docs/Inclusion_Policy/> (abgerufen 2026-12-14)
 | Anforderung (Policy) | Bedeutung für dieses Projekt |
 |---|---|
 | „All applications in the repository must be Free, Libre and Open Source Software (FLOSS) – for example, released under a GPL or Apache license.“ Maßstab sind DFSG, FSF, GNU und OSI (SPDX) | GPL-3.0-or-later (Entscheid Q1/Q2) erfüllt das |
-| „All assets need to have valid legal licenses or be in the public domain while being free of copyright infringement.“ | CC BY-SA 4.0 (Q3) und Apache-2.0/CC BY der Audios erfüllen das; zwei Audio-Fälle bleiben offen (Q13) |
-| „Non-functional assets including artwork and fonts can utilize less restrictive licenses … but must allow redistribution when using non-commercial licenses.“ | Einordnung, ob Audio als „non-functional asset“ gilt, ist nicht entschieden → offen (Ticket #141) |
+| „All assets need to have valid legal licenses or be in the public domain while being free of copyright infringement.“ | CC BY-SA 4.0 (Q3) und Apache-2.0/CC BY/CC BY-SA 4.0 der Audios erfüllen das; die zwei früheren Audio-Fälle sind seit #140/#141 erledigt (Q13) |
+| „Non-functional assets including artwork and fonts can utilize less restrictive licenses … but must allow redistribution when using non-commercial licenses.“ | entfällt – seit Ticket #141 keine NC-Audios mehr in den Packs |
 | Verbot proprietärer Tracking-/Werbebibliotheken (Google Play Services, Firebase, Crashlytics, Ad-SDKs) | Dieses Projekt nutzt keine davon (Abhängigkeiten siehe Abschnitt 8) |
 | Build aus öffentlichem Quellcode, 100 % FLOSS-Toolchain; Flutter-SDK darf offizielle Prebuilt-Binaries nutzen | Flutter/Dart erfüllt die Ausnahme für das Flutter-SDK |
 | Eigene Application ID; Library-Abhängigkeiten aus Quellcode oder vertrauenswürdigem Maven-Repo | Application ID ist projektspezifisch gesetzt (Ticket #128) |
@@ -214,7 +217,7 @@ Policy-Center (u. a. „Intellectual Property“) <https://support.google.com/go
 | Anforderung | Bedeutung für dieses Projekt |
 |---|---|
 | Data-Safety-Formular ist für **jede** App Pflicht (Angaben zu Erhebung/Weitergabe von Nutzerdaten, auch über SDKs) | Muss vor Veröffentlichung ausgefüllt werden. Die App speichert lokal; Angaben zu Netzwerkzugriffen (Paket-Download) sind zu deklarieren |
-| Play-Programmrichtlinien inklusive „Intellectual Property“: Rechte an allen Inhalten müssen vorliegen | Nachweise: Herkunft und Lizenzen in diesem Dokument; externe Modellbedingungen (Q11) und die zwei Audio-Fälle (Q13) sind noch zu klären |
+| Play-Programmrichtlinien inklusive „Intellectual Property“: Rechte an allen Inhalten müssen vorliegen | Nachweise: Herkunft und Lizenzen in diesem Dokument; die Audio-Fälle (Q13) sind seit #140/#141 erledigt, offen bleiben die externen Modellbedingungen (Q11) |
 | Keine Pflicht zu einer Lizenzdatei im Repo | Trotzdem sinnvoll: `LICENSE` (GPL-3.0-or-later) und NOTICE für Inhalte/Audio |
 
 ### 12.3 Einordnung der einzelnen Lizenzen für die Veröffentlichung
@@ -226,7 +229,7 @@ Policy-Center (u. a. „Intellectual Property“) <https://support.google.com/go
 | Apache-2.0 (Audio de/en/es/it/pt, Bilder) | ✅ | ✅ |
 | CC BY 4.0 (tiny-voca-gr, el), CC BY (SIWIS, fr weiblich) und CC BY-SA 4.0 (UPMC `pierre`, fr männlich) | ✅ mit Namensnennung | ✅ mit Namensnennung |
 | OpenRAIL (ru-Weights) | ⚠️ nicht in DFSG/FSF/OSI-Listen; betrifft nur Trainings-Weights, ausgeliefert werden MP3s – Rechtsfolge offen | ⚠️ offen |
-| CC BY-NC 4.0 (`el_GR-joy`, 313 Dialoge) | ⚠️ NC; Policy lässt NC für non-functional assets zu, wenn Weitergabe erlaubt – Einordnung offen (Ticket #141) | ⚠️ offen |
+| ~~CC BY-NC 4.0 (`el_GR-joy`)~~ | ✅ erledigt (Ticket #141): die 200 `_m.mp3` in `packs_el/audio/el/dialogues` mit tiny-voca-gr `M` (CC BY 4.0) neu erzeugt | ✅ |
 | ~~AGPLv3-Datensatz (`fr_FR-tom`, 1280 MP3)~~ | ✅ erledigt (Ticket #140): 2194 MP3 mit `fr_FR-upmc` (`pierre`, CC BY-SA 4.0) neu erzeugt | ✅ |
 
 ## 13. Nächste Schritte (erst nach Freigabe)
@@ -236,7 +239,7 @@ Policy-Center (u. a. „Intellectual Property“) <https://support.google.com/go
    echtem Lizenztext ersetzen.
 2. `pack.json`-Platzhalter `See repository / app license` ersetzen (alle acht Packs),
    Versionierung der Repos erst nach Freigabe.
-3. Offen: Q11 (Nutzungsbedingungen DeepSeek/Qwen), Q12 (Logo-Herkunft), Q13 (Audio-Fälle
-   in #141/#140), Data-Safety-Formular für Google Play.
+3. Offen: Q11 (Nutzungsbedingungen DeepSeek/Qwen), Q12 (Logo-Herkunft), Data-Safety-Formular
+   für Google Play (Q13 – Audio-Fälle – ist seit #140/#141 erledigt).
 4. Nicht Teil dieses Tickets: Bereinigung oder Neu-Erzeugung der Audio-Dateien.
 

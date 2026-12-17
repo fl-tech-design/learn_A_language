@@ -1,14 +1,16 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 17.12.2026 (Ticket #145 am 17.12.2026 abgeschlossen – Commit `0537540`,
-Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
+Stand: 17.12.2026 (Ticket #141 am 17.12.2026 bearbeitet – el-Dialoge auf
+tiny-voca-gr `M` umgestellt, Arbeitsstand `packs_el` 1.9.0, noch nicht
+committet/veröffentlicht; Ticket #145 am 17.12.2026 abgeschlossen – Commit
+`0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
 Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Pack-Release 17.12.2026:
 `de_a1` 1.9.0 (Grammatik Schema 2.0.0) und `fr_a1` 1.9.0 (Männerstimme
 „pierre“, #140), alle übrigen Packs bleiben 1.8.0; davor Ticket #112
 abgeschlossen, Commit `563afdf`; Ticket #59 am 16.12.2026 geprüft – bleibt
 optional offen; Ticket #139 am 16.12.2026 geprüft und geschlossen – Korrektur
-`87f10a9` im Packs-Repo, aber noch nicht released (`packs_el` bleibt 1.8.0);
-davor #144/#143/#142/#124).
+`87f10a9` im Packs-Repo, noch nicht released (`packs_el` 1.8.0, Arbeitsstand
+1.9.0 enthält sie); davor #144/#143/#142/#124).
 App-Version `1.40.0+83` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
@@ -32,9 +34,9 @@ Ticket-Duplikate – offene Arbeiten bleiben in GitHub.
 |---|---|
 | #145 | Grammatik-Screens auf Schema 2.0.0 umstellen (`l1`/`l2` in `GrammarExample`, beide Sätze in der Detailansicht) – **erledigt 17.12.2026** (Commit `0537540`, Version `1.39.0+82`), Issue geschlossen; Nachtrag „Grammatikdatei pro Kurs/Sprache“ in `1789771` (Version `1.40.0+83`) |
 | #144 | Manifest-Abfragen bei «Netz ohne Antwort» härten (Timeout senken, Fail-fast) – Restrisiko aus #143; **erledigt 16.12.2026** (Version `1.37.2+80`, Commit `390fb49`), Issue geschlossen |
-| #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen – **FR-Teil am 16.12.2026 mit #140 erledigt** (alle `_m.mp3` neu mit Piper `fr_FR-upmc` „pierre“, CC BY-SA 4.0); **offen bleibt el** (313 Dialog-MP3, `el_GR-joy-medium`, CC BY-NC 4.0) |
+| #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen – **FR-Teil am 16.12.2026 mit #140 erledigt** (alle `_m.mp3` neu mit Piper `fr_FR-upmc` „pierre“, CC BY-SA 4.0); **el-Teil am 17.12.2026 umgesetzt**: die 200 Dialog-`_m.mp3` (Speaker A) mit tiny-voca-gr `M` (CC BY 4.0) neu erzeugt, Doku nachgezogen, `packs_el` Arbeitsstand 1.9.0 – **offen nur noch Commit/Push/Release** (Nutzerfreigabe) |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme – **am 16.12.2026 entschieden und umgesetzt**: keine zweite Frauenstimme, sondern lizenzsaubere Männerstimme Piper `fr_FR-upmc` „pierre“ (CC BY-SA 4.0); 2194 Male-Dateien in `packs_fr` ersetzt/ergänzt, `male`-Referenzen in allen Kategorien, Validator-Policy `fr` = Default. Kein App-Code, kein App-Versionsbump; **Issue geschlossen**; **Pack-Release 17.12.2026**: `packs_fr` `91cf042` gepusht, `fr_a1` 1.9.0 (Release `a1-v1.9.0`, 110.749.193 Bytes) |
-| #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) bereits auf `main`, Validator 0 Fehler, Issue geschlossen; **noch nicht ausgeliefert**: der Pack-Release vom 17.12.2026 umfasste nur `de_a1` + `fr_a1`, `packs_el` steht weiter auf 1.8.0 |
+| #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) bereits auf `main`, Validator 0 Fehler, Issue geschlossen; **noch nicht ausgeliefert**: der Pack-Release vom 17.12.2026 umfasste nur `de_a1` + `fr_a1`, `packs_el` steht weiter auf 1.8.0 (Arbeitsstand 1.9.0 aus #141 enthält die Korrektur) |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
@@ -97,6 +99,40 @@ Version `1.40.0+83`): `GrammarManager.load({level, language})` lädt
 (18 Tests), `session_manager_test.dart` (+2). `flutter analyze` sauber, Suite
 **533 Tests grün**. Die Schema-2.0.0-Grammatikdateien sind seit 17.12.2026 im
 Paket `de_a1` 1.9.0 ausgeliefert (`packs_de` `b50d799`).
+
+### Ticket #141 am 17.12.2026 umgesetzt – el-Dialoge auf tiny-voca-gr `M`
+
+Befund am Bestand (nicht aus der Doku): im Ticket stand „313 MP3 in
+`packs_el/audio/el/dialogues` mit Piper `el_GR-joy-medium`“. Tatsächlich waren
+nur die **200 Speaker-A-Dateien** (`*_m.mp3`) aus Piper `joy` (CC BY-NC 4.0);
+die 113 `*_f.mp3` (Speaker B) kamen schon aus tiny-voca-gr `F` (CC BY 4.0) –
+Beleg: `generate_dialogue_audio_el.py` (Speaker A → Piper, Suffix `m`;
+Speaker B → tiny-voca-gr, Suffix `f`). Der FR-Teil war am 16.12.2026 mit #140
+erledigt (Piper `fr_FR-upmc` „pierre“, CC BY-SA 4.0).
+
+Umgesetzt am 17.12.2026: neues Skript
+`~/project_lal_audiocreator/Scripts/scripts_dialogues/generate_dialogue_audio_el_tinyvoca.py`
+(das alte Skript bleibt unverändert) erzeugt Speaker A mit tiny-voca-gr `M`;
+venv `~/project_lal_audiocreator/.venv` (`tiny-voca 0.2.0`,
+`tiny-voca-gr-inference 0.1.0`), Checkpoint aus lokalem HF-Cache
+(`HF_HUB_OFFLINE=1`, kein Netzzugriff, keine Paketinstallation), G2P über
+lokales `espeak-ng` (`ESPEAK_VOICE = "el"`), MP3 über `ffmpeg` (128 kbit/s
+mono, 24 kHz), Peak-Normalisierung 0.95 wie bisher. Textquelle ist
+`packs_el/language_dict/el_dialogues/el_dialogues_a1.json` (nur gelesen; die
+313 Audio-Pfade bleiben unverändert, 200 × `_m`, 113 × `_f`). Ergebnis:
+200/200 Dateien, 0 Fehler; `git status` in `packs_el` = genau 200 `M
+audio/el/dialogues/*_m.mp3`, keine `.wav`-Reste; Stichprobe
+`el_dialogue_greet_01_turn1_m.mp3`: 1,70 s (alt 1,99 s), mean −17,6 dB
+(tiny-voca `F`: −18,3 dB). `packs_el`: `packVersion` 1.8.0 → **1.9.0**
+(`tools/build_packs.dart`), Manifest neu gebaut (`el_a1` 1.9.0, 119.541.484
+Bytes, SHA-256 `5c98282c…`, 4336 Dateien) – damit ist auch die #139-Korrektur
+erstmals in einem Pack. Validator `el`: 18.787 Prüfungen, 0 Fehler,
+0 Warnungen. Doku nachgezogen: `LICENSES.md` (Abschnitte 5, 6, 6.1, 10/Q13,
+11, 12.1, 12.3, 13), `NOTICE` (Abschnitt 3), `project_memory`
+(`INDEX.md`, `KNOWN_ISSUES.md`, `DATA_AND_PACKS.md`). Kein App-Code, kein
+App-Versionsbump (`1.40.0+83` bleibt). **Offen:** Commit/Push in `packs_el` und
+`learn_A_language`, Release `a1-v1.9.0` in `packs_el` und Schliessen von
+Issue #141 – jeweils nach Nutzerfreigabe.
 
 ## 2. Doku-Diskrepanzen – für `README.md`/`README_de.md` erledigt (15.12.2026, Ticket #135)
 
@@ -165,6 +201,8 @@ und SHA-256 deckungsgleich mit den Manifesten).
   die Korrektur geht mit dem nächsten regulären, sprachübergreifend synchronen
   Pack-Release mit (Konvention `learn_A_language_packs`-README, «Versioning /
   Releasing»). Kein App-Code, kein App-Versionsbump (`1.38.0+81` bleibt).
+  Am 17.12.2026 liegt `87f10a9` im Arbeitsstand `packs_el` 1.9.0 (Ticket #141,
+  noch nicht released).
 
 - **#112 Schriftarten auf native Schriftarten** – im Code umgesetzt 16.12.2026
   (Version `1.38.0+81`, Commit `563afdf`): `assets/fonts/` (6 Dateien, 1,08 MB)

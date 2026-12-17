@@ -2,7 +2,8 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 17.12.2026 (Ticket #145 abgeschlossen – Commit
+**Stand dieser Doku:** 17.12.2026 (Ticket #141 el-Teil umgesetzt – Arbeitsstand
+`packs_el` 1.9.0, noch nicht released; Ticket #145 abgeschlossen – Commit
 `0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
 Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Pack-Release 17.12.2026:
 `de_a1` 1.9.0 + `fr_a1` 1.9.0, übrige Packs 1.8.0), aufbauend
@@ -15,6 +16,19 @@ auf dem Doku-Stand zu #112 (`563afdf`), #144 (`4f209b4`) und
 `test/grammar_test.dart`, `test/grammar_detail_screen_test.dart`,
 `test/session_manager_test.dart`; App-Version:
 `1.40.0+83` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
+**Am 17.12.2026 (Ticket #141):** el-Teil der Audio-Lizenzbereinigung umgesetzt –
+die 200 Speaker-A-Dialoge (`packs_el/audio/el/dialogues/*_m.mp3`, zuvor Piper
+`el_GR-joy-medium`, CC BY-NC 4.0) mit tiny-voca-gr `M` (CC BY 4.0) neu erzeugt
+(neues Skript
+`~/project_lal_audiocreator/Scripts/scripts_dialogues/generate_dialogue_audio_el_tinyvoca.py`,
+venv/lokaler HF-Cache, kein Netzzugriff, keine Paketinstallation); die 113
+`*_f.mp3` (tiny-voca-gr `F`) und die Dialog-JSON blieben unverändert.
+`packs_el`: `packVersion` 1.8.0 → 1.9.0, Manifest neu gebaut (`el_a1` 1.9.0,
+119.541.484 Bytes, SHA-256 `5c98282c…`); Validator `el` 18.787 Prüfungen /
+0 Fehler / 0 Warnungen. Doku nachgezogen: `LICENSES.md` (Q13 erledigt),
+`NOTICE` Abschnitt 3, `KNOWN_ISSUES.md`, `DATA_AND_PACKS.md`. Kein App-Code,
+kein App-Versionsbump (`1.40.0+83` bleibt). **Offen:** Commit/Push/Release
+`a1-v1.9.0` in `packs_el` und Issue-Schluss #141 (nach Nutzerfreigabe).
 **Am 17.12.2026 (Ticket #145):** Grammatik-Screens auf Schema 2.0.0 umgestellt –
 `GrammarExample` führt `l1`/`l2` statt `de`/`en`, die Detailansicht zeigt beide
 Sätze (`l1  →  l2`) mit Hint in eigener Zeile; `LocalizedText.pick()` hatte den

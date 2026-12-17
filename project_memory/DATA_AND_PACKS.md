@@ -131,8 +131,18 @@ Zentrales Manifest `learn_A_language_packs/manifest/v2/manifest.json`:
 `version: "multi"`, 8 Packs (die Grammar-only-Packs `de_a2…de_c2` entfallen,
 weil nur noch A1-Grammatikdateien existieren). Validator am 17.12.2026 über
 `de` + `fr`: 37.604 Prüfungen, 0 Fehler, 0 Warnungen.
-**Offen (`el`):** die Korrektur aus #139 (`past.examples[5]`) steckt weiterhin
-nicht in einem Release (`packs_el` bleibt 1.8.0).
+
+**Arbeitsstand 17.12.2026 (`packs_el`, noch nicht committet/veröffentlicht;
+Ticket #141):** `packVersion` in `tools/build_packs.dart` auf **1.9.0**
+gebumpt, die 200 Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit
+tiny-voca-gr `M` (CC BY 4.0) neu erzeugt (statt Piper `el_GR-joy-medium`,
+CC BY-NC 4.0); die 113 `*_f.mp3` (Speaker B, tiny-voca-gr `F`) blieben
+unverändert, die Dialog-JSON ebenfalls (Dateinamen/Pfade identisch).
+`manifest/manifest.json` neu gebaut: `el_a1` 1.9.0, Release-URL
+`…/releases/download/a1-v1.9.0/pack_el_a1.zip`, 119.541.484 Bytes, SHA-256
+`5c98282c…` (4336 Dateien). Damit steckt auch die Korrektur aus #139
+(`past.examples[5]`) erstmals in einem Pack-Release. Validator `el`:
+18.787 Prüfungen, 0 Fehler, 0 Warnungen.
 
 **Grammatikdaten (Schema 2.0.0, Ticket #145):** Dateien liegen nur im
 `de`-Pack unter `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json`
