@@ -6,8 +6,10 @@
 # Major-Updates kommen bewusst einzeln und immer manuell.
 #
 # Auto-Merge: siehe .github/workflows/dependabot-automerge.yml
-#   - pub + github-actions (patch/minor): automatisch, sobald CI grün ist
-#   - gradle (auch patch): manuell, weil die CI kein Android baut (ci.yml)
+#   - pub + github-actions (patch/minor): automatisch, sobald der CI-Workflow
+#     komplett grün war (Trigger: workflow_run, alle vier Pflicht-Checks)
+#   - gradle (auch patch): manuell (bewusste Policy, obwohl die CI seit
+#     Ticket #131 ein Debug-APK baut)
 version: 2
 updates:
   # GitHub Actions (Workflows unter .github/workflows)

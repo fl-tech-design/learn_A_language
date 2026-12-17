@@ -32,8 +32,12 @@ Trigger: Push auf `main` und jeder Pull Request. Flutter überall auf
 | `android-build` | `flutter build apk --debug` |
 | `windows-build` | `unzip` installieren, `flutter build windows --release` |
 
-Dependabot: `.github/dependabot.yml`; Gradle-PRs bleiben manuell
-(`dependabot-automerge.yml`).
+Dependabot: `.github/dependabot.yml`. Auto-Merge läuft über
+`dependabot-automerge.yml` und wird per `workflow_run` auf den CI-Workflow
+gestartet (nicht per `pull_request_target`: das sperrt GitHub auf öffentlichen
+Repositories per Default-Policy, Läufe enden dann sofort mit
+`startup_failure`). Auto-Merge nur für pub + GitHub Actions (patch/minor) nach
+vier grünen Pflicht-Checks; Gradle- und Major-Updates bleiben manuell.
 
 ## 3. Analyse-Regeln
 
