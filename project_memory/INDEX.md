@@ -2,8 +2,8 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 17.12.2026 (Ticket #141 el-Teil umgesetzt – Arbeitsstand
-`packs_el` 1.9.0, noch nicht released; Ticket #145 abgeschlossen – Commit
+**Stand dieser Doku:** 17.12.2026 (Ticket #141 abgeschlossen – `packs_el` 1.9.0
+released, Issue geschlossen; Ticket #145 abgeschlossen – Commit
 `0537540`, Version `1.39.0+82`, Issue geschlossen; Nachtrag „Grammatikdatei pro
 Kurs/Sprache“ Commit `1789771`, Version `1.40.0+83`; Pack-Release 17.12.2026:
 `de_a1` 1.9.0 + `fr_a1` 1.9.0, übrige Packs 1.8.0), aufbauend
@@ -27,8 +27,10 @@ venv/lokaler HF-Cache, kein Netzzugriff, keine Paketinstallation); die 113
 119.541.484 Bytes, SHA-256 `5c98282c…`); Validator `el` 18.787 Prüfungen /
 0 Fehler / 0 Warnungen. Doku nachgezogen: `LICENSES.md` (Q13 erledigt),
 `NOTICE` Abschnitt 3, `KNOWN_ISSUES.md`, `DATA_AND_PACKS.md`. Kein App-Code,
-kein App-Versionsbump (`1.40.0+83` bleibt). **Offen:** Commit/Push/Release
-`a1-v1.9.0` in `packs_el` und Issue-Schluss #141 (nach Nutzerfreigabe).
+kein App-Versionsbump (`1.40.0+83` bleibt). Commit `8173845` in `packs_el`,
+Release `a1-v1.9.0` (Asset 119.541.484 Bytes), zentrales Manifest
+`learn_A_language_packs` `419a2ea7`; Doku-Commit `13fa58f` in
+`learn_A_language`; Issue #141 am 17.12.2026 mit Befund-Kommentar geschlossen.
 **Am 17.12.2026 (Ticket #145):** Grammatik-Screens auf Schema 2.0.0 umgestellt –
 `GrammarExample` führt `l1`/`l2` statt `de`/`en`, die Detailansicht zeigt beide
 Sätze (`l1  →  l2`) mit Hint in eigener Zeile; `LocalizedText.pick()` hatte den

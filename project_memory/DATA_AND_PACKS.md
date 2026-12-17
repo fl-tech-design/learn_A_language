@@ -124,25 +124,27 @@ verhindert fremde Kurse in einem Sprach-Repo.
 **Lieferstand 17.12.2026:** Version pro Sprachpaket (Konvention in
 `learn_A_language_packs/README.md` seit 17.12.2026 angepasst; die App vergleicht
 ohnehin pro Kurs-Pack). Neu released: `de_a1` **1.9.0** (Grammatik
-Schema 2.0.0, Release `a1-v1.9.0`, 120.752.627 Bytes, SHA-256 `2f7e0b97…`) und
+Schema 2.0.0, Release `a1-v1.9.0`, 120.752.627 Bytes, SHA-256 `2f7e0b97…`),
 `fr_a1` **1.9.0** (Männerstimme „pierre“, Release `a1-v1.9.0`, 110.749.193
-Bytes, SHA-256 `80a49459…`); alle übrigen Packs stehen weiter auf `1.8.0`.
-Zentrales Manifest `learn_A_language_packs/manifest/v2/manifest.json`:
-`version: "multi"`, 8 Packs (die Grammar-only-Packs `de_a2…de_c2` entfallen,
-weil nur noch A1-Grammatikdateien existieren). Validator am 17.12.2026 über
-`de` + `fr`: 37.604 Prüfungen, 0 Fehler, 0 Warnungen.
+Bytes, SHA-256 `80a49459…`) und `el_a1` **1.9.0** (Ticket #141, Release
+`a1-v1.9.0`, 119.541.484 Bytes, SHA-256 `5c98282c…`); alle übrigen Packs
+stehen weiter auf `1.8.0`. Zentrales Manifest
+`learn_A_language_packs/manifest/v2/manifest.json`: `version: "multi"`,
+8 Packs (die Grammar-only-Packs `de_a2…de_c2` entfallen, weil nur noch
+A1-Grammatikdateien existieren); `el_a1` 1.9.0 mit Commit `419a2ea7`
+eingetragen. Validator am 17.12.2026 über `de` + `fr`: 37.604 Prüfungen,
+0 Fehler, 0 Warnungen; `el` allein: 18.787 Prüfungen, 0 Fehler, 0 Warnungen.
 
-**Arbeitsstand 17.12.2026 (`packs_el`, noch nicht committet/veröffentlicht;
-Ticket #141):** `packVersion` in `tools/build_packs.dart` auf **1.9.0**
-gebumpt, die 200 Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit
-tiny-voca-gr `M` (CC BY 4.0) neu erzeugt (statt Piper `el_GR-joy-medium`,
-CC BY-NC 4.0); die 113 `*_f.mp3` (Speaker B, tiny-voca-gr `F`) blieben
-unverändert, die Dialog-JSON ebenfalls (Dateinamen/Pfade identisch).
-`manifest/manifest.json` neu gebaut: `el_a1` 1.9.0, Release-URL
-`…/releases/download/a1-v1.9.0/pack_el_a1.zip`, 119.541.484 Bytes, SHA-256
-`5c98282c…` (4336 Dateien). Damit steckt auch die Korrektur aus #139
-(`past.examples[5]`) erstmals in einem Pack-Release. Validator `el`:
-18.787 Prüfungen, 0 Fehler, 0 Warnungen.
+**Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
+`packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200
+Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit tiny-voca-gr `M`
+(CC BY 4.0) neu erzeugt (statt Piper `el_GR-joy-medium`, CC BY-NC 4.0); die 113
+`*_f.mp3` (Speaker B, tiny-voca-gr `F`) und die Dialog-JSON blieben unverändert
+(Dateinamen/Pfade identisch). `manifest/manifest.json` neu gebaut: `el_a1`
+1.9.0, Release-URL `…/releases/download/a1-v1.9.0/pack_el_a1.zip`,
+119.541.484 Bytes, SHA-256 `5c98282c…` (4336 Dateien); Release-Asset geprüft
+(119.541.484 Bytes). Damit steckt auch die Korrektur aus #139
+(`past.examples[5]`) erstmals in einem Pack-Release.
 
 **Grammatikdaten (Schema 2.0.0, Ticket #145):** Dateien liegen nur im
 `de`-Pack unter `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json`
