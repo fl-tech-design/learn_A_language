@@ -1,6 +1,9 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 17.12.2026 (Ticket #152 am 17.12.2026 abgeschlossen – vier optionale
+Stand: 18.12.2026 (Ticket #153 am 18.12.2026 abgeschlossen – `tags`
+(`topic`/`freq`/`sublevel`) bei allen 2.488 Lemmata der acht Packs, Validator
+`tags` Pflicht + `_checkCrossLanguageTags` (`da53728a`), kein Versionsbump,
+Issue geschlossen; davor Ticket #152 am 17.12.2026 abgeschlossen – vier optionale
 Listenfelder (`collocations`, `word_family`, `synonyms`, `antonyms`) in acht
 Packs, Validator + README, kein Versionsbump, Issue geschlossen; Ticket #150 am 17.12.2026 abgeschlossen – Satzmuster in acht
 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator-Kategorie
@@ -124,7 +127,26 @@ gleich. Commits `c3e1171`, `2819700`, `144c0f4`, `913cd6e`, `f10a678`, `15d814b`
 Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben),
 `tools/id_baseline.json` unverändert, Issue geschlossen.
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #153, #154, #155, #59; geschlossen: #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 18.12.2026 wurde #153 (Tags: Thema, Häufigkeit, A1.1/A1.2) abgeschlossen –
+alle 2.488 Lemmata (311 je Sprache) tragen `tags` (`topic`/`freq`/`sublevel`)
+direkt nach `ipa`; Commits `9ae6fc9` (de), `e33dc7d` (en), `bc003fd` (el),
+`6bf406a` (es), `93cb034` (fr), `908208d` (it), `3b6bcc1` (pt), `aac2305` (ru)
+– je 33 Dateien, 1.555 Einfügungen, 0 Löschungen, keine ID-Änderung. Verteilung
+je Sprache: topic time 60, description 52, grammar 52, food 26, home 21,
+numbers 20, people 15, work 14, colours 12, leisure 9, family 7, weather 7,
+feelings 5, nature 4, transport 4, health 3; freq high 168 / medium 136 / low 7;
+sublevel `a1_1` 221 / `a1_2` 90. `learn_A_language_packs` `da53728a`: `tags`
+ist Pflichtfeld in allen vier Kategorien (Eintragsfeld und Verb-Wurzel),
+`_checkCrossLanguageTags` vergleicht die Signatur `topic|freq|sublevel` je
+`<kategorie>/<level>/<id>` über alle Sprachen (Mehrheit maßgeblich,
+Abweichung = Fehler); README-Abschnitt „Tags (Ticket #153)“ mit den
+Zuordnungsregeln. Selbsttest 51/0, Validator 213.805 Prüfungen / 0 Fehler /
+0 Warnungen. Kein App-Code, kein Versionsbump (App `1.40.0+83`, Packs
+1.9.0/1.8.0 bleiben), `tools/id_baseline.json` unverändert, Issue geschlossen.
+Die App liest die Tags noch nicht aus (Anzeige/Filter wären ein eigenes
+Ticket).
+
+## 1. Offene Tickets (verifiziert über GitHub am 18.12.2026; offene Issues: #103, #154, #155, #59; geschlossen: #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -139,7 +161,7 @@ Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben),
 | #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – **erledigt 17.12.2026**: Kategorie `sentence_patterns` in allen 8 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator `_validateSentencePatterns` (`a567a8d2`), Baseline `sentence_patterns/a1`, kein Versionsbump, Issue geschlossen |
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – **erledigt 17.12.2026**: `gender`/`plural_type` (81 Nomen), `conjugation_type` (30 Verben), `separation` nur `de`, alle 8 Packs (31 Dateien, 0 Löschungen), Validator `57e1236d`, Selbsttest 37/0, Validator 182.085/0/0, kein Versionsbump, Issue geschlossen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – **erledigt 17.12.2026**: vier optionale Listenfelder in allen 8 Packs (10 Verben, 10 Nomen, 20 Adjektive je Sprache), Validator `d8cbf933` (Selbsttest 47/0, 183.949 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
-| #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – offen |
+| #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – **erledigt 18.12.2026**: `tags` bei allen 2.488 Lemmata (311 je Sprache), Commits `9ae6fc9`/`e33dc7d`/`bc003fd`/`6bf406a`/`93cb034`/`908208d`/`3b6bcc1`/`aac2305` (de/en/el/es/fr/it/pt/ru), Validator `da53728a` (`tags` Pflicht + `_checkCrossLanguageTags`, Selbsttest 51/0, 213.805 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
 | #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – offen |
 | #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – offen |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |

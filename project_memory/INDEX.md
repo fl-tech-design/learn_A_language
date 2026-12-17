@@ -2,7 +2,15 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 17.12.2026 (Tickets #152, #151 und #150 abgeschlossen –
+**Stand dieser Doku:** 18.12.2026 (Ticket #153 abgeschlossen – Tags
+`topic`/`freq`/`sublevel` für alle 2.488 Lemmata der acht Packs (311 je Sprache),
+Validator `tags` als Pflichtfeld plus sprachübergreifende Tag-Gleichheit
+(`_checkCrossLanguageTags`), README-Abschnitt „Tags (Ticket #153)“, kein
+Versionsbump, `tools/id_baseline.json` unverändert, Issue geschlossen;
+Commits `9ae6fc9` (de), `e33dc7d` (en), `bc003fd` (el), `6bf406a` (es),
+`93cb034` (fr), `908208d` (it), `3b6bcc1` (pt), `aac2305` (ru),
+`learn_A_language_packs` `da53728a`; Selbsttest 51/0, Validator 213.805
+Prüfungen / 0 Fehler / 0 Warnungen. Davor am 17.12.2026 die Tickets #152, #151 und #150 abgeschlossen –
 #152 Kollokationen, Wortfamilien, Synonyme und Antonyme in acht Packs (vier
 optionale Listenfelder, 39 Lemmata je Sprache), Validator + README, kein
 Versionsbump, Issue geschlossen; #151
@@ -143,6 +151,22 @@ Validator 183.949 Prüfungen / 0 Fehler / 0 Warnungen). Kein App-Code, kein
 Versionsbump (`1.40.0+83`, Packs 1.9.0/1.8.0 bleiben), `tools/id_baseline.json`
 unverändert; Regeln in `learn_A_language_packs/README.md` („Collocations, word
 families, synonyms, antonyms (Ticket #152)“).
+**Am 18.12.2026 (Ticket #153):** Tags in allen acht Packs – je Lemma (311 je
+Sprache: 81 Nomen, 125 Funktionswörter, 75 Adjektive, 30 Verben) ein Objekt
+`tags` mit `topic`/`freq`/`sublevel` direkt nach `ipa`; Commits `9ae6fc9` (de),
+`e33dc7d` (en), `bc003fd` (el), `6bf406a` (es), `93cb034` (fr), `908208d` (it),
+`3b6bcc1` (pt), `aac2305` (ru) – je 33 Dateien, +1555 Zeilen, 0 Löschungen.
+Verteilung je Sprache: topic time 60, description 52, grammar 52, food 26,
+home 21, numbers 20, people 15, work 14, colours 12, leisure 9, family 7,
+weather 7, feelings 5, nature 4, transport 4, health 3; freq high 168 / medium
+136 / low 7; sublevel a1_1 221 / a1_2 90. Validator `learn_A_language_packs`
+`da53728a`: `tags` Pflichtfeld in allen vier Kategorien (Eintrag und
+Verb-Wurzel), neue Prüfung `_checkCrossLanguageTags` (Signatur
+`topic|freq|sublevel` je `<kategorie>/<level>/<id>`, Mehrheit maßgeblich),
+Selbsttest 51/0, Validator 213.805 Prüfungen / 0 Fehler / 0 Warnungen. Regeln und
+Verteilung in `learn_A_language_packs/README.md` („Tags (Ticket #153)“). Kein
+App-Code, kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben),
+`tools/id_baseline.json` unverändert; App liest die Tags noch nicht aus.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

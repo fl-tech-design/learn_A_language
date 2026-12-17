@@ -138,7 +138,8 @@ eingetragen. Validator am 17.12.2026 über `de` + `fr`: 37.604 Prüfungen,
 
 **IPA in den Packs (Ticket #149, 17.12.2026):** Jedes der 2.488 Lemmata
 (311 je Sprache: 81 Nomen, 125 Funktionswörter, 75 Adjektive, 30 Verben) hat ein
-Feld `ipa`; `ipa_plural` bleibt leer (optional, #148) und `tags` kommt mit #153.
+Feld `ipa`; `ipa_plural` bleibt leer (optional, #148); `tags` kam mit #153 (siehe
+unten).
 Der Validator verlangt `ipa` als Pflichtfeld (Sammel-Einträge und Verben,
 `learn_A_language_packs` `be455787`); Konventionen und Quellen stehen in
 `learn_A_language_packs/README.md`, Abschnitt „IPA conventions (Ticket #149)“.
@@ -179,6 +180,25 @@ fehlen in allen acht Sprachen gleich (`word_family` bei `to_begin`, `to_come`,
 `to_go`; `synonyms` bei `state_06` offen/open, `to_open`, `to_close`, `to_buy`,
 `to_sell`, `to_work`). Kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0),
 `tools/id_baseline.json` unverändert; die App liest die Felder nicht aus.
+
+**Tags in den Packs (Ticket #153, 18.12.2026):** Jedes der 2.488 Lemmata
+(311 je Sprache) trägt ein Objekt `tags` mit genau `topic`, `freq`, `sublevel`
+direkt nach `ipa`; die Zuordnung ist je ID für alle acht Sprachen identisch und
+folgt der Bedeutung, nicht der groben `group` (Regeln:
+`learn_A_language_packs/README.md`, Abschnitt „Tags (Ticket #153)“). Verteilung
+je Sprache: topic time 60, description 52, grammar 52, food 26, home 21,
+numbers 20, people 15, work 14, colours 12, leisure 9, family 7, weather 7,
+feelings 5, nature 4, transport 4, health 3; freq high 168 / medium 136 / low 7;
+sublevel `a1_1` 221 / `a1_2` 90. Pack-Commits `9ae6fc9` (de), `e33dc7d` (en),
+`bc003fd` (el), `6bf406a` (es), `93cb034` (fr), `908208d` (it), `3b6bcc1` (pt),
+`aac2305` (ru) – je 33 Dateien, 1.555 Einfügungen, 0 Löschungen. Validator
+`learn_A_language_packs` `da53728a`: `tags` ist Pflichtfeld in allen vier
+Kategorien (Eintrag und Verb-Wurzel), `_checkCrossLanguageTags` vergleicht die
+Signatur `topic|freq|sublevel` je `<kategorie>/<level>/<id>` über alle Sprachen
+(Mehrheit maßgeblich, Abweichung = Fehler); Selbsttest 51/0, Validator 213.805
+Prüfungen / 0 Fehler / 0 Warnungen. Kein Versionsbump (App `1.40.0+83`, Packs
+1.9.0/1.8.0), `tools/id_baseline.json` unverändert; die App liest die Tags noch
+nicht aus (Filter/Anzeige wären ein eigenes Ticket).
 
 **Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
 `packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200
