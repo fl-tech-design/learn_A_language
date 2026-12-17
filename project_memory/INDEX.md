@@ -57,6 +57,14 @@ App-Versionsbump**. Pack-Release 17.12.2026: `packs_fr` `91cf042` gepusht,
 über `de` + `fr`: 37.604 Prüfungen / 0 Fehler / 0 Warnungen.
 Belege in `KNOWN_ISSUES.md` (Abschnitt 1 und 4), `AUDIO.md` (Abschnitt 3/6) und
 `DATA_AND_PACKS.md` (Abschnitt 5). Issue #140 am 16.12.2026 geschlossen.
+**Am 17.12.2026 (Ticket #103):** A1-Zieldefinition gegen Code und Pack-Daten
+geprüft – Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“
+gestrichen (Lesetexte sind reines Leseverständnis, `reading_models.dart` ohne
+`audio`-Feld); die offenen A1-Arbeitspakete sind als Tickets #148–#154 angelegt
+(Schema IPA/Tags, IPA-Daten, Tags, Satzmuster, Grammatik der sieben weiteren
+Kurssprachen, Morphologie-Tags, Kollokationen/Synonyme). Belege:
+`KNOWN_ISSUES.md` Abschnitt 1. Kein App-Code, kein Versionsbump
+(`1.40.0+83` bleibt).
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?
