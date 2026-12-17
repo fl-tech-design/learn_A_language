@@ -66,6 +66,17 @@ Kurssprachen, Morphologie-Tags, Kollokationen/Synonyme, Konsistenzprüfung) und
 in #103 als Abschnitt „Arbeitspakete (Stand 17.12.2026)“ verlinkt. Belege:
 `KNOWN_ISSUES.md` Abschnitt 1. Kein App-Code, kein Versionsbump
 (`1.40.0+83` bleibt).
+**Am 17.12.2026 (Ticket #148):** Datenvertrag für IPA und Tags in
+`learn_A_language_packs` festgelegt (Commit `e4fb6b68`): `ipa` (Lautschrift der
+Grundform, alle vier Kategorien) + `ipa_plural` (nur Nomen, flach wie
+`plural`/`plural_audio`), `tags` = Objekt mit genau `topic`, `freq`, `sublevel`
+(alle drei Pflicht, wenn `tags` vorhanden); `topic` 16 Werte (family, people,
+home, food, health, work, time, nature, weather, leisure, transport, numbers,
+colours, grammar, description, feelings), `freq` high|medium|low, `sublevel`
+a1_1|a1_2; Felder optional, unbekannte Felder im Eintrag = Fehler
+(`_checkUnknownEntryFields`); Selbsttest 19/0, Validator 167.455 Prüfungen /
+0 Fehler; kein Versionsbump (`1.40.0+83` bleibt); Issue geschlossen, #149/#153/
+#151 entsperrt. Belege: `KNOWN_ISSUES.md` Abschnitt 1.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

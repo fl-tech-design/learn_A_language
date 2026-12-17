@@ -36,7 +36,17 @@ hat kein `audio`-Feld). Die offenen A1-Arbeitspakete sind als Tickets #148–#15
 angelegt und in #103 als Abschnitt „Arbeitspakete (Stand 17.12.2026)“ verlinkt
 (Details in Abschnitt 1). Kein App-Code, kein Versionsbump (`1.40.0+83` bleibt).
 
-## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #148, #149, #150, #151, #152, #153, #154, #155, #59; geschlossen: #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 17.12.2026 wurde #148 (Datenvertrag für IPA und Tags) abgeschlossen – Entscheid
+und Belege stehen als Kommentar im Issue; umgesetzt in `learn_A_language_packs`,
+Commit `e4fb6b68` (`tools/validate_packs.dart`, `tools/validate_packs_test.dart`,
+`README.md`). Feldnamen: `ipa` (Grundform) und `ipa_plural` (nur Nomen), `tags` =
+Objekt mit genau `topic`/`freq`/`sublevel`; `topic` 16 Werte, `freq`
+high|medium|low, `sublevel` a1_1|a1_2; Felder optional, unbekannte Felder =
+Fehler. Validator 167.455 Prüfungen / 0 Fehler / 0 Warnungen, Selbsttest 19/0;
+kein Versionsbump (`1.40.0+83` bleibt), `id_baseline.json` unverändert. #149,
+#153 und #151 sind damit entsperrt.
+
+## 1. Offene Tickets (verifiziert über GitHub am 17.12.2026; offene Issues: #103, #149, #150, #151, #152, #153, #154, #155, #59; geschlossen: #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -46,7 +56,7 @@ angelegt und in #103 als Abschnitt „Arbeitspakete (Stand 17.12.2026)“ verlin
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme – **am 16.12.2026 entschieden und umgesetzt**: keine zweite Frauenstimme, sondern lizenzsaubere Männerstimme Piper `fr_FR-upmc` „pierre“ (CC BY-SA 4.0); 2194 Male-Dateien in `packs_fr` ersetzt/ergänzt, `male`-Referenzen in allen Kategorien, Validator-Policy `fr` = Default. Kein App-Code, kein App-Versionsbump; **Issue geschlossen**; **Pack-Release 17.12.2026**: `packs_fr` `91cf042` gepusht, `fr_a1` 1.9.0 (Release `a1-v1.9.0`, 110.749.193 Bytes) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) auf `main`, Validator 0 Fehler, Issue geschlossen; **Auslieferung**: seit 17.12.2026 im Release `el_a1` 1.9.0 (Ticket #141, `packs_el` `8173845`) |
 | #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) – **am 17.12.2026 geprüft**: Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“ gestrichen (Entscheid 17.12.2026); bleibt offen bis A1-Datenabschluss, Arbeitspakete = #148–#154 |
-| #148 | A1-Daten: Schema und Wertelisten für IPA und Tags festlegen (Voraussetzung; blockiert #149/#153/#151) – offen |
+| #148 | A1-Daten: Schema und Wertelisten für IPA und Tags festlegen (Voraussetzung; blockiert #149/#153/#151) – **erledigt 17.12.2026** (Commit `e4fb6b68` in `learn_A_language_packs`, Selbsttest 19/0, Validator 0 Fehler), Issue geschlossen |
 | #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen (0 von 311 Lemmata je Sprache) – offen |
 | #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – offen |
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – offen |
