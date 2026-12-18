@@ -146,7 +146,21 @@ Zuordnungsregeln. Selbsttest 51/0, Validator 213.805 Prüfungen / 0 Fehler /
 Die App liest die Tags noch nicht aus (Anzeige/Filter wären ein eigenes
 Ticket).
 
-## 1. Offene Tickets (verifiziert über GitHub am 18.12.2026; offene Issues: #103, #154, #155, #59; geschlossen: #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 18.12.2026 wurde #154 (A1-Grammatik der Muttersprachen) geprüft – Ist-Stand
+bestätigt (nur `packs_de` hat 7 Grammatikdateien `packs_de/grammar/grammar_de/grammar_de_a1/grammar_a1_de_<l2>.json`,
+Schema 2.0.0, 27–36 Blöcke, alle `draft`; die sieben anderen Packs: `git ls-files grammar`
+= 0, Manifest `contents` = `["language_dict","audio"]`). Entscheid: Zuschnitt mit `l1` =
+Muttersprache, Ablage `grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json`
+(passend zu `packs_*/tools/build_packs.dart:98`) → 49 neue Dateien. Arbeitspakete als
+Issues angelegt: #156 (en), #157 (el), #158 (fr), #159 (es), #160 (pt), #162 (it),
+#163 (ru) für die Daten und #161 für den App-Code (`GrammarManagerImpl.pathFor` ist
+auf `grammar_de` fest verdrahtet, `_nativeLang()` kennt nur `de`/`en`). Zwei belegte
+Lücken: der Validator prüft Grammatikdateien **nicht** (`grammar` nur als Topic-Wert
+und als Manifest-`allowedContents`), und Sätze mit `l1` ≠ de kann die App erst nach
+#161 laden. Kein App-Code, kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0
+bleiben), kein Commit in den Pack-Repos; #154 bleibt offen.
+
+## 1. Offene Tickets (verifiziert über GitHub am 18.12.2026; offene Issues: #103, #154, #155, #59, #156, #157, #158, #159, #160, #161, #162, #163; geschlossen: #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -162,7 +176,15 @@ Ticket).
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – **erledigt 17.12.2026**: `gender`/`plural_type` (81 Nomen), `conjugation_type` (30 Verben), `separation` nur `de`, alle 8 Packs (31 Dateien, 0 Löschungen), Validator `57e1236d`, Selbsttest 37/0, Validator 182.085/0/0, kein Versionsbump, Issue geschlossen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – **erledigt 17.12.2026**: vier optionale Listenfelder in allen 8 Packs (10 Verben, 10 Nomen, 20 Adjektive je Sprache), Validator `d8cbf933` (Selbsttest 47/0, 183.949 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – **erledigt 18.12.2026**: `tags` bei allen 2.488 Lemmata (311 je Sprache), Commits `9ae6fc9`/`e33dc7d`/`bc003fd`/`6bf406a`/`93cb034`/`908208d`/`3b6bcc1`/`aac2305` (de/en/el/es/fr/it/pt/ru), Validator `da53728a` (`tags` Pflicht + `_checkCrossLanguageTags`, Selbsttest 51/0, 213.805 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
-| #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – offen |
+| #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – **am 18.12.2026 geprüft**: offen, Ist-Stand unverändert (nur `packs_de` hat 7 Grammatikdateien, 27–36 Blöcke, alle `draft`); Zuschnitt `l1` = Muttersprache entschieden, Ablage `grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` → 49 Dateien; Arbeitspakete #156–#160, #162, #163 (Daten) und #161 (App-Code); Validator prüft Grammatik nicht, App lädt nur `grammar_de`; Befund als Kommentar im Issue |
+| #156 | A1-Grammatik Muttersprache en: 7 Dateien `grammar_a1_en_<l2>.json` in `learn_A_language_packs_en` – offen (Arbeitspaket zu #154) |
+| #157 | A1-Grammatik Muttersprache el: 7 Dateien `grammar_a1_el_<l2>.json` in `learn_A_language_packs_el` – offen (Arbeitspaket zu #154) |
+| #158 | A1-Grammatik Muttersprache fr: 7 Dateien `grammar_a1_fr_<l2>.json` in `learn_A_language_packs_fr` – offen (Arbeitspaket zu #154) |
+| #159 | A1-Grammatik Muttersprache es: 7 Dateien `grammar_a1_es_<l2>.json` in `learn_A_language_packs_es` – offen (Arbeitspaket zu #154) |
+| #160 | A1-Grammatik Muttersprache pt: 7 Dateien `grammar_a1_pt_<l2>.json` in `learn_A_language_packs_pt` – offen (Arbeitspaket zu #154) |
+| #161 | App-Code: Grammatik für Muttersprachen ≠ de laden (`GrammarManagerImpl.pathFor`, `_nativeLang`/`mLang`, Session-Snapshot `l1`, Tests) – offen (Folge aus #154) |
+| #162 | A1-Grammatik Muttersprache it: 7 Dateien `grammar_a1_it_<l2>.json` in `learn_A_language_packs_it` – offen (Arbeitspaket zu #154) |
+| #163 | A1-Grammatik Muttersprache ru: 7 Dateien `grammar_a1_ru_<l2>.json` in `learn_A_language_packs_ru` – offen (Arbeitspaket zu #154) |
 | #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – offen |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 

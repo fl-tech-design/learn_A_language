@@ -167,6 +167,23 @@ Selbsttest 51/0, Validator 213.805 Prüfungen / 0 Fehler / 0 Warnungen. Regeln u
 Verteilung in `learn_A_language_packs/README.md` („Tags (Ticket #153)“). Kein
 App-Code, kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0 bleiben),
 `tools/id_baseline.json` unverändert; App liest die Tags noch nicht aus.
+**Am 18.12.2026 (Ticket #154 geprüft, offen):** Ist-Stand bestätigt – nur
+`packs_de/grammar/grammar_de/grammar_de_a1/` hat Grammatikdateien (7 Dateien,
+`l1: de`, Schema 2.0.0, 27–36 Blöcke, alle `content_status`/`review.status` =
+`draft`, `reviewed_by: null`); `packs_en/el/es/fr/it/pt/ru`: `git ls-files
+grammar` = 0, Manifest `contents` = `["language_dict","audio"]`. Entscheid:
+Zuschnitt `l1` = Muttersprache, Ablage
+`grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` (passend zu
+`packs_*/tools/build_packs.dart:98`) → 49 neue Dateien. Neue Arbeitspakete:
+#156 (en), #157 (el), #158 (fr), #159 (es), #160 (pt), #162 (it), #163 (ru) für
+die Daten, #161 für den App-Code (`GrammarManagerImpl.pathFor` fest auf
+`grammar_de`, `_nativeLang()` nur `de`/`en`, `ui_languages` ungenutzt). Belegte
+Lücken: der Validator (`learn_A_language_packs/tools/validate_packs.dart`)
+prüft Grammatikdateien nicht (`grammar` nur als Topic-Wert Z. 109 und als
+Manifest-`allowedContents` Z. 1651); Sätze mit `l1` ≠ de sind erst nach #161
+ladbar. Kein App-Code, kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0
+bleiben), kein Commit/Push; Befund als Kommentar in #154. Belege:
+`KNOWN_ISSUES.md` Abschnitt 1.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?
