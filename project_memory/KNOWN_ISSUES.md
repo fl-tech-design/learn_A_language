@@ -1,6 +1,9 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 18.12.2026 (Ticket #153 am 18.12.2026 abgeschlossen – `tags`
+Stand: 18.12.2026 (Ticket #156 am 18.12.2026 abgeschlossen – A1-Grammatik
+Muttersprache en: 7 Dateien `grammar/grammar_en/grammar_en_a1/grammar_a1_en_<l2>.json`
+in `learn_A_language_packs_en` (Commit `71f5c6b`, +15524 Zeilen), Schema 2.0.0
+wie `packs_de`, 236 Blöcke, kein Versionsbump, Issue geschlossen; davor Ticket #153 am 18.12.2026 abgeschlossen – `tags`
 (`topic`/`freq`/`sublevel`) bei allen 2.488 Lemmata der acht Packs, Validator
 `tags` Pflicht + `_checkCrossLanguageTags` (`da53728a`), kein Versionsbump,
 Issue geschlossen; davor Ticket #152 am 17.12.2026 abgeschlossen – vier optionale
@@ -160,7 +163,33 @@ und als Manifest-`allowedContents`), und Sätze mit `l1` ≠ de kann die App ers
 #161 laden. Kein App-Code, kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0
 bleiben), kein Commit in den Pack-Repos; #154 bleibt offen.
 
-## 1. Offene Tickets (verifiziert über GitHub am 18.12.2026; offene Issues: #103, #154, #155, #59, #156, #157, #158, #159, #160, #161, #162, #163; geschlossen: #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 18.12.2026 wurde #156 (A1-Grammatik Muttersprache en) abgeschlossen – Belege
+im Issue. `learn_A_language_packs_en` Commit `71f5c6b` (7 Dateien,
++15524 Zeilen, nur `grammar/grammar_en/grammar_en_a1/`):
+`grammar_a1_en_{de,el,es,fr,it,pt,ru}.json`, 236 Blöcke (33/29/34/34/35/35/36),
+IDs `gr_a1_<l2>_<bereich>_<nnn>` und alle Originaltexte unverändert. Aufbau wie
+`packs_de/grammar/grammar_de/grammar_de_a1/grammar_a1_de_en.json` (Schema 2.0.0,
+13 Blockfelder, `level`/`order` in 10er-Schritten, `title`/`summary`/
+`explanation`/`contrast` als `{en:…}`, `pitfall {wrong, correct, why}`,
+`quick_check {task, solution, accepted}`, `tags`), `content_version 0.1.0`,
+`l1_variant en-GB`, `ui_languages ["en"]`, `content_status`/`review.status` =
+`draft`, `reviewed_by: null`. Die 236 Tabellen der Ausgangsdateien stehen als
+Textzeilen am Ende der `explanation` (das App-Modell kennt kein Tabellenfeld,
+`lib/models/grammar_models.dart`). Kategorien je Datei nach de-Muster, nur
+belegte: en_de 10 (inkl. `sein_haben_werden`, `modal_verbs`), en_el 10 (inkl.
+`imai_exo`), en_es 9 (`ser_estar_hay`, `gustar_verbs`), en_fr 10
+(`etre_avoir`), en_it 9 (`essere_avere`), en_pt 9 (`ser_estar`), en_ru 11
+(`cases`, `verb_aspect`). `contrast`, `pitfall.wrong`/`correct`,
+`quick_check.solution`/`accepted` und `tags` waren in den Ausgangsdateien nicht
+enthalten und wurden neu formuliert (Status bleibt `draft`). Geprüft per Skript
+gegen das de-Schema und die App-Modelle: 0 Abweichungen; keine leere Kategorie,
+IDs eindeutig. Keine Änderung an `language_dict/`, `audio/`, `manifest/`,
+`tools/`, `README.md`, `packVersion`; kein Versionsbump (App `1.40.0+83`, Packs
+1.9.0/1.8.0 bleiben); Issue geschlossen. Der Validator
+(`learn_A_language_packs/tools/validate_packs.dart`) prüft Grammatikdateien
+weiterhin nicht. Offen bleibt #161 (Laden/Anzeige für L1 ≠ de).
+
+## 1. Offene Tickets (verifiziert über GitHub am 18.12.2026; offene Issues: #103, #154, #155, #59, #157, #158, #159, #160, #161, #162, #163; geschlossen: #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -176,8 +205,8 @@ bleiben), kein Commit in den Pack-Repos; #154 bleibt offen.
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – **erledigt 17.12.2026**: `gender`/`plural_type` (81 Nomen), `conjugation_type` (30 Verben), `separation` nur `de`, alle 8 Packs (31 Dateien, 0 Löschungen), Validator `57e1236d`, Selbsttest 37/0, Validator 182.085/0/0, kein Versionsbump, Issue geschlossen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – **erledigt 17.12.2026**: vier optionale Listenfelder in allen 8 Packs (10 Verben, 10 Nomen, 20 Adjektive je Sprache), Validator `d8cbf933` (Selbsttest 47/0, 183.949 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – **erledigt 18.12.2026**: `tags` bei allen 2.488 Lemmata (311 je Sprache), Commits `9ae6fc9`/`e33dc7d`/`bc003fd`/`6bf406a`/`93cb034`/`908208d`/`3b6bcc1`/`aac2305` (de/en/el/es/fr/it/pt/ru), Validator `da53728a` (`tags` Pflicht + `_checkCrossLanguageTags`, Selbsttest 51/0, 213.805 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
-| #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – **am 18.12.2026 geprüft**: offen, Ist-Stand unverändert (nur `packs_de` hat 7 Grammatikdateien, 27–36 Blöcke, alle `draft`); Zuschnitt `l1` = Muttersprache entschieden, Ablage `grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` → 49 Dateien; Arbeitspakete #156–#160, #162, #163 (Daten) und #161 (App-Code); Validator prüft Grammatik nicht, App lädt nur `grammar_de`; Befund als Kommentar im Issue |
-| #156 | A1-Grammatik Muttersprache en: 7 Dateien `grammar_a1_en_<l2>.json` in `learn_A_language_packs_en` – offen (Arbeitspaket zu #154) |
+| #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – **am 18.12.2026 geprüft**: offen, Ist-Stand unverändert (nur `packs_de` hat 7 Grammatikdateien, 27–36 Blöcke, alle `draft`); Zuschnitt `l1` = Muttersprache entschieden, Ablage `grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` → 49 Dateien; Arbeitspakete #156–#160, #162, #163 (Daten) und #161 (App-Code); #156 (en) am 18.12.2026 erledigt (Commit `71f5c6b` in `learn_A_language_packs_en`); Validator prüft Grammatik nicht, App lädt nur `grammar_de`; Befund als Kommentar im Issue |
+| #156 | A1-Grammatik Muttersprache en: 7 Dateien `grammar_a1_en_<l2>.json` in `learn_A_language_packs_en` – **erledigt 18.12.2026** (Commit `71f5c6b`, 7 Dateien, 236 Blöcke, Schema 2.0.0 wie `packs_de`, Ablage `grammar/grammar_en/grammar_en_a1/`, kein Versionsbump, Issue geschlossen) |
 | #157 | A1-Grammatik Muttersprache el: 7 Dateien `grammar_a1_el_<l2>.json` in `learn_A_language_packs_el` – offen (Arbeitspaket zu #154) |
 | #158 | A1-Grammatik Muttersprache fr: 7 Dateien `grammar_a1_fr_<l2>.json` in `learn_A_language_packs_fr` – offen (Arbeitspaket zu #154) |
 | #159 | A1-Grammatik Muttersprache es: 7 Dateien `grammar_a1_es_<l2>.json` in `learn_A_language_packs_es` – offen (Arbeitspaket zu #154) |

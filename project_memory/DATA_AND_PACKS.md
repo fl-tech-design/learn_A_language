@@ -211,11 +211,17 @@ Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit tiny-voca-gr `M`
 (119.541.484 Bytes). Damit steckt auch die Korrektur aus #139
 (`past.examples[5]`) erstmals in einem Pack-Release.
 
-**Grammatikdaten (Schema 2.0.0, Ticket #145):** Dateien liegen nur im
-`de`-Pack unter `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json`
+**Grammatikdaten (Schema 2.0.0, Ticket #145):** Dateien liegen bis 17.12.2026
+nur im `de`-Pack unter `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json`
 (A1: `de→en/es/fr/it/pt/ru/el`); `examples` enthalten `l1`/`l2`/`hint`, `hint`
 und alle Erklärtexte sind nach UI-Sprache keyed (`ui_languages`), nur
-`grammar_a1_de_en.json` hat `["de","en"]`. Die App lädt
+`grammar_a1_de_en.json` hat `["de","en"]`. Seit 18.12.2026 hat auch
+`learn_A_language_packs_en` Grammatik (Ticket #156, Commit `71f5c6b`):
+`grammar/grammar_en/grammar_en_a1/grammar_a1_en_<l2>.json` (7 Dateien, 236
+Blöcke, `l1 = en`, `ui_languages ["en"]`, `content_status`/`review.status` =
+`draft`); das Pack steht weiter auf 1.8.0 mit Manifest-`contents`
+`["language_dict","audio"]` – die Grammatik ist committet, aber nicht im
+Manifest und nicht in einem Release. Die App lädt
 `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json` über
 `GrammarManagerImpl.pathFor(level, language)` (`grammar_manager.dart`), wobei
 `language` = `NavigationState.activeLangCode` (Kurssprache) und `level` das

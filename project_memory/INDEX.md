@@ -2,7 +2,16 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 18.12.2026 (Ticket #153 abgeschlossen – Tags
+**Stand dieser Doku:** 18.12.2026 (Ticket #156 abgeschlossen – A1-Grammatik
+Muttersprache en in `learn_A_language_packs_en` (Commit `71f5c6b`): 7 Dateien
+`grammar/grammar_en/grammar_en_a1/grammar_a1_en_{de,el,es,fr,it,pt,ru}.json`,
+236 Blöcke, Schema 2.0.0 wie `packs_de` (13 Blockfelder, `{en:…}`-Texte,
+`pitfall {wrong, correct, why}`, `quick_check {task, solution, accepted}`,
+`tags`), Tabellen als Text am Ende der `explanation`, Kategorien je Datei nach
+de-Muster (9–11 belegte), `content_version 0.1.0`, `l1_variant en-GB`,
+`ui_languages ["en"]`, `draft`, kein Versionsbump (App `1.40.0+83`, Packs
+1.9.0/1.8.0 bleiben), Issue geschlossen; Anzeige für L1 ≠ de bleibt #161.
+Davor Ticket #153 abgeschlossen – Tags
 `topic`/`freq`/`sublevel` für alle 2.488 Lemmata der acht Packs (311 je Sprache),
 Validator `tags` als Pflichtfeld plus sprachübergreifende Tag-Gleichheit
 (`_checkCrossLanguageTags`), README-Abschnitt „Tags (Ticket #153)“, kein
