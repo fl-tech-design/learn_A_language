@@ -481,7 +481,10 @@ void main() {
       // Neue Asset-Wörter werden ergänzt.
       expect(saved.vocabByLang['en']!.containsKey('to_go_present_1'), isTrue);
       expect(saved.vocabByLang['en']!.length, 6);
-      expect(userMgr.saveCount, 1);
+      // Ticket #167: zwei Schreibvorgänge sind hier korrekt – einer für die
+      // fehlenden Wörter (insertVocabEntries) und einer für das geleerte
+      // `language`-Altfeld. Der Antwort-Pfad schreibt dagegen nur eine Zeile.
+      expect(userMgr.saveCount, 2);
     });
 
     test('leert language auch, wenn vocab bereits vollständig ist', () async {

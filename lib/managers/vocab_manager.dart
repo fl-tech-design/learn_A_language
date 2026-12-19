@@ -331,10 +331,10 @@ class VocabManagerImpl implements VocabManager {
     // das frühere early-exit bei vollem vocab). Je Zielsprache getrennt.
     final langVocab = Map<String, VocabEntry>.from(
         ud.vocabByLang[langCode] ?? const <String, VocabEntry>{});
-    var changed = false;
+    final newEntries = <VocabEntry>[];
     for (final tw in targetWords) {
       if (langVocab.containsKey(tw.key)) continue;
-      langVocab[tw.key] = VocabEntry(
+      final entry = VocabEntry(
         key: tw.key,
         word: tw.translation,
         translation: nativeWords[tw.key] ?? tw.translation,
@@ -344,20 +344,26 @@ class VocabManagerImpl implements VocabManager {
         plural: tw.plural,
         note: tw.note,
       );
-      changed = true;
+      langVocab[tw.key] = entry;
+      newEntries.add(entry);
+    }
+
+    // Ticket #167: nur die NEUEN Wörter einfügen (eine Aktion je fehlendem
+    // Wort); vorhandene Zeilen inkl. Fortschritt bleiben unberührt.
+    if (newEntries.isNotEmpty) {
+      await _userManager.insertVocabEntries(username, langCode, newEntries);
     }
 
     // Eingebettetes language-Feld einmalig leeren, damit künftig IMMER die
     // aktuellen Asset-Dicts als Quelle dienen (bisher übernahm es login).
-    final clearLanguage = ud.language.isNotEmpty;
-    if (changed || clearLanguage) {
-      final vocabByLang =
-          Map<String, Map<String, VocabEntry>>.from(ud.vocabByLang)
-            ..[langCode] = langVocab;
-      await _saveSafe(username, ud.copyWith(
-        vocabByLang: vocabByLang,
-        language: clearLanguage ? const {} : ud.language,
-      ));
+    //
+    // Wichtig: dafür den FRISCHEN Stand laden – ein Zurückschreiben von [ud]
+    // würde die eben eingefügten Wörter als „nicht mehr vorhanden" löschen.
+    if (ud.language.isNotEmpty) {
+      final fresh = await _loadSafe(username);
+      if (fresh != null) {
+        await _saveSafe(username, fresh.copyWith(language: const {}));
+      }
     }
   }
 

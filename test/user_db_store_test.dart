@@ -152,4 +152,89 @@ void main() {
   test('integrity_check meldet ok', () async {
     expect(await db.integrityOk(), isTrue);
   });
+
+  // ── Punktuelle Updates (Ticket #167, AC 1) ────────────────────
+  test('updateVocabEntry ändert genau eine Zeile', () async {
+    await store.save('alice', sample());
+    final before = await db.select(db.vocabEntries).get();
+    before.sort((a, b) => a.wordKey.compareTo(b.wordKey));
+
+    expect(
+      await store.updateVocabEntry('alice', 'de', 'water',
+          level: 6, status: 'seen', reviewDue: '2026-12-31'),
+      isTrue,
+    );
+
+    final after = await db.select(db.vocabEntries).get();
+    after.sort((a, b) => a.wordKey.compareTo(b.wordKey));
+    final changed = <String>[
+      for (var i = 0; i < before.length; i++)
+        if (before[i].level != after[i].level ||
+            before[i].status != after[i].status ||
+            before[i].reviewDue != after[i].reviewDue)
+          before[i].wordKey,
+    ];
+    expect(changed, ['water'], reason: 'nur das beantwortete Wort geändert');
+  });
+
+  test('updateVocabEntry meldet false für unbekannte Wörter', () async {
+    await store.save('alice', sample());
+    expect(
+      await store.updateVocabEntry('alice', 'de', 'gibt_es_nicht',
+          level: 1, status: 'seen'),
+      isFalse,
+    );
+  });
+
+  test('Antwort + Streak + Rekord parallel: alle drei landen in der DB',
+      () async {
+    await store.save('alice', sample());
+
+    await Future.wait([
+      store.updateVocabEntry('alice', 'de', 'water',
+          level: 4, status: 'seen', reviewDue: '2026-12-30'),
+      store.updateDayStreak('alice',
+          const DayStreak(current: 5, longest: 9, lastDate: '2026-12-19')),
+      store.updateBestTime('alice', 'crossword', 'A1', 99),
+      store.updateHighscore('alice', 77),
+    ]);
+
+    final loaded = await store.load('alice');
+    expect(loaded!.vocabByLang['de']!['water']!.level, 4);
+    expect(loaded.dayStreak!.current, 5);
+    expect(loaded.crosswordBestTimes['A1'], 99);
+    expect(loaded.gameHighscore, 77);
+    // Unbeteiligte Wörter bleiben unverändert.
+    expect(loaded.vocabByLang['de']!['to_be']!.level, 2);
+  });
+
+  test('insertVocabIfMissing überschreibt vorhandenen Fortschritt nicht',
+      () async {
+    await store.save('alice', sample());
+    // Fortschritt setzen, der nicht überschrieben werden darf.
+    await store.updateVocabEntry('alice', 'de', 'water',
+        level: 5, status: 'seen', reviewDue: '2026-12-28');
+
+    await store.insertVocabIfMissing('alice', 'de', [
+      VocabEntry(
+        key: 'water',
+        word: 'das Wasser',
+        translation: 'water',
+        examples: const [],
+        examplesNative: const [],
+      ),
+      VocabEntry(
+        key: 'bread',
+        word: 'das Brot',
+        translation: 'bread',
+        examples: const [],
+        examplesNative: const [],
+      ),
+    ]);
+
+    final loaded = await store.load('alice');
+    expect(loaded!.vocabByLang['de']!['water']!.level, 5,
+        reason: 'vorhandener Fortschritt bleibt');
+    expect(loaded.vocabByLang['de']!.containsKey('bread'), isTrue);
+  });
 }

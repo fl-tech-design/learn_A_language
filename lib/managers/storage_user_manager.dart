@@ -272,6 +272,106 @@ class StorageUserManager implements UserManager {
     await _json.saveUserdata(username, data);
   }
 
+  // ── Punktuelle Schreibpfade (Ticket #167, AC 1) ───────────────
+  //
+  // Im DB-Modus wird genau eine Zeile geschrieben. Im JSON-Notausgang werden
+  // dieselben Aufrufe über [UserManagerImpl] nachgebildet (dort Komplett-Write).
+
+  @override
+  Future<void> updateVocabEntry(
+    String username,
+    String langCode,
+    String wordKey, {
+    required int level,
+    required String status,
+    String? lastReviewed,
+    String? reviewDue,
+  }) async {
+    final store = _store;
+    if (_mode == StorageMode.db && store != null) {
+      try {
+        final updated = await store.updateVocabEntry(
+          username,
+          langCode,
+          wordKey,
+          level: level,
+          status: status,
+          lastReviewed: lastReviewed,
+          reviewDue: reviewDue,
+        );
+        if (!updated) {
+          // Wort ist in der DB nicht vorhanden (z. B. Kurs noch nicht
+          // importiert) – nicht stillschweigend verschlucken.
+          log('storage: Wort $wordKey/$langCode fehlt in der DB');
+          StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
+        }
+      } catch (e) {
+        StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
+        throw PersistenceException('db:$username', e);
+      }
+      return;
+    }
+    return _json.updateVocabEntry(username, langCode, wordKey,
+        level: level,
+        status: status,
+        lastReviewed: lastReviewed,
+        reviewDue: reviewDue);
+  }
+
+  @override
+  Future<void> updateDayStreak(String username, DayStreak streak) async {
+    final store = _store;
+    if (_mode == StorageMode.db && store != null) {
+      try {
+        await store.updateDayStreak(username, streak);
+      } catch (e) {
+        StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
+        throw PersistenceException('db:$username', e);
+      }
+      return;
+    }
+    return _json.updateDayStreak(username, streak);
+  }
+
+  @override
+  Future<void> updateGameRecord(
+      String username, GameRecordKind kind, String recordKey, int value) async {
+    final store = _store;
+    if (_mode == StorageMode.db && store != null) {
+      try {
+        switch (kind) {
+          case GameRecordKind.highscore:
+            await store.updateHighscore(username, value);
+          case GameRecordKind.crossword:
+            await store.updateBestTime(username, 'crossword', recordKey, value);
+          case GameRecordKind.fillIn:
+            await store.updateBestTime(username, 'fillIn', recordKey, value);
+        }
+      } catch (e) {
+        StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
+        throw PersistenceException('db:$username', e);
+      }
+      return;
+    }
+    return _json.updateGameRecord(username, kind, recordKey, value);
+  }
+
+  @override
+  Future<void> insertVocabEntries(
+      String username, String langCode, List<VocabEntry> entries) async {
+    final store = _store;
+    if (_mode == StorageMode.db && store != null) {
+      try {
+        await store.insertVocabIfMissing(username, langCode, entries);
+      } catch (e) {
+        StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
+        throw PersistenceException('db:$username', e);
+      }
+      return;
+    }
+    return _json.insertVocabEntries(username, langCode, entries);
+  }
+
   @override
   Future<void> addNewUserToList(String username) =>
       _json.addNewUserToList(username);

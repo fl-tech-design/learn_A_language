@@ -356,6 +356,102 @@ class FakeUserManager implements UserManager {
 
   UserData? getUser(String username) => _users[username];
 
+  // ── Punktuelle Schreibpfade (Ticket #167) ────────────────────
+  //
+  // Semantik wie [UserManagerImpl]: der Fake hält alles im Speicher, die
+  // Aufrufer verhalten sich aber identisch zu den echten Implementierungen.
+
+  void _guardSave(String username) {
+    saveCount++;
+    if (failSaveUsers.contains(username)) {
+      throw PersistenceException('data_app/files_user/data_$username.json',
+          StateError('simulierter Schreibfehler'));
+    }
+  }
+
+  void _store(String username, UserData data) {
+    _users[username] = data;
+    _lastSaved = data;
+  }
+
+  @override
+  Future<void> updateVocabEntry(
+    String username,
+    String langCode,
+    String wordKey, {
+    required int level,
+    required String status,
+    String? lastReviewed,
+    String? reviewDue,
+  }) async {
+    final ud = _users[username];
+    final vocab = ud?.vocabByLang[langCode];
+    final entry = vocab?[wordKey];
+    if (ud == null || vocab == null || entry == null) return;
+    _guardSave(username);
+    final updated = Map<String, VocabEntry>.from(vocab)
+      ..[wordKey] = entry.copyWith(
+        level: level,
+        status: status,
+        lastReviewed: lastReviewed,
+        reviewDue: reviewDue,
+        clearLastReviewed: lastReviewed == null,
+        clearReviewDue: reviewDue == null,
+      );
+    _store(username,
+        ud.copyWith(vocabByLang: {...ud.vocabByLang, langCode: updated}));
+  }
+
+  @override
+  Future<void> updateDayStreak(String username, DayStreak streak) async {
+    final ud = _users[username];
+    if (ud == null) return;
+    _guardSave(username);
+    _store(username, ud.copyWith(dayStreak: streak));
+  }
+
+  @override
+  Future<void> updateGameRecord(
+      String username, GameRecordKind kind, String recordKey, int value) async {
+    final ud = _users[username];
+    if (ud == null) return;
+    _guardSave(username);
+    switch (kind) {
+      case GameRecordKind.highscore:
+        _store(username, ud.copyWith(gameHighscore: value));
+      case GameRecordKind.crossword:
+        _store(
+            username,
+            ud.copyWith(
+                crosswordBestTimes: {...ud.crosswordBestTimes, recordKey: value}));
+      case GameRecordKind.fillIn:
+        _store(
+            username,
+            ud.copyWith(
+                fillInBestTimes: {...ud.fillInBestTimes, recordKey: value}));
+    }
+  }
+
+  @override
+  Future<void> insertVocabEntries(
+      String username, String langCode, List<VocabEntry> entries) async {
+    if (entries.isEmpty) return;
+    final ud = _users[username];
+    if (ud == null) return;
+    final vocab =
+        Map<String, VocabEntry>.from(ud.vocabByLang[langCode] ?? const {});
+    var changed = false;
+    for (final entry in entries) {
+      if (vocab.containsKey(entry.key)) continue;
+      vocab[entry.key] = entry;
+      changed = true;
+    }
+    if (!changed) return;
+    _guardSave(username);
+    _store(username,
+        ud.copyWith(vocabByLang: {...ud.vocabByLang, langCode: vocab}));
+  }
+
   @override
   Future<String> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict) async {

@@ -7,6 +7,12 @@ import '../models/app_models.dart';
 import '../services/file_service.dart';
 import '../services/storage_error_bus.dart';
 
+/// Art eines Spielrekords (Ticket #167).
+///
+/// `crossword`/`fillIn` landen in `game_records`, `highscore` in der
+/// Benutzerzeile (`game_highscore`).
+enum GameRecordKind { crossword, fillIn, highscore }
+
 /// Pure user management logic — interface extracted from the former static
 /// UserManager class (point2, Commit A).
 abstract class UserManager {
@@ -32,6 +38,37 @@ abstract class UserManager {
   /// Blöcke dürfen NICHT verschachtelt werden: ein innerer Aufruf wartet auf
   /// den äusseren und blockiert die Warteschlange dauerhaft.
   Future<T> synchronized<T>(Future<T> Function() action);
+
+  // ── Punktuelle Schreibpfade (Ticket #167, AC 1) ───────────────
+  //
+  // Diese vier Methoden ersetzen im Antwort-Pfad `saveUserdata`: es wird nur
+  // der betroffene Datensatz geschrieben, nicht die gesamte Benutzerdatei.
+
+  /// Schreibt NUR den Fortschritt eines Wortes der Kurssprache [langCode].
+  ///
+  /// `lastReviewed`/`reviewDue` werden mitgeschrieben; `null` bedeutet: Feld
+  /// leeren (z. B. `review_due` bei „gelernt").
+  Future<void> updateVocabEntry(
+    String username,
+    String langCode,
+    String wordKey, {
+    required int level,
+    required String status,
+    String? lastReviewed,
+    String? reviewDue,
+  });
+
+  /// Schreibt NUR den Tagesstreak.
+  Future<void> updateDayStreak(String username, DayStreak streak);
+
+  /// Schreibt NUR einen Spielrekord (Bestzeit bzw. Highscore).
+  Future<void> updateGameRecord(
+      String username, GameRecordKind kind, String recordKey, int value);
+
+  /// Fügt Wörter hinzu, die noch nicht vorhanden sind; bestehende Einträge
+  /// (inkl. Fortschritt) bleiben unangetastet.
+  Future<void> insertVocabEntries(
+      String username, String langCode, List<VocabEntry> entries);
 }
 
 /// Concrete implementation backed by [FileService].
@@ -133,6 +170,86 @@ class UserManagerImpl implements UserManager {
     }
     await _fileService.saveJson(
         'data_app/files_user/data_$name.json', data.toJson());
+  }
+
+  // ── Punktuelle Schreibpfade (JSON-Notausgang, Ticket #167) ────
+  //
+  // Im JSON-Modus bleibt es technisch ein Komplett-Write; die API ist aber
+  // dieselbe wie im DB-Modus, damit alle Aufrufer identisch bleiben.
+
+  @override
+  Future<void> updateVocabEntry(
+    String username,
+    String langCode,
+    String wordKey, {
+    required int level,
+    required String status,
+    String? lastReviewed,
+    String? reviewDue,
+  }) async {
+    final ud = await loadUserdata(username);
+    if (ud == null) return;
+    final vocab = ud.vocabByLang[langCode];
+    final entry = vocab?[wordKey];
+    if (vocab == null || entry == null) return;
+
+    final updated = Map<String, VocabEntry>.from(vocab)
+      ..[wordKey] = entry.copyWith(
+        level: level,
+        status: status,
+        lastReviewed: lastReviewed,
+        reviewDue: reviewDue,
+        clearLastReviewed: lastReviewed == null,
+        clearReviewDue: reviewDue == null,
+      );
+    await saveUserdata(username,
+        ud.copyWith(vocabByLang: {...ud.vocabByLang, langCode: updated}));
+  }
+
+  @override
+  Future<void> updateDayStreak(String username, DayStreak streak) async {
+    final ud = await loadUserdata(username);
+    if (ud == null) return;
+    await saveUserdata(username, ud.copyWith(dayStreak: streak));
+  }
+
+  @override
+  Future<void> updateGameRecord(
+      String username, GameRecordKind kind, String recordKey, int value) async {
+    final ud = await loadUserdata(username);
+    if (ud == null) return;
+    switch (kind) {
+      case GameRecordKind.highscore:
+        await saveUserdata(username, ud.copyWith(gameHighscore: value));
+      case GameRecordKind.crossword:
+        final times = Map<String, int>.from(ud.crosswordBestTimes)
+          ..[recordKey] = value;
+        await saveUserdata(username, ud.copyWith(crosswordBestTimes: times));
+      case GameRecordKind.fillIn:
+        final times = Map<String, int>.from(ud.fillInBestTimes)
+          ..[recordKey] = value;
+        await saveUserdata(username, ud.copyWith(fillInBestTimes: times));
+    }
+  }
+
+  @override
+  Future<void> insertVocabEntries(
+      String username, String langCode, List<VocabEntry> entries) async {
+    if (entries.isEmpty) return;
+    final ud = await loadUserdata(username);
+    if (ud == null) return;
+
+    final vocab =
+        Map<String, VocabEntry>.from(ud.vocabByLang[langCode] ?? const {});
+    var changed = false;
+    for (final entry in entries) {
+      if (vocab.containsKey(entry.key)) continue;
+      vocab[entry.key] = entry;
+      changed = true;
+    }
+    if (!changed) return;
+    await saveUserdata(username,
+        ud.copyWith(vocabByLang: {...ud.vocabByLang, langCode: vocab}));
   }
 
   @override

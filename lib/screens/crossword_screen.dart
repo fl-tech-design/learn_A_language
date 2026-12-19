@@ -248,11 +248,10 @@ class _CrosswordScreenState extends State<CrosswordScreen> {
         final recordMs = ud.crosswordBestTimes[widget.difficulty] ?? 0;
         if (recordMs == 0 || elapsedMs < recordMs) {
           newRecord = true;
-          final times = Map<String, int>.from(ud.crosswordBestTimes);
-          times[widget.difficulty] = elapsedMs;
           try {
-            await um.saveUserdata(
-                uname, ud.copyWith(crosswordBestTimes: times));
+            // Ticket #167: nur diesen einen Bestzeit-Eintrag schreiben.
+            await um.updateGameRecord(
+                uname, GameRecordKind.crossword, widget.difficulty, elapsedMs);
             _bestTime = elapsedMs;
           } on PersistenceException catch (e) {
             developer.log(

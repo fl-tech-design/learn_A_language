@@ -238,10 +238,10 @@ class _FillInScreenState extends State<FillInScreen> {
           final recordMs = ud.fillInBestTimes[widget.difficulty] ?? 0;
           if (recordMs == 0 || elapsedMs < recordMs) {
             newRecord = true;
-            final times = Map<String, int>.from(ud.fillInBestTimes);
-            times[widget.difficulty] = elapsedMs;
             try {
-              await um.saveUserdata(uname, ud.copyWith(fillInBestTimes: times));
+              // Ticket #167: nur diesen einen Bestzeit-Eintrag schreiben.
+              await um.updateGameRecord(
+                  uname, GameRecordKind.fillIn, widget.difficulty, elapsedMs);
               _bestTime = elapsedMs;
             } on PersistenceException catch (e) {
               developer.log(

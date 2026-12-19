@@ -50,8 +50,11 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   (`synchronized`) bleibt die des JSON-Managers, es gibt weiterhin genau EINE
   Serialisierung. Datenbank: `lib/services/app_database.dart` (Drift,
   `schemaVersion: 1`, WAL), Zugriffsschicht `lib/services/user_db_store.dart`
-  (liest/schreibt 1:1 `UserData`, Delta-Upsert je Wort, `diff()` für den
-  Abgleich). Jeder DB-Fehler führt zum Rückfall auf JSON.
+  (liest/schreibt 1:1 `UserData`, Delta-Upsert beim vollständigen Speichern,
+  **punktuelle Zeilen-Updates** `updateVocabEntry`/`updateDayStreak`/
+  `updateHighscore`/`updateBestTime` für den Antwort-, Streak- und
+  Rekord-Pfad, `diff()` für den Abgleich). Jeder DB-Fehler führt zum Rückfall
+  auf JSON.
 - `PackManager` (`lib/services/pack_manager.dart`): Manifeste, Installation,
   Deinstallation, Recovery – Details in `DATA_AND_PACKS.md`. Vor jeder
   Manifest-Abfrage prüft der `NetworkStatus` (`lib/services/network_status.dart`,

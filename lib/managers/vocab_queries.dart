@@ -426,14 +426,15 @@ class VocabQueriesImpl implements VocabQueries {
       final newLongest = max<int>(streak.longest, newCurrent);
 
       try {
-        await _userManager.saveUserdata(
+        // Ticket #167: nur den Tagesstreak schreiben (eine Zeile statt
+        // Komplett-Write der gesamten Benutzerdaten).
+        await _userManager.updateDayStreak(
             username,
-            ud.copyWith(
-                dayStreak: DayStreak(
+            DayStreak(
               current: newCurrent,
               longest: newLongest,
               lastDate: todayStr,
-            )));
+            ));
       } on PersistenceException catch (e) {
         developer.log(
             'updateDayStreak: Speichern für $username fehlgeschlagen ($e)');
@@ -505,14 +506,17 @@ class VocabQueriesImpl implements VocabQueries {
         clearReviewDue: VocabManager.isMastered(newLevel),
       );
 
-      final newVocab = Map<String, VocabEntry>.from(vocab);
-      newVocab[wordKey] = updated;
-      final vocabByLang =
-          Map<String, Map<String, VocabEntry>>.from(ud.vocabByLang)
-            ..[langCode] = newVocab;
       try {
-        await _userManager.saveUserdata(
-            username, ud.copyWith(vocabByLang: vocabByLang));
+        // Ticket #167 (AC 1): nur den Eintrag dieses Wortes schreiben.
+        await _userManager.updateVocabEntry(
+          username,
+          langCode,
+          wordKey,
+          level: updated.level,
+          status: updated.status,
+          lastReviewed: updated.lastReviewed,
+          reviewDue: updated.reviewDue,
+        );
       } on PersistenceException catch (e) {
         developer.log('checkWordAnswer: Fortschritt nicht gespeichert ($e)');
         StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
@@ -549,14 +553,17 @@ class VocabQueriesImpl implements VocabQueries {
         reviewDue: fmt(now.add(const Duration(days: 1))),
       );
 
-      final newVocab = Map<String, VocabEntry>.from(vocab);
-      newVocab[wordKey] = updated;
-      final vocabByLang =
-          Map<String, Map<String, VocabEntry>>.from(ud.vocabByLang)
-            ..[langCode] = newVocab;
       try {
-        await _userManager.saveUserdata(
-            username, ud.copyWith(vocabByLang: vocabByLang));
+        // Ticket #167 (AC 1): nur den Eintrag dieses Wortes schreiben.
+        await _userManager.updateVocabEntry(
+          username,
+          langCode,
+          wordKey,
+          level: updated.level,
+          status: updated.status,
+          lastReviewed: updated.lastReviewed,
+          reviewDue: updated.reviewDue,
+        );
       } on PersistenceException catch (e) {
         developer.log('checkWordAnswer: Fortschritt nicht gespeichert ($e)');
         StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);

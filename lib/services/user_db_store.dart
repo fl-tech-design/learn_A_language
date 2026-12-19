@@ -242,6 +242,71 @@ class UserDbStore {
   bool _sameEntry(VocabRow row, VocabEntry entry) =>
       deepEquals(_entryJson(row), entry.toJson());
 
+  // ── Punktuelle Updates (Ticket #167, AC 1) ────────────────────
+  //
+  // Eine Antwort/ein Streak/ein Rekord schreibt genau eine Zeile – unabhängig
+  // davon, wie viele Sprachen und Wörter der Benutzer hat.
+
+  /// Aktualisiert NUR den Fortschritt eines Wortes.
+  ///
+  /// Rückgabe `false`, wenn das Wort (noch) nicht in der Datenbank steht –
+  /// der Aufrufer kann dann `save` als Rückfall nutzen.
+  Future<bool> updateVocabEntry(
+    String uName,
+    String lang,
+    String wordKey, {
+    required int level,
+    required String status,
+    String? lastReviewed,
+    String? reviewDue,
+  }) async {
+    final rows = await (db.update(db.vocabEntries)
+          ..where((t) =>
+              t.uName.equals(uName) &
+              t.lang.equals(lang) &
+              t.wordKey.equals(wordKey)))
+        .write(VocabEntriesCompanion(
+      level: Value(level),
+      status: Value(status),
+      lastReviewed: Value(lastReviewed),
+      reviewDue: Value(reviewDue),
+    ));
+    return rows > 0;
+  }
+
+  /// Aktualisiert NUR den Tagesstreak.
+  Future<void> updateDayStreak(String uName, DayStreak streak) =>
+      (db.update(db.users)..where((t) => t.uName.equals(uName))).write(
+        UsersCompanion(
+          dayStreakCurrent: Value(streak.current),
+          dayStreakLongest: Value(streak.longest),
+          dayStreakLastDate: Value(streak.lastDate),
+        ),
+      );
+
+  /// Aktualisiert NUR den Highscore.
+  Future<void> updateHighscore(String uName, int value) =>
+      (db.update(db.users)..where((t) => t.uName.equals(uName)))
+          .write(UsersCompanion(gameHighscore: Value(value)));
+
+  /// Schreibt NUR einen Bestzeit-Eintrag ([game] = `crossword`/`fillIn`).
+  Future<void> updateBestTime(
+          String uName, String game, String recordKey, int value) =>
+      db.into(db.gameRecords).insertOnConflictUpdate(GameRecordsCompanion.insert(
+          uName: uName, game: game, recordKey: recordKey, value: value));
+
+  /// Fügt fehlende Wörter hinzu; vorhandene Zeilen bleiben unverändert
+  /// (der Fortschritt wird nie überschrieben).
+  Future<void> insertVocabIfMissing(
+      String uName, String lang, List<VocabEntry> entries) async {
+    if (entries.isEmpty) return;
+    final companions = [
+      for (final entry in entries) _vocabCompanion(uName, lang, entry),
+    ];
+    await db.batch((b) => b.insertAll(db.vocabEntries, companions,
+        mode: InsertMode.insertOrIgnore));
+  }
+
   static String _vocabKey(String lang, String wordKey) =>
       '$lang\u0000$wordKey';
 

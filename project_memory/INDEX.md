@@ -2,6 +2,27 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 19.12.2026 (Ticket #167, Version `1.44.0+90`):** AC 1 erfüllt –
+**punktuelle Schreibpfade**. Neue Methoden im Interface `UserManager`
+(`updateVocabEntry`, `updateDayStreak`, `updateGameRecord(kind)`,
+`insertVocabEntries`); im DB-Modus schreiben sie genau eine Zeile
+(`user_db_store.dart`: `UPDATE … WHERE u_name/lang/word_key`,
+`updateDayStreak`, `updateHighscore`, `updateBestTime`,
+`insertVocabIfMissing` mit `InsertMode.insertOrIgnore`). Umgestellt:
+`vocab_queries.dart` (Antwort richtig/falsch, Tagesstreak),
+`crossword_screen.dart`, `fill_in_screen.dart`, `game_screen.dart`,
+`vocab_manager.dart` (`_initVocab` fügt nur fehlende Wörter ein und leert das
+`language`-Altfeld erst nach frischem Laden – sonst würden neue Wörter als
+„nicht mehr vorhanden" gelöscht). `UserManagerImpl` (JSON-Notausgang) bildet
+dieselben Aufrufe als Komplett-Write nach, damit alle Aufrufer identisch
+bleiben. **Effekt:** eine Antwort schreibt eine Zeile (~60 Byte) statt der
+gesamten Benutzerdaten (~155 KB je Kurssprache) – unabhängig von der Anzahl
+Kurssprachen. Tests: +4 (`test/user_db_store_test.dart` 11, u. a. „Antwort +
+Streak + Rekord parallel" = AC 4 und „nur eine Zeile geändert"),
+`flutter test` 565 grün, `flutter analyze` ohne Befund; READMEs auf
+`1.44.0+90`. Commit/Push/APK-Installation nur nach ausdrücklicher
+Nutzerfreigabe.
+
 **Am 19.12.2026 (Ticket #167, Version `1.43.1+89`):** Benutzerdaten-Ablage auf
 SQLite umgestellt. Neu: `lib/services/app_database.dart` (Drift/SQLite,
 `schemaVersion: 1`; Tabellen `users`, `vocab_entries`, `game_records`,

@@ -233,7 +233,9 @@ class _GameScreenState extends State<GameScreen> {
         final ud = await um.loadUserdata(uname);
         if (ud == null) return;
         try {
-          await um.saveUserdata(uname, ud.copyWith(gameHighscore: _highscore));
+          // Ticket #167: nur den Highscore schreiben.
+          await um.updateGameRecord(
+              uname, GameRecordKind.highscore, '', _highscore);
         } on PersistenceException catch (e) {
           developer
               .log('game_screen: Highscore für $uname nicht gespeichert ($e)');
