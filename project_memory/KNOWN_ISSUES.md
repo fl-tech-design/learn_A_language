@@ -208,7 +208,21 @@ kein Versionsbump (App `1.40.0+83`, `el_a1` 1.9.0), Issue geschlossen. Damit
 `grammar/grammar_a1_<l1>_<l2>.json` in den Arbeitsbäumen – dieser Pfad wird von
 `tools/build_packs.dart:98` nicht erfasst) und #161 (App-Code).
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59, #158, #159, #160, #161, #162, #163; geschlossen: #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 19.12.2026 wurde #158 (A1-Grammatik Muttersprache fr) abgeschlossen –
+`learn_A_language_packs_fr` Commit `c82c729` (gepusht): 7 Dateien
+`grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_{de,en,el,es,it,pt,ru}.json`,
+180 Blöcke (25–30 je Datei), 518 Beispiele. Die Entwürfe waren bereits
+schema-nah, lagen aber flach unter `grammar/grammar_a1_fr_<l2>.json`; geändert
+wurden nur Ablage, `ui_languages` (`["fr","<l2>"]` → `["fr"]`), `content_version`
+(`0.3.0` → `0.1.0`), `l1_variant` (`fr-CH` → `fr-FR`) und die Feldreihenfolge.
+Textmaps behalten `fr` + Zielsprache (verlustfrei), `prerequisites`/`exam_focus`
+bleiben (App-Modell kennt beide), Kategorien 11–12 wie im Entwurf. Prüfskript:
+0 Fehler. Keine Änderung an `language_dict/`, `audio/`, `manifest/`, `tools/`,
+`README.md`, `packVersion`; kein Versionsbump (App `1.40.0+83`, `fr_a1` 1.9.0),
+Issue geschlossen. Damit 28/49 Dateien aus #154; offen: #159 es, #160 pt,
+#162 it, #163 ru (Entwürfe liegen dort noch flach und unversioniert) und #161.
+
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59, #159, #160, #161, #162, #163; geschlossen: #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|

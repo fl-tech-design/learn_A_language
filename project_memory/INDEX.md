@@ -2,7 +2,16 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 19.12.2026 (Ticket #157 abgeschlossen – A1-Grammatik
+**Stand dieser Doku:** 19.12.2026 (Ticket #158 abgeschlossen – A1-Grammatik
+Muttersprache fr in `learn_A_language_packs_fr` (Commit `c82c729`, gepusht): 7 Dateien
+`grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_{de,en,el,es,it,pt,ru}.json`, 180 Blöcke
+(25–30 je Datei), 518 Beispiele, Schema 2.0.0, Kategorien 11–12 wie im Entwurf
+(inkl. `be_and_have`, `cases`, `ser_and_estar`), `content_version 0.1.0`,
+`ui_languages ["fr"]`, `l1_variant fr-FR`, `draft`; im Unterschied zu #157 nur Ablage
+und Metadaten geändert – Textmaps behalten `fr` + Zielsprache (verlustfrei),
+`prerequisites`/`exam_focus` bleiben (App-Modell kennt beide); damit 28/49 Dateien aus
+#154; kein Versionsbump (App `1.40.0+83`, `fr_a1` 1.9.0), Issue geschlossen;
+offen: #159 es, #160 pt, #162 it, #163 ru und #161). Davor am 19.12.2026 Ticket #157 abgeschlossen – A1-Grammatik
 Muttersprache el in `learn_A_language_packs_el` (Commit `870f1a6`, gepusht): 7 Dateien
 `grammar/grammar_el/grammar_el_a1/grammar_a1_el_{de,en,es,fr,it,pt,ru}.json`, 252 Blöcke
 (36 je Datei), 756 Beispiele, Schema 2.0.0 wie `packs_en`, Kategorien nach de-Muster
@@ -220,6 +229,23 @@ Keine Änderung an `language_dict/`, `audio/`, `manifest/`, `tools/`, `README.md
 `packVersion`; kein Versionsbump (App `1.40.0+83`, `el_a1` 1.9.0 bleibt). Der
 Validator prüft Grammatikdateien weiterhin nicht. Damit 21/49 Dateien aus #154.
 Belege: `KNOWN_ISSUES.md` Abschnitt 1, `DATA_AND_PACKS.md` Abschnitt 5.
+**Am 19.12.2026 (Ticket #158):** A1-Grammatik mit **Muttersprache fr** in
+`learn_A_language_packs_fr` – Commit `c82c729` (gepusht): 7 Dateien
+`grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_{de,en,el,es,it,pt,ru}.json`,
+180 Blöcke (25–30 je Datei) und 518 Beispiele. Die Dateien lagen bereits
+schema-nah im Arbeitsbaum, aber flach unter `grammar/grammar_a1_fr_<l2>.json`
+(von `tools/build_packs.dart:98` nicht erfasst). Geändert wurden nur: Ablage
+verschoben, `ui_languages` `["fr","<l2>"]` → `["fr"]`, `content_version`
+`0.3.0` → `0.1.0`, `l1_variant` `fr-CH` → `fr-FR` vereinheitlicht,
+Top-Level-Feldreihenfolge wie Vorbild. Unverändert: Textmaps mit `fr` +
+Zielsprache (verlustfrei), `prerequisites`/`exam_focus` (App-Modell
+`GrammarBlock` kennt beide), Kategorien 11–12 aus dem Entwurf. Prüfskript:
+15 Top-Level-Felder, alle Pflicht-Blockfelder, keine unbekannten Felder,
+`order` eindeutig, keine leeren Kategorien, 0 Fehler. Keine Änderung an
+`language_dict/`, `audio/`, `manifest/`, `tools/`, `README.md`, `packVersion`;
+kein Versionsbump (App `1.40.0+83`, `fr_a1` 1.9.0 bleibt), Issue geschlossen.
+Damit 28/49 Dateien aus #154. Belege: `KNOWN_ISSUES.md` Abschnitt 1,
+`DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

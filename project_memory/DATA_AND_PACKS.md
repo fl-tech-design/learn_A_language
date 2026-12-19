@@ -227,7 +227,12 @@ Manifest und nicht in einem Release. Seit 19.12.2026 hat auch
 Blöcke, 756 Beispiele, `l1 = el`, Kategorien 9–11 nach de-Muster,
 `ui_languages ["el"]`, `content_version 0.1.0`, `content_status`/`review.status`
 = `draft`); `el_a1` bleibt 1.9.0 mit Manifest-`contents` ohne `grammar` – die
-Grammatik ist committet, aber nicht im Manifest und nicht in einem Release. Die App lädt
+Grammatik ist committet, aber nicht im Manifest und nicht in einem Release.
+Seit 19.12.2026 hat auch `learn_A_language_packs_fr` Grammatik (Ticket #158,
+Commit `c82c729`): `grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_<l2>.json`
+(7 Dateien, 180 Blöcke, 518 Beispiele, `l1 = fr`, Kategorien 11–12,
+`ui_languages ["fr"]`, `content_version 0.1.0`, `draft`); `fr_a1` bleibt 1.9.0
+mit Manifest-`contents` ohne `grammar`. Die App lädt
 `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json` über
 `GrammarManagerImpl.pathFor(level, language)` (`grammar_manager.dart`), wobei
 `language` = `NavigationState.activeLangCode` (Kurssprache) und `level` das
