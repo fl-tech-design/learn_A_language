@@ -328,8 +328,9 @@ identisch (0 Abweichungen). Auslösung bei Pack-Änderungen: reusable Workflow
 in den acht Sprach-Repos (Push auf `language_dict/**`, `audio/**`,
 `manifest/**`, kein Secret nötig). README-Abschnitt „Cross-language order and
 groups (Ticket #155)"; `tools/id_baseline.json` unverändert, kein Versionsbump
-(App `1.41.0+84`, Packs 1.10.0); Issue #155 noch offen (Kommentar/Schließen
-offen). Die Versionen der Sprachpakete dürfen weiterhin auseinanderlaufen – der
+(App `1.41.0+84`, Packs 1.10.0); Issue #155 am 19.12.2026 mit Befund-Kommentar
+geschlossen (Workflow-Lauf bei einer echten Datenänderung steht noch aus). Die
+Versionen der Sprachpakete dürfen weiterhin auseinanderlaufen – der
 Validator vergleicht sie nicht über Sprachen. Belege: `KNOWN_ISSUES.md`
 Abschnitt 1, `DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.

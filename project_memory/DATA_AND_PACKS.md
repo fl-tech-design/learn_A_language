@@ -229,7 +229,8 @@ workflow_call`), aufgerufen aus jedem Sprach-Repo über
 `.github/workflows/cross-language-validation.yml` bei Push auf
 `language_dict/**`, `audio/**`, `manifest/**` (kein Secret nötig).
 `tools/id_baseline.json` unverändert, kein Versionsbump (Packs 1.10.0, App
-`1.41.0+84`). Ticket #155 bleibt offen bis Issue-Kommentar/Schließen.
+`1.41.0+84`). Issue #155 am 19.12.2026 mit Befund-Kommentar geschlossen; der
+Workflow-Lauf bei einer echten Datenänderung in einem Pack-Repo steht noch aus.
 
 **Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
 `packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200

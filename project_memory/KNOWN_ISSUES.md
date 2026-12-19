@@ -261,7 +261,7 @@ Releasing“ ergänzt. Ab jetzt liefert der reguläre Update-Mechanismus die
 Grammatik mit aus (`packsWithUpdates()`, `_autoMaintainMotherTongue()`); ein
 zusätzlicher Button ist nicht nötig.
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59; geschlossen: #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #59; geschlossen: #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -286,7 +286,7 @@ zusätzlicher Button ist nicht nötig.
 | #161 | App-Code: Grammatik für Muttersprachen ≠ de laden (`GrammarManagerImpl.pathFor`, `_nativeLang`/`mLang`, Session-Snapshot `l1`, Tests) – offen (Folge aus #154) |
 | #162 | A1-Grammatik Muttersprache it: 7 Dateien `grammar_a1_it_<l2>.json` in `learn_A_language_packs_it` – offen (Arbeitspaket zu #154) |
 | #163 | A1-Grammatik Muttersprache ru: 7 Dateien `grammar_a1_ru_<l2>.json` in `learn_A_language_packs_ru` – offen (Arbeitspaket zu #154) |
-| #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – **am 19.12.2026 umgesetzt** (Validator-Checks `_checkCrossLanguageOrder`/`_checkCrossLanguageGroups`, Selbsttest 55/0, Workflow `validate-cross.yml` + 8 Aufruf-Dateien, 213.805 Prüfungen / 0 Fehler / 0 Warnungen, kein Versionsbump); Issue noch offen bis Kommentar/Schließen |
+| #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – **am 19.12.2026 umgesetzt** (Validator-Checks `_checkCrossLanguageOrder`/`_checkCrossLanguageGroups`, Selbsttest 55/0, Workflow `validate-cross.yml` + 8 Aufruf-Dateien, 213.805 Prüfungen / 0 Fehler / 0 Warnungen, kein Versionsbump); **Issue am 19.12.2026 mit Befund-Kommentar geschlossen** |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
 ### Ticket #155 am 19.12.2026 geprüft und umgesetzt – Reihenfolge/Gruppen + Auslösung
@@ -309,8 +309,10 @@ Fixtures `Ticket #155`), README-Abschnitt „Cross-language order and groups
 (`on: workflow_call`) und je
 `.github/workflows/cross-language-validation.yml` in `packs_de` … `packs_ru`
 (Push auf `language_dict/**`, `audio/**`, `manifest/**`, kein Secret/Token).
-`tools/id_baseline.json` unverändert. Issue #155 ist noch offen (Kommentar und
-Schließen stehen aus). Versionierung: keine – die Versionen der Sprachpakete
+`tools/id_baseline.json` unverändert. Issue #155 ist am 19.12.2026 mit
+Befund-Kommentar geschlossen; der Workflow-Lauf bei einer echten Datenänderung
+in einem Pack-Repo steht noch aus (der nächste Daten-Commit löst ihn aus).
+Versionierung: keine – die Versionen der Sprachpakete
 dürfen laut Entscheid auseinanderlaufen und werden vom Validator nicht über
 Sprachen verglichen.
 
