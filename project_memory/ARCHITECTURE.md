@@ -43,6 +43,15 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   Level 8; Wiederholungsintervalle linear für 1..7.
 - `FileService` (`lib/services/file_service.dart`): JSON-I/O, Pfad-Containment
   (`PathRejectedException`), Dict-Loader mit drei Layouts (`DictLayout`, Z. 53–71).
+- **Benutzerdaten-Ablage** (`lib/managers/storage_user_manager.dart`,
+  Ticket #167): `StorageUserManager` implementiert `UserManager` und hält drei
+  Modi – `json` (nur Dateien), `shadow` (JSON maßgeblich, SQLite-Spiegel) und
+  `db` (SQLite maßgeblich, nach Nutzer-Bestätigung). Die Schreib-Warteschlange
+  (`synchronized`) bleibt die des JSON-Managers, es gibt weiterhin genau EINE
+  Serialisierung. Datenbank: `lib/services/app_database.dart` (Drift,
+  `schemaVersion: 1`, WAL), Zugriffsschicht `lib/services/user_db_store.dart`
+  (liest/schreibt 1:1 `UserData`, Delta-Upsert je Wort, `diff()` für den
+  Abgleich). Jeder DB-Fehler führt zum Rückfall auf JSON.
 - `PackManager` (`lib/services/pack_manager.dart`): Manifeste, Installation,
   Deinstallation, Recovery – Details in `DATA_AND_PACKS.md`. Vor jeder
   Manifest-Abfrage prüft der `NetworkStatus` (`lib/services/network_status.dart`,

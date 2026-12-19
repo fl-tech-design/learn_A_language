@@ -7,6 +7,7 @@ import 'package:learn_a_language/managers/data_state.dart';
 import 'package:learn_a_language/managers/grammar_manager.dart';
 import 'package:learn_a_language/managers/navigation_state.dart';
 import 'package:learn_a_language/managers/session_manager.dart';
+import 'package:learn_a_language/managers/storage_user_manager.dart';
 import 'package:learn_a_language/managers/user_state.dart';
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/screens/loading_screen.dart';
@@ -74,6 +75,10 @@ Widget _app({
       ChangeNotifierProvider<UserState>.value(value: userState),
       Provider<SessionManager>.value(value: sessionManager),
       Provider<PackManager>.value(value: packManager ?? FakePackManager()),
+      // Ticket #167: ohne Datenbank (der Test hat kein Dateisystem-Verzeichnis);
+      // die App läuft dann wie bisher mit den JSON-Dateien.
+      Provider<StorageUserManager>.value(
+          value: StorageUserManager(fs, enableDatabase: false)),
     ],
     child: MaterialApp(
       locale: const Locale('de'),

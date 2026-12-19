@@ -27,6 +27,14 @@ enum StorageErrorKind {
   /// App-Verzeichnis kopiert werden – die App läuft, aber mit unvollständigen
   /// Daten. Details (betroffene Pfade) liefert `FileService.initialize`.
   assetsCopyFailed,
+
+  /// Die SQLite-Datenbank konnte nicht geöffnet/geprüft werden (Ticket #167).
+  /// Die App läuft weiter mit den JSON-Dateien (Rückfallpfad).
+  dbUnavailable,
+
+  /// Der SQLite-Spiegel konnte nicht geschrieben oder wich von den JSON-Daten
+  /// ab (Ticket #167). Die JSON-Dateien sind davon unberührt.
+  dbShadowFailed,
 }
 
 /// Appweiter, einmaliger Fehlerkanal für Persistenzprobleme.

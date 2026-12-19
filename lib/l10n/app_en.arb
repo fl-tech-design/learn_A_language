@@ -9,13 +9,19 @@
   "readingResult": "{correct} / {total} correct",
   "@readingResult": {
     "placeholders": {
-      "correct": {"type": "int"},
-      "total": {"type": "int"}
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "@readingWrongAnswer": {
     "placeholders": {
-      "answer": {"type": "String"}
+      "answer": {
+        "type": "String"
+      }
     }
   },
   "btnDialogues": "Dialogues",
@@ -302,6 +308,26 @@
     "placeholders": {
       "language": {
         "type": "String"
+      }
+    }
+  },
+  "msgStorageDbUnavailable": "Database unavailable - the app keeps using the JSON files.",
+  "msgStorageDbShadowFailed": "The SQLite mirror differs or could not be written. The JSON data is unchanged.",
+  "storage": "Storage (user data)",
+  "storageModeJson": "Storage: JSON files only",
+  "storageModeShadow": "Storage: JSON authoritative, SQLite mirror",
+  "storageModeDb": "Storage: SQLite",
+  "storageCheckOk": "Comparison: identical",
+  "storageCheckFailed": "Comparison: {count} difference(s)",
+  "storageCheckNow": "Compare now",
+  "storageAdopt": "Adopt SQLite",
+  "storageRevert": "Stay on JSON",
+  "storageAdoptConfirm": "Use SQLite permanently as storage? The JSON files are kept as a backup.",
+  "storageHint": "The database is kept in the background. It only becomes authoritative after your confirmation.",
+  "@storageCheckFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

@@ -1423,6 +1423,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uninstall the language pack for {language}? Your learning progress is kept.'**
   String packUninstallMsg(String language);
+
+  /// No description provided for @msgStorageDbUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Database unavailable - the app keeps using the JSON files.'**
+  String get msgStorageDbUnavailable;
+
+  /// No description provided for @msgStorageDbShadowFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The SQLite mirror differs or could not be written. The JSON data is unchanged.'**
+  String get msgStorageDbShadowFailed;
+
+  /// No description provided for @storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage (user data)'**
+  String get storage;
+
+  /// No description provided for @storageModeJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: JSON files only'**
+  String get storageModeJson;
+
+  /// No description provided for @storageModeShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: JSON authoritative, SQLite mirror'**
+  String get storageModeShadow;
+
+  /// No description provided for @storageModeDb.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: SQLite'**
+  String get storageModeDb;
+
+  /// No description provided for @storageCheckOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison: identical'**
+  String get storageCheckOk;
+
+  /// No description provided for @storageCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparison: {count} difference(s)'**
+  String storageCheckFailed(int count);
+
+  /// No description provided for @storageCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare now'**
+  String get storageCheckNow;
+
+  /// No description provided for @storageAdopt.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopt SQLite'**
+  String get storageAdopt;
+
+  /// No description provided for @storageRevert.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on JSON'**
+  String get storageRevert;
+
+  /// No description provided for @storageAdoptConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use SQLite permanently as storage? The JSON files are kept as a backup.'**
+  String get storageAdoptConfirm;
+
+  /// No description provided for @storageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The database is kept in the background. It only becomes authoritative after your confirmation.'**
+  String get storageHint;
 }
 
 class _AppLocalizationsDelegate

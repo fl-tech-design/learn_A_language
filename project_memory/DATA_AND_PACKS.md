@@ -5,8 +5,9 @@
 | Pfad | Inhalt |
 |---|---|
 | `data_base/base_data.json` | `curr_lang`, `colors{color1..3}` (Bundle-Kopie) |
-| `data_app/app_data.json` | Benutzerliste, Login-Status, `words_per_session` |
+| `data_app/app_data.json` | Benutzerliste, Login-Status, `words_per_session`, `storage_backend` (Ticket #167) |
 | `data_app/files_user/data_<user>.json` | Benutzerdaten inkl. Fortschritt |
+| `data_app/user_data.sqlite` | Benutzerdaten in SQLite (Ticket #167, ab `1.43.0`; `-wal`/`-shm` daneben) |
 | `data_app/last_session.json` | zuletzt geöffnete Route + Argumente |
 | `language_dict/<lang>_<category>/…` | Wörterbücher (installierte Packs) |
 | `audio/<lang>/<category>/…` | Audiodateien (installierte Packs) |

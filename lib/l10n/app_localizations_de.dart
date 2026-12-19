@@ -706,4 +706,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String packUninstallMsg(String language) {
     return 'Sprachpaket für $language deinstallieren? Dein Lernfortschritt bleibt erhalten.';
   }
+
+  @override
+  String get msgStorageDbUnavailable =>
+      'Datenbank nicht verfügbar – die App nutzt weiterhin die JSON-Dateien.';
+
+  @override
+  String get msgStorageDbShadowFailed =>
+      'SQLite-Spiegel weicht ab oder konnte nicht geschrieben werden. Die JSON-Daten sind unverändert.';
+
+  @override
+  String get storage => 'Speicher (Benutzerdaten)';
+
+  @override
+  String get storageModeJson => 'Ablage: nur JSON-Dateien';
+
+  @override
+  String get storageModeShadow => 'Ablage: JSON maßgeblich, SQLite-Spiegel';
+
+  @override
+  String get storageModeDb => 'Ablage: SQLite';
+
+  @override
+  String get storageCheckOk => 'Abgleich: identisch';
+
+  @override
+  String storageCheckFailed(int count) {
+    return 'Abgleich: $count Abweichung(en)';
+  }
+
+  @override
+  String get storageCheckNow => 'Jetzt abgleichen';
+
+  @override
+  String get storageAdopt => 'SQLite übernehmen';
+
+  @override
+  String get storageRevert => 'Bei JSON bleiben';
+
+  @override
+  String get storageAdoptConfirm =>
+      'SQLite dauerhaft als Ablage verwenden? Die JSON-Dateien bleiben als Sicherung erhalten.';
+
+  @override
+  String get storageHint =>
+      'Die Datenbank wird im Hintergrund mitgeführt. Maßgeblich wird sie erst nach deiner Bestätigung.';
 }

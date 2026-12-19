@@ -12,6 +12,7 @@ import 'managers/grammar_manager.dart';
 import 'managers/vocab_manager.dart';
 import 'managers/vocab_queries.dart';
 import 'managers/user_manager.dart';
+import 'managers/storage_user_manager.dart';
 import 'services/file_service.dart';
 import 'services/audio_service.dart';
 import 'services/dialogue_service.dart';
@@ -38,7 +39,8 @@ void main() {
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
 
   final fileService = FileServiceImpl();
-  final userManager = UserManagerImpl(fileService);
+  // Ticket #167: Ablage-Umschaltung (JSON / Schattenbetrieb / SQLite).
+  final userManager = StorageUserManager(fileService);
   final vocabManager = VocabManagerImpl(userManager, fileService);
   final vocabQueries = VocabQueriesImpl(userManager);
   final grammarManager = GrammarManagerImpl(fileService);
@@ -63,6 +65,7 @@ void main() {
     providers: [
       Provider<FileService>.value(value: fileService),
       Provider<UserManager>.value(value: userManager),
+      Provider<StorageUserManager>.value(value: userManager),
       Provider<VocabQueries>.value(value: vocabQueries),
       Provider<GrammarManager>.value(value: grammarManager),
       Provider<DialogueService>.value(value: dialogueService),

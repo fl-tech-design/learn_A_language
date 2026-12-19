@@ -701,4 +701,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String packUninstallMsg(String language) {
     return 'Uninstall the language pack for $language? Your learning progress is kept.';
   }
+
+  @override
+  String get msgStorageDbUnavailable =>
+      'Database unavailable - the app keeps using the JSON files.';
+
+  @override
+  String get msgStorageDbShadowFailed =>
+      'The SQLite mirror differs or could not be written. The JSON data is unchanged.';
+
+  @override
+  String get storage => 'Storage (user data)';
+
+  @override
+  String get storageModeJson => 'Storage: JSON files only';
+
+  @override
+  String get storageModeShadow => 'Storage: JSON authoritative, SQLite mirror';
+
+  @override
+  String get storageModeDb => 'Storage: SQLite';
+
+  @override
+  String get storageCheckOk => 'Comparison: identical';
+
+  @override
+  String storageCheckFailed(int count) {
+    return 'Comparison: $count difference(s)';
+  }
+
+  @override
+  String get storageCheckNow => 'Compare now';
+
+  @override
+  String get storageAdopt => 'Adopt SQLite';
+
+  @override
+  String get storageRevert => 'Stay on JSON';
+
+  @override
+  String get storageAdoptConfirm =>
+      'Use SQLite permanently as storage? The JSON files are kept as a backup.';
+
+  @override
+  String get storageHint =>
+      'The database is kept in the background. It only becomes authoritative after your confirmation.';
 }

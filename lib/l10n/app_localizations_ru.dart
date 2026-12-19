@@ -705,4 +705,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String packUninstallMsg(String language) {
     return 'Удалить языковой пакет для $language? Ваш прогресс сохранится.';
   }
+
+  @override
+  String get msgStorageDbUnavailable =>
+      'База данных недоступна – приложение продолжает использовать файлы JSON.';
+
+  @override
+  String get msgStorageDbShadowFailed =>
+      'Копия SQLite отличается или не удалось выполнить запись. Данные JSON не изменены.';
+
+  @override
+  String get storage => 'Хранилище (данные пользователя)';
+
+  @override
+  String get storageModeJson => 'Хранилище: только файлы JSON';
+
+  @override
+  String get storageModeShadow =>
+      'Хранилище: JSON определяет данные, копия SQLite';
+
+  @override
+  String get storageModeDb => 'Хранилище: SQLite';
+
+  @override
+  String get storageCheckOk => 'Сверка: идентично';
+
+  @override
+  String storageCheckFailed(int count) {
+    return 'Сверка: расхождений: $count';
+  }
+
+  @override
+  String get storageCheckNow => 'Сверить сейчас';
+
+  @override
+  String get storageAdopt => 'Принять SQLite';
+
+  @override
+  String get storageRevert => 'Остаться на JSON';
+
+  @override
+  String get storageAdoptConfirm =>
+      'Использовать SQLite как постоянное хранилище? Файлы JSON сохраняются как резервная копия.';
+
+  @override
+  String get storageHint =>
+      'База данных ведётся в фоновом режиме. Определяющей она становится только после вашего подтверждения.';
 }

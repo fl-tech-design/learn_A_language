@@ -293,5 +293,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "msgStorageDbUnavailable": "Base de datos no disponible: la aplicación sigue usando los archivos JSON.",
+  "msgStorageDbShadowFailed": "La copia SQLite difiere o no se pudo escribir. Los datos JSON no han cambiado.",
+  "storage": "Almacenamiento (datos de usuario)",
+  "storageModeJson": "Almacenamiento: solo archivos JSON",
+  "storageModeShadow": "Almacenamiento: JSON determinante, copia SQLite",
+  "storageModeDb": "Almacenamiento: SQLite",
+  "storageCheckOk": "Comparación: idéntico",
+  "storageCheckFailed": "Comparación: {count} diferencia(s)",
+  "storageCheckNow": "Comparar ahora",
+  "storageAdopt": "Adoptar SQLite",
+  "storageRevert": "Seguir con JSON",
+  "storageAdoptConfirm": "¿Usar SQLite de forma permanente como almacenamiento? Los archivos JSON se conservan como copia de seguridad.",
+  "storageHint": "La base de datos se mantiene en segundo plano. Solo será determinante tras tu confirmación."
 }

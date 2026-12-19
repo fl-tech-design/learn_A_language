@@ -398,12 +398,24 @@ class AppData {
   final bool stayLoggedIn;
   final int wordsPerSession;
 
+  /// Gewählte Ablage der Benutzerdaten (Ticket #167).
+  ///
+  /// * `json`   – nur `data_app/files_user/data_<user>.json` (Altverhalten)
+  /// * `shadow` – JSON ist maßgeblich, SQLite wird als Spiegel mitgeführt
+  /// * `db`     – SQLite ist maßgeblich (nach Bestätigung durch den Nutzer)
+  ///
+  /// Fehlt der Schlüssel in einer bestehenden Datei, gilt [shadow] als
+  /// Wunschzustand; ist die Datenbank nicht verfügbar, fällt
+  /// `StorageUserManager` auf [json] zurück.
+  final String storageBackend;
+
   AppData({
     this.registeredUser = const [],
     this.loggedUName = '',
     this.userLoggedIn = false,
     this.stayLoggedIn = true,
     this.wordsPerSession = 3,
+    this.storageBackend = 'shadow',
   });
 
   factory AppData.fromJson(Map<String, dynamic> json) {
@@ -413,6 +425,7 @@ class AppData {
       userLoggedIn: json['user_logged_in'] == true,
       stayLoggedIn: json['stay_logged_in'] ?? true,
       wordsPerSession: json['words_per_session'] as int? ?? 3,
+      storageBackend: json['storage_backend']?.toString() ?? 'shadow',
     );
   }
 
@@ -423,6 +436,7 @@ class AppData {
       'user_logged_in': userLoggedIn,
       'stay_logged_in': stayLoggedIn,
       'words_per_session': wordsPerSession,
+      'storage_backend': storageBackend,
     };
   }
 
@@ -432,6 +446,7 @@ class AppData {
     bool? userLoggedIn,
     bool? stayLoggedIn,
     int? wordsPerSession,
+    String? storageBackend,
   }) {
     return AppData(
       registeredUser: registeredUser ?? this.registeredUser,
@@ -439,6 +454,7 @@ class AppData {
       userLoggedIn: userLoggedIn ?? this.userLoggedIn,
       stayLoggedIn: stayLoggedIn ?? this.stayLoggedIn,
       wordsPerSession: wordsPerSession ?? this.wordsPerSession,
+      storageBackend: storageBackend ?? this.storageBackend,
     );
   }
 }

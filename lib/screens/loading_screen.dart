@@ -9,6 +9,7 @@ import '../managers/data_state.dart';
 import '../managers/navigation_state.dart';
 import '../managers/session_manager.dart';
 import '../managers/user_state.dart';
+import '../managers/storage_user_manager.dart';
 import '../models/app_models.dart';
 import '../services/pack_manager.dart';
 import '../theme/app_theme.dart';
@@ -43,6 +44,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
     final userState = context.read<UserState>();
     final sessionManager = context.read<SessionManager>();
     final packManager = context.read<PackManager>();
+    final storage = context.read<StorageUserManager>();
 
     // Schritt 0: Sprachdaten-Ablage auf das flache Layout (Ticket #125)
     // bringen – VOR der Discovery, sonst wären die installierten Kurse beim
@@ -68,6 +70,13 @@ class _LoadingScreenState extends State<LoadingScreen> {
     }
     if (!mounted) return;
     setState(() => _progress = 40);
+
+    // Ticket #167: Benutzerdaten-Ablage vorbereiten (SQLite öffnen, fehlende
+    // Benutzer aus JSON migrieren, im Schattenbetrieb abgleichen). Fehler sind
+    // dort gekapselt – ohne Datenbank läuft die App mit den JSON-Dateien
+    // weiter (Rückfallpfad).
+    await storage.initialize();
+    if (!mounted) return;
 
     // Schritt 2: Auto-Login inkl. genau einem Vocab-Init- + Migrationslauf
     // (login übernimmt das); bei Fehler nur loggen – die SnackBar kommt über

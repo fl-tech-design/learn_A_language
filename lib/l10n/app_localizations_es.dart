@@ -705,4 +705,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String packUninstallMsg(String language) {
     return '¿Desinstalar el paquete de idiomas de $language? Tu progreso se conserva.';
   }
+
+  @override
+  String get msgStorageDbUnavailable =>
+      'Base de datos no disponible: la aplicación sigue usando los archivos JSON.';
+
+  @override
+  String get msgStorageDbShadowFailed =>
+      'La copia SQLite difiere o no se pudo escribir. Los datos JSON no han cambiado.';
+
+  @override
+  String get storage => 'Almacenamiento (datos de usuario)';
+
+  @override
+  String get storageModeJson => 'Almacenamiento: solo archivos JSON';
+
+  @override
+  String get storageModeShadow =>
+      'Almacenamiento: JSON determinante, copia SQLite';
+
+  @override
+  String get storageModeDb => 'Almacenamiento: SQLite';
+
+  @override
+  String get storageCheckOk => 'Comparación: idéntico';
+
+  @override
+  String storageCheckFailed(int count) {
+    return 'Comparación: $count diferencia(s)';
+  }
+
+  @override
+  String get storageCheckNow => 'Comparar ahora';
+
+  @override
+  String get storageAdopt => 'Adoptar SQLite';
+
+  @override
+  String get storageRevert => 'Seguir con JSON';
+
+  @override
+  String get storageAdoptConfirm =>
+      '¿Usar SQLite de forma permanente como almacenamiento? Los archivos JSON se conservan como copia de seguridad.';
+
+  @override
+  String get storageHint =>
+      'La base de datos se mantiene en segundo plano. Solo será determinante tras tu confirmación.';
 }

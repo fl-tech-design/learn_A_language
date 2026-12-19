@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:learn_a_language/l10n/app_localizations.dart';
 import 'package:learn_a_language/managers/data_state.dart';
+import 'package:learn_a_language/managers/storage_user_manager.dart';
 import 'package:learn_a_language/managers/user_state.dart';
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/models/language_registry.dart';
@@ -76,6 +77,11 @@ Future<void> _pumpSettings(
       providers: [
         ChangeNotifierProvider<DataState>.value(value: dataState),
         ChangeNotifierProvider<UserState>.value(value: userState),
+        // Ticket #167: Speicher-Abschnitt braucht den Ablage-Manager; ohne
+        // Datenbank, damit der Test kein Dateisystem-Verzeichnis benötigt.
+        Provider<StorageUserManager>.value(
+            value: StorageUserManager(FakeFileService(),
+                enableDatabase: false)),
       ],
       child: const MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,

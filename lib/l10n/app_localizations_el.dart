@@ -704,4 +704,50 @@ class AppLocalizationsEl extends AppLocalizations {
   String packUninstallMsg(String language) {
     return 'Να γίνει απεγκατάσταση του γλωσσικού πακέτου για $language; Η πρόοδός σας διατηρείται.';
   }
+
+  @override
+  String get msgStorageDbUnavailable =>
+      'Η βάση δεδομένων δεν είναι διαθέσιμη – η εφαρμογή συνεχίζει με τα αρχεία JSON.';
+
+  @override
+  String get msgStorageDbShadowFailed =>
+      'Το αντίγραφο SQLite αποκλίνει ή δεν ήταν δυνατή η εγγραφή. Τα δεδομένα JSON παραμένουν αμετάβλητα.';
+
+  @override
+  String get storage => 'Αποθήκευση (δεδομένα χρήστη)';
+
+  @override
+  String get storageModeJson => 'Αποθήκευση: μόνο αρχεία JSON';
+
+  @override
+  String get storageModeShadow =>
+      'Αποθήκευση: JSON καθοριστικό, αντίγραφο SQLite';
+
+  @override
+  String get storageModeDb => 'Αποθήκευση: SQLite';
+
+  @override
+  String get storageCheckOk => 'Σύγκριση: πανομοιότυπα';
+
+  @override
+  String storageCheckFailed(int count) {
+    return 'Σύγκριση: $count διαφορά(-ές)';
+  }
+
+  @override
+  String get storageCheckNow => 'Σύγκριση τώρα';
+
+  @override
+  String get storageAdopt => 'Υιοθέτηση SQLite';
+
+  @override
+  String get storageRevert => 'Παραμονή σε JSON';
+
+  @override
+  String get storageAdoptConfirm =>
+      'Να χρησιμοποιηθεί μόνιμα το SQLite ως αποθήκευση; Τα αρχεία JSON διατηρούνται ως αντίγραφο ασφαλείας.';
+
+  @override
+  String get storageHint =>
+      'Η βάση δεδομένων ενημερώνεται στο παρασκήνιο. Καθοριστική γίνεται μόνο μετά την επιβεβαίωσή σας.';
 }

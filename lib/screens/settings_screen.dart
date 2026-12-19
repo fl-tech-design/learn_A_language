@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show toBeginningOfSentenceCase;
 import 'package:provider/provider.dart';
+import '../managers/storage_user_manager.dart';
 import '../services/storage_error_bus.dart';
 import '../theme/app_theme.dart';
 import '../managers/user_state.dart';
@@ -195,6 +196,106 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// Abschnitt „Speicher" (Ticket #167): zeigt Ablage-Modus und
+  /// Abgleich-Ergebnis (JSON ↔ SQLite) und erlaubt die Übernahme der
+  /// SQLite-Ablage bzw. den Rückfall auf die JSON-Dateien.
+  ///
+  /// Der Modus wirkt sofort (`StorageUserManager`-Methoden setzen ihn), die
+  /// Anzeige wird über `setState` aktualisiert.
+  Widget _storageSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final storage = context.read<StorageUserManager>();
+    final modeLabel = switch (storage.mode) {
+      StorageMode.json => l10n.storageModeJson,
+      StorageMode.shadow => l10n.storageModeShadow,
+      StorageMode.db => l10n.storageModeDb,
+    };
+    final check = storage.lastCheck;
+    final statusLabel = !storage.dbAvailable
+        ? l10n.msgStorageDbUnavailable
+        : (check.isEmpty
+            ? l10n.storageCheckOk
+            : l10n.storageCheckFailed(check.length));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.storage,
+            style: const TextStyle(fontSize: AppTheme.lblFontSize)),
+        const SizedBox(height: AppTheme.contentSpacing / 2),
+        Text(modeLabel, style: const TextStyle(fontSize: AppTheme.infFontSize)),
+        const SizedBox(height: 4),
+        Text(statusLabel,
+            style: const TextStyle(fontSize: AppTheme.infFontSize)),
+        for (final line in check.take(5))
+          Text('• $line',
+              style: const TextStyle(
+                  fontSize: AppTheme.infFontSize, color: AppTheme.grey4)),
+        const SizedBox(height: 4),
+        Text(l10n.storageHint,
+            style: const TextStyle(
+                fontSize: AppTheme.infFontSize, color: AppTheme.grey4)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          OutlinedButton(
+              onPressed:
+                  storage.dbAvailable ? () => _runStorage(storage.checkAll) : null,
+              child: Text(toBeginningOfSentenceCase(l10n.storageCheckNow))),
+          if (storage.mode != StorageMode.db)
+            OutlinedButton(
+                onPressed: storage.dbAvailable
+                    ? () => _runStorage(storage.adoptDb,
+                        confirm: l10n.storageAdoptConfirm)
+                    : null,
+                child: Text(toBeginningOfSentenceCase(l10n.storageAdopt))),
+          if (storage.mode != StorageMode.json)
+            OutlinedButton(
+                onPressed: () => _runStorage(storage.revertToJson),
+                child: Text(toBeginningOfSentenceCase(l10n.storageRevert))),
+        ]),
+      ],
+    );
+  }
+
+  /// Führt eine Speicher-Aktion aus, fragt bei Bedarf nach und meldet das
+  /// Ergebnis als SnackBar. `List<String>` = Abweichungen, `String?` = Fehler.
+  Future<void> _runStorage(Future<Object?> Function() action,
+      {String? confirm}) async {
+    if (confirm != null) {
+      final l10n = AppLocalizations.of(context);
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(confirm),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(toBeginningOfSentenceCase(l10n.chancel))),
+            TextButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(toBeginningOfSentenceCase(l10n.confirm))),
+          ],
+        ),
+      );
+      if (accepted != true) return;
+    }
+
+    final result = await action();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final message = switch (result) {
+      null => l10n.storageCheckOk,
+      final String text => text,
+      final List<String> diffs => diffs.isEmpty
+          ? l10n.storageCheckOk
+          : l10n.storageCheckFailed(diffs.length),
+      _ => l10n.storageCheckOk,
+    };
+    setState(() {});
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -225,6 +326,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ],
                       const SizedBox(height: 20),
                       _motherTongueSection(context),
+                      const SizedBox(height: 20),
+                      _storageSection(context),
                       const SizedBox(height: 20),
                       Row(children: [
                         SizedBox(

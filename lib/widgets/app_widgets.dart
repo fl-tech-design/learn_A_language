@@ -57,6 +57,8 @@ class _StorageWarningListenerState extends State<StorageWarningListener> {
         StorageErrorKind.userDataUnloadable => l10n.msgUserDataUnloadable,
         StorageErrorKind.appDataRecovered => l10n.msgAppDataRecovered,
         StorageErrorKind.assetsCopyFailed => l10n.msgAssetsCopyFailed,
+        StorageErrorKind.dbUnavailable => l10n.msgStorageDbUnavailable,
+        StorageErrorKind.dbShadowFailed => l10n.msgStorageDbShadowFailed,
       };
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));

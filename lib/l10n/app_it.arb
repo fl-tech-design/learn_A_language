@@ -293,5 +293,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "msgStorageDbUnavailable": "Database non disponibile – l'app continua con i file JSON.",
+  "msgStorageDbShadowFailed": "La copia SQLite differisce o non è stato possibile scriverla. I dati JSON restano invariati.",
+  "storage": "Archiviazione (dati utente)",
+  "storageModeJson": "Archiviazione: solo file JSON",
+  "storageModeShadow": "Archiviazione: JSON determinante, copia SQLite",
+  "storageModeDb": "Archiviazione: SQLite",
+  "storageCheckOk": "Confronto: identico",
+  "storageCheckFailed": "Confronto: {count} differenza/e",
+  "storageCheckNow": "Confronta ora",
+  "storageAdopt": "Adotta SQLite",
+  "storageRevert": "Resta su JSON",
+  "storageAdoptConfirm": "Usare SQLite come archiviazione permanente? I file JSON vengono conservati come backup.",
+  "storageHint": "Il database viene aggiornato in background. Diventa determinante solo dopo la tua conferma."
 }
