@@ -9,7 +9,21 @@ abgeschlossen – die App lädt Grammatik für
 jede Muttersprache: `GrammarManagerImpl.pathFor(level, language, nativeLanguage:)` →
 `grammar/grammar_<l1>/grammar_<l1>_<lvl>/grammar_<lvl>_<l1>_<l2>.json`, Fallback `de`,
 Getter `lastNativeLanguage`, Session-Snapshot mit `l1`; Version `1.41.0+84`, Commit
-`964e76d`, `flutter test` 538 grün, `flutter analyze` ohne Befund). Davor am 19.12.2026 die
+`964e76d`, `flutter test` 538 grün, `flutter analyze` ohne Befund).
+
+**Am 19.12.2026 (Ticket #103, erneute Prüfung):** A1-Epic gegen GitHub und den
+lokalen Stand geprüft – alle Arbeitspakete #148–#163 (inkl. #155, #161)
+geschlossen; acht Packs 1.10.0 inkl. `grammar`, zentrales Manifest `1.10.0`,
+App `1.41.0+84`, Validator 213.805 Prüfungen / 0 Fehler / 0 Warnungen. Offen
+ist nur der DoD-Punkt „muttersprachliche Kontrolle je Sprache“: alle 56
+Grammatikdateien `draft`, `reviewed_by: null`, `language_dict` ohne
+Review-Feld, kein dokumentierter Review-Prozess. Befund als Kommentar in #103,
+Arbeitspaket-Checkboxen abgehakt; kein Versionsbump. Die App liest
+`ipa`/`tags`/`sentence_patterns`/`collocations` noch nicht aus (kein
+DoD-Punkt); der Validator prüft Grammatikdateien nicht. Belege:
+`KNOWN_ISSUES.md` Abschnitt 1.
+
+Davor am 19.12.2026 die
 Daten-Tickets #159 es, #160 pt, #162 it, #163 ru abgeschlossen –
 A1-Grammatik aller acht Muttersprachen vollständig: 56 Dateien in acht Packs; Commits
 `fa05dbe` (es, 190 Blöcke), `a6cc8e6` (it, 185), `6942382` (pt, 183), `2024dac` (ru, 194),

@@ -1,6 +1,14 @@
 # Offene Punkte und bekannte Probleme
 
-Stand: 18.12.2026 (Ticket #156 am 18.12.2026 abgeschlossen – A1-Grammatik
+Stand: 19.12.2026 (Ticket #103 am 19.12.2026 erneut geprüft – alle
+Arbeitspakete #148–#163 inkl. #155/#161 geschlossen, Daten- und Release-Teil
+von A1 abgeschlossen (acht Packs 1.10.0 inkl. `grammar`, zentrales Manifest
+`1.10.0`, App `1.41.0+84`, Validator 213.805 Prüfungen / 0 Fehler /
+0 Warnungen); offen ist nur der DoD-Punkt „muttersprachliche Kontrolle je
+Sprache“: 56 Grammatikdateien `content_status`/`review.status` = `draft`,
+`reviewed_by: null`, `language_dict` ohne Review-Feld, kein dokumentierter
+Review-Prozess; Befund als Kommentar in #103, Arbeitspaket-Checkboxen
+abgehakt, kein Versionsbump. Davor Stand: 18.12.2026 (Ticket #156 am 18.12.2026 abgeschlossen – A1-Grammatik
 Muttersprache en: 7 Dateien `grammar/grammar_en/grammar_en_a1/grammar_a1_en_<l2>.json`
 in `learn_A_language_packs_en` (Commit `71f5c6b`, +15524 Zeilen), Schema 2.0.0
 wie `packs_de`, 236 Blöcke, kein Versionsbump, Issue geschlossen; davor Ticket #153 am 18.12.2026 abgeschlossen – `tags`
@@ -25,7 +33,7 @@ abgeschlossen, Commit `563afdf`; Ticket #59 am 16.12.2026 geprüft – bleibt
 optional offen; Ticket #139 am 16.12.2026 geprüft und geschlossen – Korrektur
 `87f10a9` im Packs-Repo, seit #141 im Release `el_a1` 1.9.0 ausgeliefert;
 davor #144/#143/#142/#124).
-App-Version `1.40.0+83` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
+App-Version `1.41.0+84` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
@@ -261,7 +269,23 @@ Releasing“ ergänzt. Ab jetzt liefert der reguläre Update-Mechanismus die
 Grammatik mit aus (`packsWithUpdates()`, `_autoMaintainMotherTongue()`); ein
 zusätzlicher Button ist nicht nötig.
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #59; geschlossen: #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 19.12.2026 wurde #103 erneut geprüft (read-only): alle Arbeitspakete
+#148–#163 inkl. #155 und #161 sind geschlossen, der Daten- und Release-Teil
+von A1 ist abgeschlossen (acht Packs 1.10.0 inkl. `grammar`, zentrales
+Manifest `1.10.0`, App `1.41.0+84`, Validator 213.805 Prüfungen / 0 Fehler /
+0 Warnungen). Offen ist nur der DoD-Punkt „muttersprachliche Kontrolle je
+Sprache“: alle 56 Grammatikdateien `content_status`/`review.status` = `draft`,
+`reviewed_by: null`; `language_dict` hat kein Review-Feld, ein Review-Prozess
+ist weder im Projektgedächtnis noch in `learn_A_language_packs/README.md`
+dokumentiert. Zusätzlich festgestellt: Die App liest `ipa`, `tags`,
+`sentence_patterns`, `collocations`, `word_family` und `synonyms` nicht aus
+(kein DoD-Punkt); der Validator prüft Grammatikdateien nicht (`grammar` nur
+als Topic-Wert und in `allowedContents`). Befund als Kommentar in #103,
+Arbeitspaket-Checkboxen abgehakt; kein Versionsbump (App `1.41.0+84`, Packs
+1.10.0 bleiben). Die Ticket-Tabelle in Abschnitt 1 ist auf den Stand
+19.12.2026 gebracht (#154, #157–#163, #161 geschlossen).
+
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #59; geschlossen: #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -270,22 +294,22 @@ zusätzlicher Button ist nicht nötig.
 | #141 | Audio: Lizenzfälle el (CC BY-NC) und fr männlich (AGPLv3-Datensatz) bereinigen – **FR-Teil am 16.12.2026 mit #140 erledigt** (alle `_m.mp3` neu mit Piper `fr_FR-upmc` „pierre“, CC BY-SA 4.0); **el-Teil am 17.12.2026 erledigt**: die 200 Dialog-`_m.mp3` (Speaker A) mit tiny-voca-gr `M` (CC BY 4.0) neu erzeugt, `packs_el` 1.9.0 released (`8173845`), Doku nachgezogen, **Issue geschlossen** |
 | #140 | Französisch: zweite Frauenstimme statt männlicher Stimme – **am 16.12.2026 entschieden und umgesetzt**: keine zweite Frauenstimme, sondern lizenzsaubere Männerstimme Piper `fr_FR-upmc` „pierre“ (CC BY-SA 4.0); 2194 Male-Dateien in `packs_fr` ersetzt/ergänzt, `male`-Referenzen in allen Kategorien, Validator-Policy `fr` = Default. Kein App-Code, kein App-Versionsbump; **Issue geschlossen**; **Pack-Release 17.12.2026**: `packs_fr` `91cf042` gepusht, `fr_a1` 1.9.0 (Release `a1-v1.9.0`, 110.749.193 Bytes) |
 | #139 | el-Datenfehler: `past.examples[5]` in `el_to_should.json` hatte 1 statt 3 Einträge – **erledigt 16.12.2026**: Korrektur `87f10a9` (Packs-Repo) auf `main`, Validator 0 Fehler, Issue geschlossen; **Auslieferung**: seit 17.12.2026 im Release `el_a1` 1.9.0 (Ticket #141, `packs_el` `8173845`) |
-| #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) – **am 17.12.2026 geprüft**: Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“ gestrichen (Entscheid 17.12.2026); bleibt offen bis A1-Datenabschluss, Arbeitspakete = #148–#154 |
+| #103 | A1-Zieldefinition und Roadmap für den Wortschatz (Epic/Tracking) – **am 17.12.2026 geprüft**: Befund als Kommentar im Issue, DoD-Punkt „Audio für Lesetexte“ gestrichen (Entscheid 17.12.2026); **am 19.12.2026 erneut geprüft**: alle Arbeitspakete #148–#163 inkl. #155/#161 geschlossen, Daten- und Release-Teil abgeschlossen (acht Packs 1.10.0 inkl. `grammar`, zentrales Manifest `1.10.0`, Validator 213.805 Prüfungen / 0 Fehler / 0 Warnungen), Befund als Kommentar, Checkboxen abgehakt; **offen nur noch DoD „muttersprachliche Kontrolle je Sprache“** (alle 56 Grammatikdateien `draft`, `reviewed_by: null`, `language_dict` ohne Review-Feld, kein dokumentierter Review-Prozess); Ticket bleibt offen, kein Versionsbump |
 | #148 | A1-Daten: Schema und Wertelisten für IPA und Tags festlegen (Voraussetzung; blockiert #149/#153/#151) – **erledigt 17.12.2026** (Commit `e4fb6b68` in `learn_A_language_packs`, Selbsttest 19/0, Validator 0 Fehler), Issue geschlossen |
 | #149 | A1-Daten: IPA-Lautschrift für alle Lemmata der acht Sprachen – **erledigt 17.12.2026**: 2.488 `ipa`-Werte (311 je Sprache), Commits in allen 8 Pack-Repos (`4fdecfc`/`ea39010`/`34525f8`/`ddec614`/`2d33fbe`/`ee6524b`/`fa3439b`/`99d54f5`), Validator `ipa` Pflicht + Konventionen (`be455787`), kein Versionsbump, Issue geschlossen |
 | #150 | A1-Daten: Satzmuster (Beispielsatz + Variationen) in acht Sprachen – **erledigt 17.12.2026**: Kategorie `sentence_patterns` in allen 8 Packs (3 Gruppen, 7 Muster, 3 Variationen), Validator `_validateSentencePatterns` (`a567a8d2`), Baseline `sentence_patterns/a1`, kein Versionsbump, Issue geschlossen |
 | #151 | A1-Daten: Morphologie-Tags Nomen (Genus, Pluraltyp) und Verben (Konjugationstyp, trennbar/untrennbar) – **erledigt 17.12.2026**: `gender`/`plural_type` (81 Nomen), `conjugation_type` (30 Verben), `separation` nur `de`, alle 8 Packs (31 Dateien, 0 Löschungen), Validator `57e1236d`, Selbsttest 37/0, Validator 182.085/0/0, kein Versionsbump, Issue geschlossen |
 | #152 | A1-Daten: Kollokationen, Wortfamilien, Verb-Synonyme und -Antonyme (Priorität 4) – **erledigt 17.12.2026**: vier optionale Listenfelder in allen 8 Packs (10 Verben, 10 Nomen, 20 Adjektive je Sprache), Validator `d8cbf933` (Selbsttest 47/0, 183.949 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
 | #153 | A1-Daten: Tags (Thema, Häufigkeit, A1.1/A1.2) für alle Lemmata der acht Sprachen – **erledigt 18.12.2026**: `tags` bei allen 2.488 Lemmata (311 je Sprache), Commits `9ae6fc9`/`e33dc7d`/`bc003fd`/`6bf406a`/`93cb034`/`908208d`/`3b6bcc1`/`aac2305` (de/en/el/es/fr/it/pt/ru), Validator `da53728a` (`tags` Pflicht + `_checkCrossLanguageTags`, Selbsttest 51/0, 213.805 Prüfungen / 0 Fehler / 0 Warnungen), kein Versionsbump, Issue geschlossen |
-| #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – **am 18.12.2026 geprüft**: offen, Ist-Stand unverändert (nur `packs_de` hat 7 Grammatikdateien, 27–36 Blöcke, alle `draft`); Zuschnitt `l1` = Muttersprache entschieden, Ablage `grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` → 49 Dateien; Arbeitspakete #156–#160, #162, #163 (Daten) und #161 (App-Code); #156 (en) am 18.12.2026 erledigt (Commit `71f5c6b` in `learn_A_language_packs_en`); Validator prüft Grammatik nicht, App lädt nur `grammar_de`; Befund als Kommentar im Issue |
+| #154 | A1-Grammatik: Referenzdaten für die Kurssprachen en, el, es, fr, it, pt, ru – **am 18.12.2026 geprüft**: damals offen, Ist-Stand unverändert (nur `packs_de` hat 7 Grammatikdateien, 27–36 Blöcke, alle `draft`); Zuschnitt `l1` = Muttersprache entschieden, Ablage `grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` → 49 Dateien; Arbeitspakete #156–#160, #162, #163 (Daten) und #161 (App-Code); #156 (en) am 18.12.2026 erledigt (Commit `71f5c6b` in `learn_A_language_packs_en`); Validator prüft Grammatik weiterhin nicht; **abgeschlossen 19.12.2026**: alle 56 Dateien (8 Packs × 7) vorhanden, Release `a1-v1.10.0` (alle acht Packs 1.10.0, `contents` inkl. `grammar`, zentrales Manifest `fd7367fb`), App lädt sie seit #161; Issue geschlossen |
 | #156 | A1-Grammatik Muttersprache en: 7 Dateien `grammar_a1_en_<l2>.json` in `learn_A_language_packs_en` – **erledigt 18.12.2026** (Commit `71f5c6b`, 7 Dateien, 236 Blöcke, Schema 2.0.0 wie `packs_de`, Ablage `grammar/grammar_en/grammar_en_a1/`, kein Versionsbump, Issue geschlossen) |
-| #157 | A1-Grammatik Muttersprache el: 7 Dateien `grammar_a1_el_<l2>.json` in `learn_A_language_packs_el` – offen (Arbeitspaket zu #154) |
-| #158 | A1-Grammatik Muttersprache fr: 7 Dateien `grammar_a1_fr_<l2>.json` in `learn_A_language_packs_fr` – offen (Arbeitspaket zu #154) |
-| #159 | A1-Grammatik Muttersprache es: 7 Dateien `grammar_a1_es_<l2>.json` in `learn_A_language_packs_es` – offen (Arbeitspaket zu #154) |
-| #160 | A1-Grammatik Muttersprache pt: 7 Dateien `grammar_a1_pt_<l2>.json` in `learn_A_language_packs_pt` – offen (Arbeitspaket zu #154) |
-| #161 | App-Code: Grammatik für Muttersprachen ≠ de laden (`GrammarManagerImpl.pathFor`, `_nativeLang`/`mLang`, Session-Snapshot `l1`, Tests) – offen (Folge aus #154) |
-| #162 | A1-Grammatik Muttersprache it: 7 Dateien `grammar_a1_it_<l2>.json` in `learn_A_language_packs_it` – offen (Arbeitspaket zu #154) |
-| #163 | A1-Grammatik Muttersprache ru: 7 Dateien `grammar_a1_ru_<l2>.json` in `learn_A_language_packs_ru` – offen (Arbeitspaket zu #154) |
+| #157 | A1-Grammatik Muttersprache el: 7 Dateien `grammar_a1_el_<l2>.json` in `learn_A_language_packs_el` – **erledigt 19.12.2026** (Commit `870f1a6`, 252 Blöcke, im Release `a1-v1.10.0`), Issue geschlossen |
+| #158 | A1-Grammatik Muttersprache fr: 7 Dateien `grammar_a1_fr_<l2>.json` in `learn_A_language_packs_fr` – **erledigt 19.12.2026** (Commit `c82c729`, 180 Blöcke, im Release `a1-v1.10.0`), Issue geschlossen |
+| #159 | A1-Grammatik Muttersprache es: 7 Dateien `grammar_a1_es_<l2>.json` in `learn_A_language_packs_es` – **erledigt 19.12.2026** (Commit `fa05dbe`, 190 Blöcke, IDs normalisiert, im Release `a1-v1.10.0`), Issue geschlossen |
+| #160 | A1-Grammatik Muttersprache pt: 7 Dateien `grammar_a1_pt_<l2>.json` in `learn_A_language_packs_pt` – **erledigt 19.12.2026** (Commit `6942382`, 183 Blöcke, im Release `a1-v1.10.0`), Issue geschlossen |
+| #161 | App-Code: Grammatik für Muttersprachen ≠ de laden (`GrammarManagerImpl.pathFor`, `_nativeLang`/`mLang`, Session-Snapshot `l1`, Tests) – **erledigt 19.12.2026** (Commit `964e76d`, Version `1.41.0+84`, `flutter test` 538 grün, `flutter analyze` ohne Befund), Issue geschlossen |
+| #162 | A1-Grammatik Muttersprache it: 7 Dateien `grammar_a1_it_<l2>.json` in `learn_A_language_packs_it` – **erledigt 19.12.2026** (Commit `a6cc8e6`, 185 Blöcke, IDs normalisiert, im Release `a1-v1.10.0`), Issue geschlossen |
+| #163 | A1-Grammatik Muttersprache ru: 7 Dateien `grammar_a1_ru_<l2>.json` in `learn_A_language_packs_ru` – **erledigt 19.12.2026** (Commit `2024dac`, 194 Blöcke, IDs normalisiert, im Release `a1-v1.10.0`), Issue geschlossen |
 | #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – **am 19.12.2026 umgesetzt** (Validator-Checks `_checkCrossLanguageOrder`/`_checkCrossLanguageGroups`, Selbsttest 55/0, Workflow `validate-cross.yml` + 8 Aufruf-Dateien, 213.805 Prüfungen / 0 Fehler / 0 Warnungen, kein Versionsbump); **Issue am 19.12.2026 mit Befund-Kommentar geschlossen** |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
