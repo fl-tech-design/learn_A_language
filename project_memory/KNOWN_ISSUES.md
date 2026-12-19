@@ -222,7 +222,19 @@ bleiben (App-Modell kennt beide), Kategorien 11–12 wie im Entwurf. Prüfskript
 Issue geschlossen. Damit 28/49 Dateien aus #154; offen: #159 es, #160 pt,
 #162 it, #163 ru (Entwürfe liegen dort noch flach und unversioniert) und #161.
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59, #159, #160, #161, #162, #163; geschlossen: #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 19.12.2026 wurden #159 (es), #160 (pt), #162 (it) und #163 (ru) abgeschlossen –
+Commits `fa05dbe` (`packs_es`, 190 Blöcke/563 Beispiele), `a6cc8e6` (`packs_it`,
+185/502), `6942382` (`packs_pt`, 183/471), `2024dac` (`packs_ru`, 194/474), alle
+gepusht, Issues geschlossen. Nebst Ablage (`grammar/grammar_<l1>/grammar_<l1>_a1/`)
+und Metadaten (`ui_languages [<l1>]`, `content_version 0.1.0`) waren hier die IDs
+auf `gr_a1_<l2>_<bereich>_<nnn>` zu normalisieren (Entwürfe teils ohne Zielsprache
+oder mit falschem Präfix); `prerequisites` wurden mitgezogen. Unabhängige
+Prüfskripte: 0 Fehler (7 Dateien je Pack, 15 Top-Level-Felder, Pflicht-Blockfelder,
+`order` eindeutig, keine leeren Kategorien, IDs packweit eindeutig). Kein
+Versionsbump. **Damit sind alle 49 neuen Dateien aus #154 vorhanden.** Offen:
+#161 (App-Code) und der gemeinsame Release-Schritt der acht Packs.
+
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59, #161; geschlossen: #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|

@@ -232,7 +232,14 @@ Seit 19.12.2026 hat auch `learn_A_language_packs_fr` Grammatik (Ticket #158,
 Commit `c82c729`): `grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_<l2>.json`
 (7 Dateien, 180 Blöcke, 518 Beispiele, `l1 = fr`, Kategorien 11–12,
 `ui_languages ["fr"]`, `content_version 0.1.0`, `draft`); `fr_a1` bleibt 1.9.0
-mit Manifest-`contents` ohne `grammar`. Die App lädt
+mit Manifest-`contents` ohne `grammar`. Am 19.12.2026 folgten die vier übrigen
+Sprachen (Tickets #159/#160/#162/#163): `packs_es` `fa05dbe` (190 Blöcke/563
+Beispiele), `packs_it` `a6cc8e6` (185/502), `packs_pt` `6942382` (183/471),
+`packs_ru` `2024dac` (194/474), je 7 Dateien unter
+`grammar/grammar_<l1>/grammar_<l1>_a1/`; dort waren zusätzlich die IDs auf
+`gr_a1_<l2>_<bereich>_<nnn>` zu normalisieren (Entwürfe teils ohne Zielsprache
+oder mit falschem Präfix, `prerequisites` mitgezogen). Damit liegen alle 56
+A1-Grammatikdateien (8 Packs × 7) in den Repos – aber in keinem Release. Die App lädt
 `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json` über
 `GrammarManagerImpl.pathFor(level, language)` (`grammar_manager.dart`), wobei
 `language` = `NavigationState.activeLangCode` (Kurssprache) und `level` das
@@ -257,11 +264,16 @@ genau 3 Variationen, unbekannte Felder = Fehler, IDs unter
 `17484f5`, `packs_it` `b485817`, `packs_pt` `19a7a7e`, `packs_ru` `884a0e7`,
 `learn_A_language_packs` `a567a8d2`.
 
-**Update-Verhalten:** `packsWithUpdates()` (`pack_manager.dart:729–740`)
+**Update-Verhalten:** `packsWithUpdates()` (`lib/services/pack_manager.dart:716–740`)
 vergleicht die Marker-Version je `packId` mit `entry.version` des Manifests;
 eine gemeinsame Version über alle Packs ist nicht nötig – die Top-Level-Version
 des zusammengeführten Manifests wird nur `'multi'`, wenn die Repos abweichen,
-und nicht ausgewertet.
+und nicht ausgewertet. Die Startseite zeigt je Level-Zeile den vorhandenen
+Button `l10n.packUpdate` (`lib/screens/start_screen.dart`, gespeist aus
+`_updatablePackIds`), und `_autoMaintainMotherTongue()` (`start_screen.dart:117–155`)
+aktualisiert das **Muttersprachen-Pack** beim Start automatisch, sobald das Manifest
+eine höhere Version liefert. Nach einem Pack-Release ist daher **kein** zusätzlicher
+Update-Button nötig.
 
 **Installation** (`PackManager.install`, `pack_manager.dart:616–660`):
 Manifest → `packNotFound` → `min_app_version` via `isVersionAtLeast`

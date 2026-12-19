@@ -2,7 +2,13 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 19.12.2026 (Ticket #158 abgeschlossen – A1-Grammatik
+**Stand dieser Doku:** 19.12.2026 (Tickets #159 es, #160 pt, #162 it, #163 ru abgeschlossen –
+A1-Grammatik aller acht Muttersprachen vollständig: 56 Dateien in acht Packs; Commits
+`fa05dbe` (es, 190 Blöcke), `a6cc8e6` (it, 185), `6942382` (pt, 183), `2024dac` (ru, 194),
+je 7 Dateien unter `grammar/grammar_<l1>/grammar_<l1>_a1/`; IDs auf
+`gr_a1_<l2>_<bereich>_<nnn>` normalisiert und `prerequisites` mitgezogen; `ui_languages
+[<l1>]`, `content_version 0.1.0`, `draft`; kein Versionsbump; offen nur #161 App-Code und
+der gemeinsame Release-Schritt). Davor am 19.12.2026 Ticket #158 abgeschlossen – A1-Grammatik
 Muttersprache fr in `learn_A_language_packs_fr` (Commit `c82c729`, gepusht): 7 Dateien
 `grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_{de,en,el,es,it,pt,ru}.json`, 180 Blöcke
 (25–30 je Datei), 518 Beispiele, Schema 2.0.0, Kategorien 11–12 wie im Entwurf
@@ -245,6 +251,29 @@ Zielsprache (verlustfrei), `prerequisites`/`exam_focus` (App-Modell
 `language_dict/`, `audio/`, `manifest/`, `tools/`, `README.md`, `packVersion`;
 kein Versionsbump (App `1.40.0+83`, `fr_a1` 1.9.0 bleibt), Issue geschlossen.
 Damit 28/49 Dateien aus #154. Belege: `KNOWN_ISSUES.md` Abschnitt 1,
+`DATA_AND_PACKS.md` Abschnitt 5.
+**Am 19.12.2026 (Tickets #159 es, #160 pt, #162 it, #163 ru):** Die vier letzten
+A1-Grammatik-Sätze angelegt – Commits `fa05dbe` (`packs_es`, 190 Blöcke, 563
+Beispiele), `a6cc8e6` (`packs_it`, 185/502), `6942382` (`packs_pt`, 183/471),
+`2024dac` (`packs_ru`, 194/474), alle gepusht. Ablage wie bei #157/#158:
+`grammar/grammar_<l1>/grammar_<l1>_a1/grammar_a1_<l1>_<l2>.json` (die Entwürfe
+lagen flach unter `grammar/grammar_a1_<l1>_<l2>.json`, von
+`tools/build_packs.dart:98` nicht erfasst). **Zusätzlich waren die IDs zu
+normalisieren** – im Entwurf fehlte teils die Zielsprache (`gr_a1_syn_001`), teils
+stand die falsche Sprache im Präfix (`pt_a1_bhv_001`, `gr_a1_es_en_qst_001`,
+`gr_a1_it_…` in Dateien mit `l2=de/ru`); neues Schema `gr_a1_<l2>_<bereich>_<nnn>`
+(Bereiche `vrb, syn, qst, nou, pro, adj, bhv, mdl, con, det, cas, art, cop, par,
+pinf`), `prerequisites` mitgezogen und auf existierende IDs geprüft. Weiter:
+`ui_languages [<l1>]`, `content_version 0.1.0`, `l1_variant` `es-ES`/`it-IT`/`pt-PT`/
+`ru-RU`, Feldreihenfolge wie Vorbild; Textmaps behalten l1 + Zielsprache
+(verlustfrei), `prerequisites`/`exam_focus` bleiben. Unabhängige Prüfskripte über
+alle vier Packs: 7 Dateien je Pack, 15 Top-Level-Felder, Pflicht-Blockfelder,
+keine unbekannten Felder, `order` eindeutig, keine leeren Kategorien, IDs packweit
+eindeutig → 0 Fehler. Kein Versionsbump, keine Änderung an `language_dict/`,
+`audio/`, `manifest/`, `tools/`, `README.md`, `packVersion`; Issues geschlossen.
+**Damit sind alle 49 neuen Dateien aus #154 vorhanden** (8 Packs × 7 = 56). Offen:
+#161 (App-Code) und der gemeinsame Release-Schritt (`packVersion` + Manifest +
+Release + zentrales Manifest). Belege: `KNOWN_ISSUES.md` Abschnitt 1,
 `DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
