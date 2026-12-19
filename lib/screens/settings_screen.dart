@@ -205,17 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _storageSection(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final storage = context.read<StorageUserManager>();
-    final modeLabel = switch (storage.mode) {
-      StorageMode.json => l10n.storageModeJson,
-      StorageMode.shadow => l10n.storageModeShadow,
-      StorageMode.db => l10n.storageModeDb,
-    };
-    final check = storage.lastCheck;
-    final statusLabel = !storage.dbAvailable
-        ? l10n.msgStorageDbUnavailable
-        : (check.isEmpty
-            ? l10n.storageCheckOk
-            : l10n.storageCheckFailed(check.length));
+    final isDb = storage.mode == StorageMode.db;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,43 +213,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(l10n.storage,
             style: const TextStyle(fontSize: AppTheme.lblFontSize)),
         const SizedBox(height: AppTheme.contentSpacing / 2),
-        Text(modeLabel, style: const TextStyle(fontSize: AppTheme.infFontSize)),
-        const SizedBox(height: 4),
-        Text(statusLabel,
+        Text(isDb ? l10n.storageModeDb : l10n.storageModeJson,
             style: const TextStyle(fontSize: AppTheme.infFontSize)),
-        for (final line in check.take(5))
-          Text('• $line',
-              style: const TextStyle(
-                  fontSize: AppTheme.infFontSize, color: AppTheme.grey4)),
+        const SizedBox(height: 4),
+        Text(
+            storage.dbAvailable
+                ? l10n.storageDbActive
+                : l10n.msgStorageDbUnavailable,
+            style: const TextStyle(fontSize: AppTheme.infFontSize)),
         const SizedBox(height: 4),
         Text(l10n.storageHint,
             style: const TextStyle(
                 fontSize: AppTheme.infFontSize, color: AppTheme.grey4)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          OutlinedButton(
-              onPressed:
-                  storage.dbAvailable ? () => _runStorage(storage.checkAll) : null,
-              child: Text(toBeginningOfSentenceCase(l10n.storageCheckNow))),
-          if (storage.mode != StorageMode.db)
+          if (isDb)
             OutlinedButton(
-                onPressed: storage.dbAvailable
-                    ? () => _runStorage(storage.adoptDb,
-                        confirm: l10n.storageAdoptConfirm)
-                    : null,
-                child: Text(toBeginningOfSentenceCase(l10n.storageAdopt))),
-          if (storage.mode != StorageMode.json)
+                onPressed: () => _runStorage(storage.revertToJson,
+                    confirm: l10n.storageRevertConfirm),
+                child: Text(toBeginningOfSentenceCase(l10n.storageRevert)))
+          else
             OutlinedButton(
-                onPressed: () => _runStorage(storage.revertToJson),
-                child: Text(toBeginningOfSentenceCase(l10n.storageRevert))),
+                onPressed:
+                    storage.dbAvailable ? () => _runStorage(storage.useDb) : null,
+                child: Text(toBeginningOfSentenceCase(l10n.storageUseDb))),
         ]),
       ],
     );
   }
 
-  /// Führt eine Speicher-Aktion aus, fragt bei Bedarf nach und meldet das
-  /// Ergebnis als SnackBar. `List<String>` = Abweichungen, `String?` = Fehler.
-  Future<void> _runStorage(Future<Object?> Function() action,
+  /// Führt eine Speicher-Aktion aus, fragt bei Bedarf nach und meldet Fehler.
+  Future<void> _runStorage(Future<String?> Function() action,
       {String? confirm}) async {
     if (confirm != null) {
       final l10n = AppLocalizations.of(context);
@@ -280,20 +264,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (accepted != true) return;
     }
 
-    final result = await action();
+    final error = await action();
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    final message = switch (result) {
-      null => l10n.storageCheckOk,
-      final String text => text,
-      final List<String> diffs => diffs.isEmpty
-          ? l10n.storageCheckOk
-          : l10n.storageCheckFailed(diffs.length),
-      _ => l10n.storageCheckOk,
-    };
     setState(() {});
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   @override

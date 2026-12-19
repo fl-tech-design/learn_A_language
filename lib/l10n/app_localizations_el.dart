@@ -711,7 +711,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get msgStorageDbShadowFailed =>
-      'Το αντίγραφο SQLite αποκλίνει ή δεν ήταν δυνατή η εγγραφή. Τα δεδομένα JSON παραμένουν αμετάβλητα.';
+      'Τα δεδομένα SQLite αποκλίνουν από τα δεδομένα JSON. Τα αρχεία JSON παραμένουν αμετάβλητα.';
 
   @override
   String get storage => 'Αποθήκευση (δεδομένα χρήστη)';
@@ -720,34 +720,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String get storageModeJson => 'Αποθήκευση: μόνο αρχεία JSON';
 
   @override
-  String get storageModeShadow =>
-      'Αποθήκευση: JSON καθοριστικό, αντίγραφο SQLite';
-
-  @override
   String get storageModeDb => 'Αποθήκευση: SQLite';
-
-  @override
-  String get storageCheckOk => 'Σύγκριση: πανομοιότυπα';
-
-  @override
-  String storageCheckFailed(int count) {
-    return 'Σύγκριση: $count διαφορά(-ές)';
-  }
-
-  @override
-  String get storageCheckNow => 'Σύγκριση τώρα';
-
-  @override
-  String get storageAdopt => 'Υιοθέτηση SQLite';
 
   @override
   String get storageRevert => 'Παραμονή σε JSON';
 
   @override
-  String get storageAdoptConfirm =>
-      'Να χρησιμοποιηθεί μόνιμα το SQLite ως αποθήκευση; Τα αρχεία JSON διατηρούνται ως αντίγραφο ασφαλείας.';
+  String get storageHint =>
+      'Κατά την πρώτη εκκίνηση τα δεδομένα JSON μεταφέρονται μία φορά. Τα αρχεία JSON διατηρούνται ως αντίγραφο ασφαλείας.';
 
   @override
-  String get storageHint =>
-      'Η βάση δεδομένων ενημερώνεται στο παρασκήνιο. Καθοριστική γίνεται μόνο μετά την επιβεβαίωσή σας.';
+  String get storageDbActive =>
+      'Τα δεδομένα σου βρίσκονται στη βάση δεδομένων (SQLite).';
+
+  @override
+  String get storageUseDb => 'Χρήση SQLite ξανά';
+
+  @override
+  String get storageRevertConfirm =>
+      'Επιστροφή στα αρχεία JSON; Οι αλλαγές από τώρα γράφονται μόνο στα αρχεία JSON, η βάση δεδομένων μένει ως έχει.';
 }

@@ -402,11 +402,12 @@ class AppData {
   ///
   /// * `json`   – nur `data_app/files_user/data_<user>.json` (Altverhalten)
   /// * `shadow` – JSON ist maßgeblich, SQLite wird als Spiegel mitgeführt
-  /// * `db`     – SQLite ist maßgeblich (nach Bestätigung durch den Nutzer)
+  /// * `db`     – SQLite ist maßgeblich (Standard seit `1.43.1`)
   ///
-  /// Fehlt der Schlüssel in einer bestehenden Datei, gilt [shadow] als
-  /// Wunschzustand; ist die Datenbank nicht verfügbar, fällt
-  /// `StorageUserManager` auf [json] zurück.
+  /// Fehlt der Schlüssel in einer bestehenden Datei, gilt [db]: Die
+  /// JSON-Daten werden beim ersten Start einmalig migriert, danach nicht mehr
+  /// beschrieben (sie bleiben als eingefrorene Sicherung liegen). Ist die
+  /// Datenbank nicht verfügbar, fällt `StorageUserManager` auf [json] zurück.
   final String storageBackend;
 
   AppData({
@@ -415,7 +416,7 @@ class AppData {
     this.userLoggedIn = false,
     this.stayLoggedIn = true,
     this.wordsPerSession = 3,
-    this.storageBackend = 'shadow',
+    this.storageBackend = 'db',
   });
 
   factory AppData.fromJson(Map<String, dynamic> json) {

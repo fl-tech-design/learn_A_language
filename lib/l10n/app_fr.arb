@@ -295,16 +295,13 @@
     }
   },
   "msgStorageDbUnavailable": "Base de données indisponible – l'application continue avec les fichiers JSON.",
-  "msgStorageDbShadowFailed": "La copie SQLite diffère ou n'a pas pu être écrite. Les données JSON restent inchangées.",
+  "msgStorageDbShadowFailed": "Les données SQLite diffèrent des données JSON. Les fichiers JSON restent inchangés.",
   "storage": "Stockage (données utilisateur)",
   "storageModeJson": "Stockage : fichiers JSON uniquement",
-  "storageModeShadow": "Stockage : JSON déterminant, copie SQLite",
   "storageModeDb": "Stockage : SQLite",
-  "storageCheckOk": "Comparaison : identique",
-  "storageCheckFailed": "Comparaison : {count} écart(s)",
-  "storageCheckNow": "Comparer maintenant",
-  "storageAdopt": "Adopter SQLite",
   "storageRevert": "Rester sur JSON",
-  "storageAdoptConfirm": "Utiliser SQLite durablement comme stockage ? Les fichiers JSON sont conservés comme sauvegarde.",
-  "storageHint": "La base de données est tenue à jour en arrière-plan. Elle ne devient déterminante qu'après votre confirmation."
+  "storageHint": "Au premier démarrage, vos données JSON sont reprises une seule fois. Les fichiers JSON sont conservés comme sauvegarde.",
+  "storageDbActive": "Vos données se trouvent dans la base de données (SQLite).",
+  "storageUseDb": "Réutiliser SQLite",
+  "storageRevertConfirm": "Revenir aux fichiers JSON ? Les modifications à partir de maintenant ne seront enregistrées que dans les fichiers JSON ; la base de données reste inchangée."
 }

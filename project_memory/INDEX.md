@@ -2,31 +2,32 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Am 19.12.2026 (Ticket #167, Version `1.43.0+88`):** Benutzerdaten-Ablage
-umschaltbar. Neu: `lib/services/app_database.dart` (Drift/SQLite,
+**Am 19.12.2026 (Ticket #167, Version `1.43.1+89`):** Benutzerdaten-Ablage auf
+SQLite umgestellt. Neu: `lib/services/app_database.dart` (Drift/SQLite,
 `schemaVersion: 1`; Tabellen `users`, `vocab_entries`, `game_records`,
 `db_meta`), `lib/services/user_db_store.dart` (Laden/Schreiben/Abgleich;
 rekonstruiert `UserData` über DENSELBEN `UserData.fromJson` wie die JSON-Datei)
-und `lib/managers/storage_user_manager.dart` mit drei Modi: `json` /
-`shadow` (JSON maßgeblich, SQLite-Spiegel) / `db`. Beim Start
+und `lib/managers/storage_user_manager.dart` mit zwei Modi: `db` (SQLite
+maßgeblich, Standard) und `json` (Notausgang). Beim Start
 (`loading_screen.dart`, direkt nach `dataState.initialize()`) wird die DB
 geöffnet, `PRAGMA integrity_check` geprüft, jeder fehlende Benutzer aus
 `data_app/files_user/data_<user>.json` in EINER Transaktion migriert
-(SHA-256 der Quelle in `users.source_sha256`, Zeitpunkt in `users.migrated_at`),
-im Schattenbetrieb abgeglichen und bei JEDEM Fehler auf JSON zurückgefallen
-(`StorageErrorKind.dbUnavailable` / `dbShadowFailed`). Umschaltung in der App:
-Einstellungen → „Speicher" (`settings_screen.dart`, `_storageSection`) mit
-„Jetzt abgleichen" / „SQLite übernehmen" (nur bei fehlerfreiem Abgleich) /
-„Bei JSON bleiben". Das Flag `storage_backend` liegt in
+(SHA-256 der Quelle in `users.source_sha256`, Zeitpunkt in `users.migrated_at`)
+und **feldweise gegen die Quelle verifiziert**; bei jedem Fehler bleibt es bei
+den unveränderten JSON-Dateien (`StorageErrorKind.dbUnavailable` /
+`dbShadowFailed`). Danach ist SQLite maßgeblich, JSON wird **nicht mehr
+beschrieben** (eingefrorene Sicherung). Umschaltung in der App: Einstellungen →
+„Speicher" (`settings_screen.dart`, `_storageSection`) mit „Bei JSON bleiben"
+(Notausgang) bzw. „SQLite wieder verwenden". Das Flag `storage_backend` liegt in
 `data_app/app_data.json` (klein, bleibt JSON, auch bei defekter DB lesbar).
 **Wichtig:** AC 1 des Tickets (nur den betroffenen Datensatz schreiben) ist in
-dieser Version NOCH NICHT erfüllt – der Schattenbetrieb schreibt JSON weiter
-komplett und spiegelt delta-artig in die DB; zeilenweise Schreibpfade folgen in
-`1.44.0` nach der Übernahme durch den Nutzer. Sicherheitsnetz: Migration +
-Feldverifikation + Injection-Regressionstest (`a'; DROP TABLE users;--`);
-JSON-Dateien werden beim Migrieren nur gelesen, nie verändert. Doku:
-`DATA_AND_PACKS.md` Abschnitt 1/6, `ARCHITECTURE.md` (Persistenz),
-`DECISIONS.md` D23, `TESTING_CI.md`; App `1.42.1+87` → **`1.43.0+88`**, READMEs
+dieser Version NOCH NICHT erfüllt – SQLite ist maßgeblich, die Speicherung
+erfolgt aber weiter als Komplett-Upsert; zeilenweise Schreibpfade folgen in
+`1.44.0`. Sicherheitsnetz: Migration + Feldverifikation +
+Injection-Regressionstest (`a'; DROP TABLE users;--`); JSON-Dateien werden beim
+Migrieren nur gelesen, nie verändert. Doku:
+`DATA_AND_PACKS.md` Abschnitt 1, `ARCHITECTURE.md` (Persistenz),
+`DECISIONS.md` D23, `TESTING_CI.md`; App `1.42.1+87` → **`1.43.1+89`**, READMEs
 nachgezogen. Commit/Push nur nach ausdrücklicher Nutzerfreigabe.
 
 **Am 19.12.2026 (Nachtrag zu #169):** Startmenü nach Nutzer-Test korrigiert – in

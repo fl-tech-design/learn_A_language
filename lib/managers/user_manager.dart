@@ -68,7 +68,7 @@ class UserManagerImpl implements UserManager {
   /// über diese eine Stelle. Geliefert wird der getrimmte Name, wenn er der
   /// Whitelist entspricht, sonst `null`. Damit kann ein Benutzername niemals
   /// `..`, `/`, `\`, Laufwerksbuchstaben oder andere Pfadprimitive enthalten.
-  String? _safeUsername(String username) {
+  String? safeUsername(String username) {
     final trimmed = username.trim();
     if (trimmed.isEmpty || !_userNamePattern.hasMatch(trimmed)) return null;
     return trimmed;
@@ -77,7 +77,7 @@ class UserManagerImpl implements UserManager {
   @override
   Future<String> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict) async {
-    final normalized = _safeUsername(username);
+    final normalized = safeUsername(username);
     if (normalized == null) {
       // Einheitlicher Validierungs-Fehlerkanal: Derselbe Fall (unsicherer
       // Benutzername) wird in saveUserdata/addNewUserToList/setLoggedUname
@@ -113,7 +113,7 @@ class UserManagerImpl implements UserManager {
 
   @override
   Future<UserData?> loadUserdata(String username) async {
-    final name = _safeUsername(username);
+    final name = safeUsername(username);
     if (name == null) {
       log('loadUserdata: ungültiger Benutzername "$username" – kein Dateizugriff');
       return null;
@@ -126,7 +126,7 @@ class UserManagerImpl implements UserManager {
 
   @override
   Future<void> saveUserdata(String username, UserData data) async {
-    final name = _safeUsername(username);
+    final name = safeUsername(username);
     if (name == null) {
       throw PathRejectedException('data_app/files_user/data_$username.json',
           StateError('Ungültiger Benutzername "$username"'));
@@ -137,7 +137,7 @@ class UserManagerImpl implements UserManager {
 
   @override
   Future<void> addNewUserToList(String username) async {
-    final name = _safeUsername(username);
+    final name = safeUsername(username);
     if (name == null) {
       throw PathRejectedException('data_app/app_data.json',
           StateError('Ungültiger Benutzername "$username"'));
@@ -220,7 +220,7 @@ class UserManagerImpl implements UserManager {
 
   @override
   Future<void> setLoggedUname(String loggedUname) async {
-    final name = _safeUsername(loggedUname);
+    final name = safeUsername(loggedUname);
     if (name == null) {
       throw PathRejectedException('data_app/app_data.json',
           StateError('Ungültiger Benutzername "$loggedUname"'));

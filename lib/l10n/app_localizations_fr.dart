@@ -712,7 +712,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get msgStorageDbShadowFailed =>
-      'La copie SQLite diffère ou n\'a pas pu être écrite. Les données JSON restent inchangées.';
+      'Les données SQLite diffèrent des données JSON. Les fichiers JSON restent inchangés.';
 
   @override
   String get storage => 'Stockage (données utilisateur)';
@@ -721,33 +721,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storageModeJson => 'Stockage : fichiers JSON uniquement';
 
   @override
-  String get storageModeShadow => 'Stockage : JSON déterminant, copie SQLite';
-
-  @override
   String get storageModeDb => 'Stockage : SQLite';
-
-  @override
-  String get storageCheckOk => 'Comparaison : identique';
-
-  @override
-  String storageCheckFailed(int count) {
-    return 'Comparaison : $count écart(s)';
-  }
-
-  @override
-  String get storageCheckNow => 'Comparer maintenant';
-
-  @override
-  String get storageAdopt => 'Adopter SQLite';
 
   @override
   String get storageRevert => 'Rester sur JSON';
 
   @override
-  String get storageAdoptConfirm =>
-      'Utiliser SQLite durablement comme stockage ? Les fichiers JSON sont conservés comme sauvegarde.';
+  String get storageHint =>
+      'Au premier démarrage, vos données JSON sont reprises une seule fois. Les fichiers JSON sont conservés comme sauvegarde.';
 
   @override
-  String get storageHint =>
-      'La base de données est tenue à jour en arrière-plan. Elle ne devient déterminante qu\'après votre confirmation.';
+  String get storageDbActive =>
+      'Vos données se trouvent dans la base de données (SQLite).';
+
+  @override
+  String get storageUseDb => 'Réutiliser SQLite';
+
+  @override
+  String get storageRevertConfirm =>
+      'Revenir aux fichiers JSON ? Les modifications à partir de maintenant ne seront enregistrées que dans les fichiers JSON ; la base de données reste inchangée.';
 }

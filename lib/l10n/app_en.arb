@@ -312,23 +312,13 @@
     }
   },
   "msgStorageDbUnavailable": "Database unavailable - the app keeps using the JSON files.",
-  "msgStorageDbShadowFailed": "The SQLite mirror differs or could not be written. The JSON data is unchanged.",
+  "msgStorageDbShadowFailed": "SQLite data differs from the JSON data. The JSON files are unchanged.",
   "storage": "Storage (user data)",
   "storageModeJson": "Storage: JSON files only",
-  "storageModeShadow": "Storage: JSON authoritative, SQLite mirror",
   "storageModeDb": "Storage: SQLite",
-  "storageCheckOk": "Comparison: identical",
-  "storageCheckFailed": "Comparison: {count} difference(s)",
-  "storageCheckNow": "Compare now",
-  "storageAdopt": "Adopt SQLite",
   "storageRevert": "Stay on JSON",
-  "storageAdoptConfirm": "Use SQLite permanently as storage? The JSON files are kept as a backup.",
-  "storageHint": "The database is kept in the background. It only becomes authoritative after your confirmation.",
-  "@storageCheckFailed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  }
+  "storageHint": "On first start your JSON data is imported once. The JSON files are kept as a backup.",
+  "storageDbActive": "Your data is stored in the database (SQLite).",
+  "storageUseDb": "Use SQLite again",
+  "storageRevertConfirm": "Switch back to JSON files? Changes from now on are only written to the JSON files; the database stays as it is."
 }

@@ -711,7 +711,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get msgStorageDbShadowFailed =>
-      'La copia SQLite differisce o non è stato possibile scriverla. I dati JSON restano invariati.';
+      'I dati SQLite differiscono dai dati JSON. I file JSON restano invariati.';
 
   @override
   String get storage => 'Archiviazione (dati utente)';
@@ -720,34 +720,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storageModeJson => 'Archiviazione: solo file JSON';
 
   @override
-  String get storageModeShadow =>
-      'Archiviazione: JSON determinante, copia SQLite';
-
-  @override
   String get storageModeDb => 'Archiviazione: SQLite';
-
-  @override
-  String get storageCheckOk => 'Confronto: identico';
-
-  @override
-  String storageCheckFailed(int count) {
-    return 'Confronto: $count differenza/e';
-  }
-
-  @override
-  String get storageCheckNow => 'Confronta ora';
-
-  @override
-  String get storageAdopt => 'Adotta SQLite';
 
   @override
   String get storageRevert => 'Resta su JSON';
 
   @override
-  String get storageAdoptConfirm =>
-      'Usare SQLite come archiviazione permanente? I file JSON vengono conservati come backup.';
+  String get storageHint =>
+      'Al primo avvio i tuoi dati JSON vengono importati una volta. I file JSON restano come backup.';
 
   @override
-  String get storageHint =>
-      'Il database viene aggiornato in background. Diventa determinante solo dopo la tua conferma.';
+  String get storageDbActive => 'I tuoi dati si trovano nel database (SQLite).';
+
+  @override
+  String get storageUseDb => 'Usa di nuovo SQLite';
+
+  @override
+  String get storageRevertConfirm =>
+      'Tornare ai file JSON? Le modifiche da ora vengono salvate solo nei file JSON; il database resta invariato.';
 }

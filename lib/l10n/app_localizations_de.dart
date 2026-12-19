@@ -713,7 +713,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get msgStorageDbShadowFailed =>
-      'SQLite-Spiegel weicht ab oder konnte nicht geschrieben werden. Die JSON-Daten sind unverändert.';
+      'SQLite-Daten weichen von den JSON-Daten ab. Die JSON-Dateien bleiben unverändert.';
 
   @override
   String get storage => 'Speicher (Benutzerdaten)';
@@ -722,33 +722,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storageModeJson => 'Ablage: nur JSON-Dateien';
 
   @override
-  String get storageModeShadow => 'Ablage: JSON maßgeblich, SQLite-Spiegel';
-
-  @override
   String get storageModeDb => 'Ablage: SQLite';
-
-  @override
-  String get storageCheckOk => 'Abgleich: identisch';
-
-  @override
-  String storageCheckFailed(int count) {
-    return 'Abgleich: $count Abweichung(en)';
-  }
-
-  @override
-  String get storageCheckNow => 'Jetzt abgleichen';
-
-  @override
-  String get storageAdopt => 'SQLite übernehmen';
 
   @override
   String get storageRevert => 'Bei JSON bleiben';
 
   @override
-  String get storageAdoptConfirm =>
-      'SQLite dauerhaft als Ablage verwenden? Die JSON-Dateien bleiben als Sicherung erhalten.';
+  String get storageHint =>
+      'Beim ersten Start werden deine JSON-Daten einmalig übernommen. Die JSON-Dateien bleiben als Sicherung erhalten.';
 
   @override
-  String get storageHint =>
-      'Die Datenbank wird im Hintergrund mitgeführt. Maßgeblich wird sie erst nach deiner Bestätigung.';
+  String get storageDbActive => 'Deine Daten liegen in der Datenbank (SQLite).';
+
+  @override
+  String get storageUseDb => 'SQLite wieder verwenden';
+
+  @override
+  String get storageRevertConfirm =>
+      'Zurück auf JSON-Dateien wechseln? Änderungen ab jetzt liegen nur noch in den JSON-Dateien, die Datenbank bleibt stehen.';
 }

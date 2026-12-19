@@ -12,40 +12,42 @@ import '../services/user_db_store.dart';
 import 'user_manager.dart';
 
 /// Gewählte Ablage der Benutzerdaten (Ticket #167).
+///
+/// Es gibt nur zwei Zustände: JSON-Dateien (Altverhalten/Notausgang) oder
+/// SQLite (Standard seit `1.43.1`). Beim ersten Start nach dem Update werden
+/// die JSON-Daten einmalig migriert und danach nicht mehr beschrieben.
 enum StorageMode {
-  /// Nur JSON-Dateien (Altverhalten).
+  /// Nur JSON-Dateien (Altverhalten, Notausgang).
   json,
 
-  /// JSON ist maßgeblich, SQLite wird als Spiegel mitgeführt.
-  shadow,
-
-  /// SQLite ist maßgeblich (nach Bestätigung durch den Nutzer).
+  /// SQLite ist maßgeblich (Standard).
   db;
 
   static StorageMode parse(String? raw) => switch (raw) {
-        'db' => StorageMode.db,
         'json' => StorageMode.json,
-        _ => StorageMode.shadow,
+        // 'shadow' ist der Zwischenstand aus 1.43.0 und wird auf SQLite
+        // abgebildet (der Schattenbetrieb existiert nicht mehr).
+        'db' || 'shadow' => StorageMode.db,
+        _ => StorageMode.db,
       };
 
   String get key => name;
 }
 
-/// Benutzerdaten-Ablage mit drei Modi (Ticket #167).
+/// Benutzerdaten-Ablage mit zwei Modi (Ticket #167).
 ///
-/// * [StorageMode.json]   – alles wie bisher über [UserManagerImpl].
-/// * [StorageMode.shadow] – JSON bleibt maßgeblich; jede Speicherung wird
-///   zusätzlich in SQLite gespiegelt und beim Start abgeglichen.
-/// * [StorageMode.db]     – SQLite ist maßgeblich (nach `adoptDb()`).
+/// * [StorageMode.db]   – SQLite ist maßgeblich (Standard): Beim Start werden
+///   fehlende Benutzer einmalig aus den JSON-Dateien migriert und feldweise
+///   gegen die Quelle verifiziert; danach wird JSON nicht mehr beschrieben
+///   (es bleibt als eingefrorene Sicherung liegen).
+/// * [StorageMode.json] – Notausgang: alles wie bisher über [UserManagerImpl].
 ///
 /// Die Schreib-Warteschlange ([synchronized]) bleibt die des JSON-Managers:
-/// es gibt weiterhin genau EINE Serialisierung für alle Schreiber, unabhängig
-/// vom Modus.
+/// es gibt genau EINE Serialisierung für alle Schreiber.
 ///
-/// Fehler der Datenbank dürfen die JSON-Daten NIE beschädigen: im
-/// Schattenbetrieb wird ein DB-Fehler nur protokolliert, im DB-Modus als
-/// [PersistenceException] an den Aufrufer gegeben (damit die Screens ihre
-/// bestehenden Fehlerpfade behalten).
+/// DB-Fehler werden als [PersistenceException] an den Aufrufer gegeben (damit
+/// die Screens ihre bestehenden Fehlerpfade behalten). Gelingt die Migration
+/// nicht, bleibt die App bei den unveränderten JSON-Dateien.
 class StorageUserManager implements UserManager {
   final FileService _fileService;
   final UserManagerImpl _json;
@@ -54,17 +56,12 @@ class StorageUserManager implements UserManager {
   static const _dbPath = 'data_app/user_data.sqlite';
   static const _appDataPath = 'data_app/app_data.json';
 
-  /// Obergrenze der Abweichungen, die im Bericht angezeigt werden.
-  static const _maxReportLines = 20;
-
   AppDatabase? _db;
   UserDbStore? _store;
 
-  StorageMode _requested = StorageMode.shadow;
+  StorageMode _requested = StorageMode.db;
   StorageMode _mode = StorageMode.json;
   String? _dbFailure;
-  List<String> _lastCheck = const [];
-  String? _lastCheckAt;
 
   StorageUserManager(this._fileService, {bool enableDatabase = true})
       : _json = UserManagerImpl(_fileService),
@@ -82,10 +79,6 @@ class StorageUserManager implements UserManager {
 
   /// Klartext-Grund, warum die Datenbank nicht benutzt wird (`null` = ok).
   String? get dbFailure => _dbFailure;
-
-  /// Abweichungen des letzten Abgleichs (leer = JSON und DB stimmen überein).
-  List<String> get lastCheck => _lastCheck;
-  String? get lastCheckAt => _lastCheckAt;
 
   // ── Start ─────────────────────────────────────────────────────
   /// Öffnet die Datenbank, migriert fehlende Benutzer und setzt den Modus.
@@ -123,10 +116,23 @@ class StorageUserManager implements UserManager {
       return;
     }
 
-    await _migrateMissingUsers(appData.registeredUser);
+    // Migration: fehlende Benutzer einmalig aus den JSON-Dateien übernehmen –
+    // in EINER Transaktion je Benutzer, danach sofortige Feldverifikation.
+    // Nur wenn ALLE verlustfrei übernommen wurden, wird SQLite maßgeblich;
+    // sonst bleibt es bei den (unveränderten) JSON-Dateien.
+    final migrationOk = await _migrateMissingUsers(appData.registeredUser);
+    if (!migrationOk) {
+      log('storage: Migration nicht fehlerfrei – JSON bleibt maßgeblich');
+      _mode = StorageMode.json;
+      StorageErrorBus.instance.report(StorageErrorKind.dbShadowFailed);
+      return;
+    }
 
     _mode = _requested;
-    if (_mode == StorageMode.shadow) await checkAll();
+    // Ziel dauerhaft festhalten (Altbestände kennen den Schlüssel noch nicht).
+    if (appData.storageBackend != _requested.key) {
+      await _writeBackend(_requested);
+    }
   }
 
   Future<AppData> _readAppData() async {
@@ -140,9 +146,17 @@ class StorageUserManager implements UserManager {
 
   /// Schreibt alle registrierten Benutzer, die in der DB noch fehlen, aus der
   /// JSON-Quelle hinein und verifiziert sie sofort.
-  Future<void> _migrateMissingUsers(List<String> users) async {
+  /// Schreibt alle registrierten Benutzer, die in der DB noch fehlen, aus der
+  /// JSON-Quelle hinein und prüft sie sofort feldweise gegen die Quelle.
+  ///
+  /// Rückgabe `true`, wenn jeder Benutzer verlustfrei übernommen wurde. Bei
+  /// einer Abweichung oder einem Fehler wird der DB-Datensatz des betroffenen
+  /// Benutzers wieder entfernt (damit der nächste Start sauber migriert) und
+  /// `false` geliefert – der Aufrufer bleibt dann bei den JSON-Dateien.
+  Future<bool> _migrateMissingUsers(List<String> users) async {
     final store = _store;
-    if (store == null) return;
+    if (store == null) return false;
+    var ok = true;
     for (final username in users) {
       try {
         if (await store.exists(username)) continue;
@@ -156,13 +170,27 @@ class StorageUserManager implements UserManager {
         );
         final diff = await store.diff(username, data);
         if (diff.isNotEmpty) {
-          log('storage: Migration $username weicht ab: $diff');
-          StorageErrorBus.instance.report(StorageErrorKind.dbShadowFailed);
+          log('storage: Migration $username weicht ab (${diff.length}): '
+              '${diff.take(5).join('; ')}');
+          ok = false;
+          await _dropMigrated(username);
         }
       } catch (e) {
         log('storage: Migration von $username fehlgeschlagen ($e)');
-        StorageErrorBus.instance.report(StorageErrorKind.dbShadowFailed);
+        ok = false;
+        await _dropMigrated(username);
       }
+    }
+    return ok;
+  }
+
+  /// Entfernt einen unvollständig migrierten Datensatz, damit der nächste Start
+  /// erneut migriert (kein „halb migriert"-Zustand bleibt bestehen).
+  Future<void> _dropMigrated(String username) async {
+    try {
+      await _store?.delete(username);
+    } catch (e) {
+      log('storage: Teil-Migration von $username nicht entfernbar ($e)');
     }
   }
 
@@ -174,16 +202,39 @@ class StorageUserManager implements UserManager {
   @override
   Future<String> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict) async {
-    final message = await _json.createUserFile(username, mLang, languageDict);
-    // Neuen Benutzer direkt in den Spiegel übernehmen (Delta-Save ist
-    // idempotent, ein bereits vorhandener Benutzer wird nur aktualisiert).
     final store = _store;
+    if (_mode == StorageMode.db && store != null) {
+      // Im DB-Modus entsteht der Benutzer direkt in SQLite – es wird KEINE
+      // neue JSON-Datei angelegt. Die Namensprüfung bleibt an der zentralen
+      // Stelle `UserManagerImpl.safeUsername` (Whitelist).
+      final normalized = _json.safeUsername(username);
+      if (normalized == null) {
+        throw PathRejectedException('data_app/files_user/data_$username.json',
+            StateError('Ungültiger Benutzername "$username"'));
+      }
+      if (await store.exists(normalized)) {
+        return 'Benutzer $normalized existiert bereits.';
+      }
+      await store.save(
+          normalized,
+          UserData(
+            uName: normalized,
+            mLang: mLang,
+            progress: const {'A1': 0, 'A2': 0, 'B1': 0, 'B2': 0, 'C1': 0, 'C2': 0},
+            learnedLanguages: const [],
+            language: languageDict,
+          ));
+      return 'Benutzer $normalized wurde erfolgreich erstellt.';
+    }
+
+    final message = await _json.createUserFile(username, mLang, languageDict);
     if (store != null) {
       try {
         final data = await _json.loadUserdata(username);
         if (data != null) await store.save(username, data);
       } catch (e) {
-        log('storage: Spiegel für neuen Benutzer $username fehlgeschlagen ($e)');
+        log('storage: DB-Übernahme für neuen Benutzer $username '
+            'fehlgeschlagen ($e)');
       }
     }
     return message;
@@ -217,18 +268,8 @@ class StorageUserManager implements UserManager {
       return;
     }
 
-    // JSON ist maßgeblich (Modus json oder shadow).
+    // Notausgang: JSON ist maßgeblich (kein Parallelschreiben).
     await _json.saveUserdata(username, data);
-
-    if (_mode == StorageMode.shadow && store != null) {
-      try {
-        await store.save(username, data);
-      } catch (e) {
-        // Spiegel darf die maßgebliche JSON-Ablage niemals stören.
-        log('storage: Spiegel-Speichern für $username fehlgeschlagen ($e)');
-        StorageErrorBus.instance.report(StorageErrorKind.dbShadowFailed);
-      }
-    }
   }
 
   @override
@@ -257,56 +298,33 @@ class StorageUserManager implements UserManager {
   Future<void> setLoggedUname(String loggedUname) =>
       _json.setLoggedUname(loggedUname);
 
-  // ── Abgleich und Umschaltung ──────────────────────────────────
-  /// Vergleicht für ALLE registrierten Benutzer den JSON-Stand mit der DB.
-  ///
-  /// Rückgabe: die Abweichungen (max. [_maxReportLines] Zeilen). Leer = alles
-  /// identisch. Das Ergebnis ist zusätzlich über [lastCheck] abrufbar.
-  Future<List<String>> checkAll() async {
-    final store = _store;
-    if (store == null) return const [];
-    final users = (await _readAppData()).registeredUser;
+  // ── Umschaltung (Notausgänge) ─────────────────────────────────
 
-    final problems = <String>[];
-    for (final username in users) {
-      if (problems.length >= _maxReportLines) break;
+  /// Macht SQLite (wieder) zur maßgeblichen Ablage.
+  ///
+  /// Übernimmt den aktuellen JSON-Stand ALLER registrierten Benutzer in die
+  /// Datenbank und setzt das Flag. Rückgabe `null` bei Erfolg, sonst ein
+  /// Klartext-Fehler für die UI.
+  Future<String?> useDb() async {
+    final store = _store;
+    if (store == null) return 'Die Datenbank ist nicht verfügbar.';
+
+    for (final username in (await _readAppData()).registeredUser) {
       try {
-        final jsonData = await _json.loadUserdata(username);
-        if (jsonData == null) continue;
-        final diffs = await store.diff(username, jsonData);
-        for (final line in diffs) {
-          if (problems.length >= _maxReportLines) break;
-          problems.add('$username: $line');
-        }
+        final data = await _json.loadUserdata(username);
+        if (data == null) continue;
+        await store.save(username, data);
+        await store.markMigrated(
+          username,
+          sha256.convert(utf8.encode(jsonEncode(data.toJson()))).toString(),
+          DateTime.now(),
+        );
       } catch (e) {
-        problems.add('$username: Abgleich fehlgeschlagen ($e)');
+        log('storage: Übernahme von $username in die DB fehlgeschlagen ($e)');
+        return 'Übernahme fehlgeschlagen ($username): $e';
       }
     }
 
-    _lastCheck = problems;
-    _lastCheckAt = DateTime.now().toIso8601String();
-    try {
-      await store.setMeta(DbMetaKeys.lastCheck,
-          problems.isEmpty ? 'ok' : '${problems.length} Abweichung(en)');
-      await store.setMeta(DbMetaKeys.lastCheckAt, _lastCheckAt);
-    } catch (e) {
-      log('storage: Abgleich-Ergebnis nicht speicherbar ($e)');
-    }
-    return problems;
-  }
-
-  /// Macht SQLite zur maßgeblichen Ablage – nur wenn der Abgleich fehlerfrei
-  /// ist. Rückgabe `null` bei Erfolg, sonst ein Klartext-Fehler für die UI.
-  Future<String?> adoptDb() async {
-    final store = _store;
-    if (store == null) {
-      return 'Die Datenbank ist nicht verfügbar.';
-    }
-    final problems = await checkAll();
-    if (problems.isNotEmpty) {
-      return 'Der Abgleich ist nicht fehlerfrei '
-          '(${problems.length} Abweichung(en)). Übernahme abgebrochen.';
-    }
     await _writeBackend(StorageMode.db);
     _requested = StorageMode.db;
     _mode = StorageMode.db;
@@ -318,16 +336,6 @@ class StorageUserManager implements UserManager {
     await _writeBackend(StorageMode.json);
     _requested = StorageMode.json;
     _mode = StorageMode.json;
-    return null;
-  }
-
-  /// Setzt den Schattenbetrieb wieder aktiv (JSON maßgeblich, DB Spiegel).
-  Future<String?> useShadow() async {
-    if (_store == null) return 'Die Datenbank ist nicht verfügbar.';
-    await _writeBackend(StorageMode.shadow);
-    _requested = StorageMode.shadow;
-    _mode = StorageMode.shadow;
-    await checkAll();
     return null;
   }
 

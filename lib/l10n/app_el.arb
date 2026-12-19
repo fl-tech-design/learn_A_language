@@ -295,16 +295,13 @@
     }
   },
   "msgStorageDbUnavailable": "Η βάση δεδομένων δεν είναι διαθέσιμη – η εφαρμογή συνεχίζει με τα αρχεία JSON.",
-  "msgStorageDbShadowFailed": "Το αντίγραφο SQLite αποκλίνει ή δεν ήταν δυνατή η εγγραφή. Τα δεδομένα JSON παραμένουν αμετάβλητα.",
+  "msgStorageDbShadowFailed": "Τα δεδομένα SQLite αποκλίνουν από τα δεδομένα JSON. Τα αρχεία JSON παραμένουν αμετάβλητα.",
   "storage": "Αποθήκευση (δεδομένα χρήστη)",
   "storageModeJson": "Αποθήκευση: μόνο αρχεία JSON",
-  "storageModeShadow": "Αποθήκευση: JSON καθοριστικό, αντίγραφο SQLite",
   "storageModeDb": "Αποθήκευση: SQLite",
-  "storageCheckOk": "Σύγκριση: πανομοιότυπα",
-  "storageCheckFailed": "Σύγκριση: {count} διαφορά(-ές)",
-  "storageCheckNow": "Σύγκριση τώρα",
-  "storageAdopt": "Υιοθέτηση SQLite",
   "storageRevert": "Παραμονή σε JSON",
-  "storageAdoptConfirm": "Να χρησιμοποιηθεί μόνιμα το SQLite ως αποθήκευση; Τα αρχεία JSON διατηρούνται ως αντίγραφο ασφαλείας.",
-  "storageHint": "Η βάση δεδομένων ενημερώνεται στο παρασκήνιο. Καθοριστική γίνεται μόνο μετά την επιβεβαίωσή σας."
+  "storageHint": "Κατά την πρώτη εκκίνηση τα δεδομένα JSON μεταφέρονται μία φορά. Τα αρχεία JSON διατηρούνται ως αντίγραφο ασφαλείας.",
+  "storageDbActive": "Τα δεδομένα σου βρίσκονται στη βάση δεδομένων (SQLite).",
+  "storageUseDb": "Χρήση SQLite ξανά",
+  "storageRevertConfirm": "Επιστροφή στα αρχεία JSON; Οι αλλαγές από τώρα γράφονται μόνο στα αρχεία JSON, η βάση δεδομένων μένει ως έχει."
 }

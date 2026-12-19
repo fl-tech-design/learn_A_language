@@ -1433,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @msgStorageDbShadowFailed.
   ///
   /// In en, this message translates to:
-  /// **'The SQLite mirror differs or could not be written. The JSON data is unchanged.'**
+  /// **'SQLite data differs from the JSON data. The JSON files are unchanged.'**
   String get msgStorageDbShadowFailed;
 
   /// No description provided for @storage.
@@ -1448,41 +1448,11 @@ abstract class AppLocalizations {
   /// **'Storage: JSON files only'**
   String get storageModeJson;
 
-  /// No description provided for @storageModeShadow.
-  ///
-  /// In en, this message translates to:
-  /// **'Storage: JSON authoritative, SQLite mirror'**
-  String get storageModeShadow;
-
   /// No description provided for @storageModeDb.
   ///
   /// In en, this message translates to:
   /// **'Storage: SQLite'**
   String get storageModeDb;
-
-  /// No description provided for @storageCheckOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparison: identical'**
-  String get storageCheckOk;
-
-  /// No description provided for @storageCheckFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparison: {count} difference(s)'**
-  String storageCheckFailed(int count);
-
-  /// No description provided for @storageCheckNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare now'**
-  String get storageCheckNow;
-
-  /// No description provided for @storageAdopt.
-  ///
-  /// In en, this message translates to:
-  /// **'Adopt SQLite'**
-  String get storageAdopt;
 
   /// No description provided for @storageRevert.
   ///
@@ -1490,17 +1460,29 @@ abstract class AppLocalizations {
   /// **'Stay on JSON'**
   String get storageRevert;
 
-  /// No description provided for @storageAdoptConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Use SQLite permanently as storage? The JSON files are kept as a backup.'**
-  String get storageAdoptConfirm;
-
   /// No description provided for @storageHint.
   ///
   /// In en, this message translates to:
-  /// **'The database is kept in the background. It only becomes authoritative after your confirmation.'**
+  /// **'On first start your JSON data is imported once. The JSON files are kept as a backup.'**
   String get storageHint;
+
+  /// No description provided for @storageDbActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is stored in the database (SQLite).'**
+  String get storageDbActive;
+
+  /// No description provided for @storageUseDb.
+  ///
+  /// In en, this message translates to:
+  /// **'Use SQLite again'**
+  String get storageUseDb;
+
+  /// No description provided for @storageRevertConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to JSON files? Changes from now on are only written to the JSON files; the database stays as it is.'**
+  String get storageRevertConfirm;
 }
 
 class _AppLocalizationsDelegate

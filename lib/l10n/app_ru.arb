@@ -295,16 +295,13 @@
     }
   },
   "msgStorageDbUnavailable": "База данных недоступна – приложение продолжает использовать файлы JSON.",
-  "msgStorageDbShadowFailed": "Копия SQLite отличается или не удалось выполнить запись. Данные JSON не изменены.",
+  "msgStorageDbShadowFailed": "Данные SQLite отличаются от данных JSON. Файлы JSON не изменены.",
   "storage": "Хранилище (данные пользователя)",
   "storageModeJson": "Хранилище: только файлы JSON",
-  "storageModeShadow": "Хранилище: JSON определяет данные, копия SQLite",
   "storageModeDb": "Хранилище: SQLite",
-  "storageCheckOk": "Сверка: идентично",
-  "storageCheckFailed": "Сверка: расхождений: {count}",
-  "storageCheckNow": "Сверить сейчас",
-  "storageAdopt": "Принять SQLite",
   "storageRevert": "Остаться на JSON",
-  "storageAdoptConfirm": "Использовать SQLite как постоянное хранилище? Файлы JSON сохраняются как резервная копия.",
-  "storageHint": "База данных ведётся в фоновом режиме. Определяющей она становится только после вашего подтверждения."
+  "storageHint": "При первом запуске данные JSON переносятся один раз. Файлы JSON сохраняются как резервная копия.",
+  "storageDbActive": "Ваши данные хранятся в базе данных (SQLite).",
+  "storageUseDb": "Снова использовать SQLite",
+  "storageRevertConfirm": "Вернуться к файлам JSON? Изменения с этого момента сохраняются только в файлах JSON; база данных остаётся как есть."
 }

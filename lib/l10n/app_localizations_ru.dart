@@ -712,7 +712,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get msgStorageDbShadowFailed =>
-      'Копия SQLite отличается или не удалось выполнить запись. Данные JSON не изменены.';
+      'Данные SQLite отличаются от данных JSON. Файлы JSON не изменены.';
 
   @override
   String get storage => 'Хранилище (данные пользователя)';
@@ -721,34 +721,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get storageModeJson => 'Хранилище: только файлы JSON';
 
   @override
-  String get storageModeShadow =>
-      'Хранилище: JSON определяет данные, копия SQLite';
-
-  @override
   String get storageModeDb => 'Хранилище: SQLite';
-
-  @override
-  String get storageCheckOk => 'Сверка: идентично';
-
-  @override
-  String storageCheckFailed(int count) {
-    return 'Сверка: расхождений: $count';
-  }
-
-  @override
-  String get storageCheckNow => 'Сверить сейчас';
-
-  @override
-  String get storageAdopt => 'Принять SQLite';
 
   @override
   String get storageRevert => 'Остаться на JSON';
 
   @override
-  String get storageAdoptConfirm =>
-      'Использовать SQLite как постоянное хранилище? Файлы JSON сохраняются как резервная копия.';
+  String get storageHint =>
+      'При первом запуске данные JSON переносятся один раз. Файлы JSON сохраняются как резервная копия.';
 
   @override
-  String get storageHint =>
-      'База данных ведётся в фоновом режиме. Определяющей она становится только после вашего подтверждения.';
+  String get storageDbActive => 'Ваши данные хранятся в базе данных (SQLite).';
+
+  @override
+  String get storageUseDb => 'Снова использовать SQLite';
+
+  @override
+  String get storageRevertConfirm =>
+      'Вернуться к файлам JSON? Изменения с этого момента сохраняются только в файлах JSON; база данных остаётся как есть.';
 }

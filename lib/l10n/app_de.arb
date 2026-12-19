@@ -295,16 +295,13 @@
     }
   },
   "msgStorageDbUnavailable": "Datenbank nicht verfügbar – die App nutzt weiterhin die JSON-Dateien.",
-  "msgStorageDbShadowFailed": "SQLite-Spiegel weicht ab oder konnte nicht geschrieben werden. Die JSON-Daten sind unverändert.",
+  "msgStorageDbShadowFailed": "SQLite-Daten weichen von den JSON-Daten ab. Die JSON-Dateien bleiben unverändert.",
   "storage": "Speicher (Benutzerdaten)",
   "storageModeJson": "Ablage: nur JSON-Dateien",
-  "storageModeShadow": "Ablage: JSON maßgeblich, SQLite-Spiegel",
   "storageModeDb": "Ablage: SQLite",
-  "storageCheckOk": "Abgleich: identisch",
-  "storageCheckFailed": "Abgleich: {count} Abweichung(en)",
-  "storageCheckNow": "Jetzt abgleichen",
-  "storageAdopt": "SQLite übernehmen",
   "storageRevert": "Bei JSON bleiben",
-  "storageAdoptConfirm": "SQLite dauerhaft als Ablage verwenden? Die JSON-Dateien bleiben als Sicherung erhalten.",
-  "storageHint": "Die Datenbank wird im Hintergrund mitgeführt. Maßgeblich wird sie erst nach deiner Bestätigung."
+  "storageHint": "Beim ersten Start werden deine JSON-Daten einmalig übernommen. Die JSON-Dateien bleiben als Sicherung erhalten.",
+  "storageDbActive": "Deine Daten liegen in der Datenbank (SQLite).",
+  "storageUseDb": "SQLite wieder verwenden",
+  "storageRevertConfirm": "Zurück auf JSON-Dateien wechseln? Änderungen ab jetzt liegen nur noch in den JSON-Dateien, die Datenbank bleibt stehen."
 }
