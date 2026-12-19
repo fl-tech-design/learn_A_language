@@ -33,7 +33,7 @@ abgeschlossen, Commit `563afdf`; Ticket #59 am 16.12.2026 geprüft – bleibt
 optional offen; Ticket #139 am 16.12.2026 geprüft und geschlossen – Korrektur
 `87f10a9` im Packs-Repo, seit #141 im Release `el_a1` 1.9.0 ausgeliefert;
 davor #144/#143/#142/#124).
-App-Version `1.42.0+86` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
+App-Version `1.42.1+87` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
@@ -338,7 +338,7 @@ mit Befund-Kommentar geschlossen (Commit `886fe97`). Tests: +9, `flutter test`
 | #166 | Lernmodell: SM-2 oder FSRS statt linearer Intervalle 1–7 Tage (Folge-Ticket aus #164) – **offen** |
 | #167 | Speicherung: Benutzerdaten auf SQLite (z. B. Drift) umstellen (Folge-Ticket aus #164) – **offen** |
 | #168 | Downloads: Text und Audio in getrennten Sprachpaketen ausliefern (Folge-Ticket aus #164) – **offen** |
-| #169 | Startmenü: Menüauswahl des Kurses inline in „Meine Sprachen“ – **am 19.12.2026 umgesetzt** (Version `1.42.0+86`): `_CourseMenu` ersetzt `_CourseDetailView` (kein eigener Screen, kein „Zurück“), `_selectedCourseId` toggelt die Level-Karte, `hasContent` aus `courseHasContent`; +1 Test, 548 grün, `flutter analyze` ohne Befund, READMEs auf `1.42.0+86`; **Issue am 19.12.2026 mit Befund-Kommentar geschlossen** (Commit `ba21894`, gepusht) |
+| #169 | Startmenü: Menüauswahl des Kurses inline in „Meine Sprachen“ – **am 19.12.2026 umgesetzt** (Version `1.42.0+86`): `_CourseMenu` ersetzt `_CourseDetailView` (kein eigener Screen, kein „Zurück“), `_selectedCourseId` toggelt die Level-Karte, `hasContent` aus `courseHasContent`; +1 Test, 548 grün, `flutter analyze` ohne Befund, READMEs auf `1.42.0+86`; **Issue am 19.12.2026 mit Befund-Kommentar geschlossen** (Commit `ba21894`, gepusht). **Nachtrag 19.12.2026 nach Nutzer-Test** (Version `1.42.1+87`): in „Meine Sprachen“ keine Paket-Buttons mehr (kein Papierkorb/`Aktualisieren`), Level-Karte = Level links + Minus-Button (Kurs entfernen) rechts, Menüauswahl **sofort sichtbar**; `_CoursePackControls` nur noch in „Neue Sprachen entdecken“ |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
 ### Ticket #169 am 19.12.2026 umgesetzt – Startmenü: Menüauswahl inline
@@ -364,6 +364,18 @@ per Button freigegeben); Test `test/start_screen_test.dart` +1 (inline auf,
 548 grün, `flutter analyze` „No issues found!“, READMEs (`README*.md`) auf
 `1.42.0+86`. Commit `ba21894` (gepusht); Issue #169 am 19.12.2026 mit
 Befund-Kommentar geschlossen.
+
+Nachtrag (19.12.2026, nach Nutzer-Test): In „Meine Sprachen“ waren das
+Aufklappen per Tipp und die Paket-Buttons (Papierkorb/„Aktualisieren“) nicht
+gewünscht. Umgesetzt (Version `1.42.1+87`): Level-Karte = Level links,
+Minus-Button rechts (Kurs entfernen, weiter mit Bestätigungsdialog), darunter
+**immer** die Menüauswahl; `_selectedCourseId`, `onTap` und `selectedId`
+entfernt, `_MyCoursesSection` braucht die Paket-Parameter
+(`installedPackIds`/`updatablePackIds`/`availablePackIds`/`busyPackId`/
+`installSteps`/`onInstall`/`onUninstall`) nicht mehr. `_CoursePackControls`
+bleibt ausschließlich in `_NewLanguagesSection` (Installieren/Aktualisieren/
+Deinstallieren, Update-Hinweis leuchtet dort auf). Test angepasst
+(`start_screen_test.dart`, 10/10).
 
 ### Ticket #155 am 19.12.2026 geprüft und umgesetzt – Reihenfolge/Gruppen + Auslösung
 

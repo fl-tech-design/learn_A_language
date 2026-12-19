@@ -26,7 +26,6 @@ class StartScreen extends StatefulWidget {
 
 class _StartScreenState extends State<StartScreen> {
   bool _checked = false;
-  String? _selectedCourseId;
   final Set<String> _expandedMyLanguages = {};
   final Set<String> _expandedNewLanguages = {};
 
@@ -420,10 +419,6 @@ class _StartScreenState extends State<StartScreen> {
     );
     if (confirmed != true || !mounted) return;
     await userState.removeCourse(courseId);
-    if (!mounted) return;
-    setState(() {
-      if (_selectedCourseId == courseId) _selectedCourseId = null;
-    });
   }
 
   @override
@@ -481,19 +476,7 @@ class _StartScreenState extends State<StartScreen> {
                           // ── Meine Kurse ──
                           _MyCoursesSection(
                             courses: courses,
-                            installedPackIds: _installedPackIds,
-                            updatablePackIds: _updatablePackIds,
-                            availablePackIds: _availablePackIds,
-                            busyPackId: _busyPackId,
-                            installSteps: _packInstallSteps,
-                            onInstall: _installPack,
-                            onUninstall: _uninstallPack,
-                            selectedId: _selectedCourseId,
                             expandedLanguages: _expandedMyLanguages,
-                            onTap: (id) => setState(() {
-                              _selectedCourseId =
-                                  _selectedCourseId == id ? null : id;
-                            }),
                             onRemove: _confirmRemoveCourse,
                             hasContent: userState.courseHasContent,
                             onToggleLanguage: (code) => setState(() {
@@ -545,19 +528,7 @@ class _StartScreenState extends State<StartScreen> {
                                 flex: 4,
                                 child: _MyCoursesSection(
                                   courses: courses,
-                                  installedPackIds: _installedPackIds,
-                                  updatablePackIds: _updatablePackIds,
-                                  availablePackIds: _availablePackIds,
-                                  busyPackId: _busyPackId,
-                                  installSteps: _packInstallSteps,
-                                  onInstall: _installPack,
-                                  onUninstall: _uninstallPack,
-                                  selectedId: _selectedCourseId,
                                   expandedLanguages: _expandedMyLanguages,
-                                  onTap: (id) => setState(() {
-                                    _selectedCourseId =
-                                        _selectedCourseId == id ? null : id;
-                                  }),
                                   onRemove: _confirmRemoveCourse,
                                   hasContent: userState.courseHasContent,
                                   onToggleLanguage: (code) => setState(() {
@@ -768,18 +739,14 @@ class _UserInfoBoxState extends State<_UserInfoBox> with RouteAware {
 }
 
 /// Vertical list of the user's courses, grouped by language with foldable levels.
+///
+/// Ticket #169: Jede Level-Karte zeigt oben links das Level und oben rechts den
+/// Minus-Button (Kurs entfernen); die Menüauswahl steht direkt darunter. Die
+/// Paket-Buttons (Installieren/Aktualisieren/Deinstallieren) gibt es nur in
+/// „Neue Sprachen entdecken“.
 class _MyCoursesSection extends StatelessWidget {
   final List<LanguageCourse> courses;
-  final Set<String> installedPackIds;
-  final Set<String> updatablePackIds;
-  final Set<String> availablePackIds;
-  final String? busyPackId;
-  final Map<String, PackInstallStep> installSteps;
-  final ValueChanged<String> onInstall;
-  final ValueChanged<String> onUninstall;
-  final String? selectedId;
   final Set<String> expandedLanguages;
-  final ValueChanged<String> onTap;
   final ValueChanged<String> onRemove;
 
   /// Prüft, ob der Kurs Inhalte hat (steuert die Inline-Menüauswahl,
@@ -790,16 +757,7 @@ class _MyCoursesSection extends StatelessWidget {
 
   const _MyCoursesSection({
     required this.courses,
-    required this.installedPackIds,
-    required this.updatablePackIds,
-    required this.availablePackIds,
-    this.busyPackId,
-    required this.installSteps,
-    required this.onInstall,
-    required this.onUninstall,
-    required this.selectedId,
     required this.expandedLanguages,
-    required this.onTap,
     required this.onRemove,
     required this.hasContent,
     required this.onToggleLanguage,
@@ -867,68 +825,44 @@ class _MyCoursesSection extends StatelessWidget {
               if (expanded) ...[
                 const SizedBox(height: 4),
                 ...langCourses.map((c) {
-                  final selected = c.id == selectedId;
                   return Padding(
                     padding: const EdgeInsets.only(left: 16, bottom: 6),
-                    child: GestureDetector(
-                      onTap: () => onTap(c.id),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: selected
-                                ? AppTheme.colorPrimary
-                                : AppTheme.grey3,
-                            width: selected ? 2 : 1,
-                          ),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 6, horizontal: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(children: [
-                              Text(
-                                c.level,
-                                style: const TextStyle(
-                                    fontSize: AppTheme.infFontSize,
-                                    color: Colors.white),
-                              ),
-                              if (selected)
-                                const Icon(Icons.check_circle,
-                                    color: AppTheme.colorPrimary, size: 18),
-                              const Spacer(),
-                              IconButton(
-                                onPressed: () => onRemove(c.id),
-                                icon: const Icon(Icons.remove_circle_outline,
-                                    color: AppTheme.grey4, size: 18),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                    minWidth: 24, minHeight: 24),
-                                tooltip: l10n.titRemoveCourse,
-                              ),
-                            ]),
-                            _CoursePackControls(
-                              packId: coursePackId(c.languageCode, c.level),
-                              installedPackIds: installedPackIds,
-                              updatablePackIds: updatablePackIds,
-                              availablePackIds: availablePackIds,
-                              busyPackId: busyPackId,
-                              installSteps: installSteps,
-                              onInstall: onInstall,
-                              onUninstall: onUninstall,
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppTheme.grey3),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 6, horizontal: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Text(
+                              c.level,
+                              style: const TextStyle(
+                                  fontSize: AppTheme.infFontSize,
+                                  color: Colors.white),
                             ),
-                            // Ticket #169: Menüauswahl des Kurses direkt in
-                            // der aufgeklappten Level-Zeile (kein eigener
-                            // Screen, kein Zurück-Button).
-                            if (selected)
-                              _CourseMenu(
-                                course: c,
-                                hasContent: hasContent(c),
-                              ),
-                          ],
-                        ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () => onRemove(c.id),
+                              icon: const Icon(Icons.remove_circle_outline,
+                                  color: AppTheme.grey4, size: 18),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                  minWidth: 24, minHeight: 24),
+                              tooltip: l10n.titRemoveCourse,
+                            ),
+                          ]),
+                          // Ticket #169: Menüauswahl direkt sichtbar (ohne
+                          // Antippen); Paket-Buttons nur in „Neue Sprachen“.
+                          _CourseMenu(
+                            course: c,
+                            hasContent: hasContent(c),
+                          ),
+                        ],
                       ),
                     ),
                   );

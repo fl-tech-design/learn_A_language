@@ -83,11 +83,13 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   Turbo-Lv-Select, WordSearch(+Select), Crossword(+Select), Hangman(+Select),
   FillIn(+Select), Grammar(+Detail), ProgressGroup, Settings, Dialogue, Reading.
 - Start (`lib/screens/start_screen.dart`, Ticket #169): „Meine Sprachen“ zeigt
-  die gewählten Kurse als Sprachgruppen mit aufklappbaren Level-Zeilen; ein Tipp
-  auf die Level-Zeile klappt die Menüauswahl (Lernen/Spiele/Grammatik/Dialoge/
-  Lesetexte, privater `_CourseMenu`) **inline** in der Karte auf – kein eigener
-  Screen, kein „Zurück“ (erneutes Antippen schließt). „Neue Sprachen entdecken“
-  (`_NewLanguagesSection`) bleibt dabei immer sichtbar.
+  die gewählten Kurse als Sprachgruppen mit aufklappbaren Level-Zeilen. Die
+  Level-Karte hat links das Level, rechts den Minus-Button (Kurs entfernen) und
+  darunter **immer** die Menüauswahl (Lernen/Spiele/Grammatik/Dialoge/Lesetexte,
+  privater `_CourseMenu`) – kein eigener Screen, kein Antippen nötig.
+  Paket-Buttons (`_CoursePackControls`: Installieren/Aktualisieren/
+  Deinstallieren) gibt es nur in „Neue Sprachen entdecken“
+  (`_NewLanguagesSection`).
 - Reine Dart-Logik ohne Flutter: `crossword_engine.dart`, `fill_in_engine.dart`,
   `hangman_engine.dart`, `word_search_engine.dart`, `word_search_engine`-Umfeld
   sowie `word_labels.dart` (im selben Ordner, dadurch testbar).

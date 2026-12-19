@@ -501,7 +501,7 @@ void main() {
   });
 
   testWidgets(
-      'Ticket #169: Menüauswahl klappt inline in „Meine Sprachen“ auf',
+      'Ticket #169: „Meine Sprachen“ zeigt A1, Minus und das Menü direkt',
       (tester) async {
     _useLandscapeSize(tester);
     refreshAvailableCourses(const {'de', 'en'});
@@ -519,37 +519,49 @@ void main() {
     final vm = FakeVocabManager();
     final userState = UserState(userManager: um, vocabManager: vm);
     await userState.login('erin');
+    // Für en_a1 liegt ein Paket-Update vor (Hinweis gehört in „Neue Sprachen“).
+    final pack = FakePackManager(
+      installed: const {'de_a1', 'en_a1'},
+      installedVersions: const {'de_a1': '1.0.0', 'en_a1': '1.0.0'},
+      updatable: const {'en_a1'},
+    );
 
     await tester.pumpWidget(_app(
       userManager: um,
       vocabManager: vm,
       dataState: dataState,
       navState: navState,
+      packManager: pack,
       userState: userState,
     ));
     await tester.pumpAndSettle();
 
-    // Englisch-Gruppe in „Meine Sprachen“ aufklappen – dieselbe Sprachgruppe
-    // existiert zusätzlich in „Neue Sprachen entdecken“ (deshalb `.first`).
+    // Englisch-Gruppe in „Meine Sprachen“ aufklappen.
     await tester.tap(find.text('Englisch').first);
     await tester.pumpAndSettle();
-    expect(find.text('A1'), findsOneWidget);
-    expect(find.text('Lernen'), findsNothing);
 
-    // A1 antippen: Die Menüauswahl erscheint direkt in der Level-Zeile, der
-    // Startbildschirm mit „Neue Sprachen entdecken“ bleibt sichtbar. Es gibt
-    // keinen eigenen Screen und keinen Zurück-Button mehr.
-    await tester.tap(find.text('A1'));
-    await tester.pumpAndSettle();
+    // Die Menüauswahl erscheint sofort – ohne die Level-Karte anzutippen.
+    expect(find.text('A1'), findsOneWidget);
     expect(find.text('Lernen'), findsOneWidget);
     expect(find.text('Lesetexte'), findsOneWidget);
-    expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
+    // Oben rechts: Minus-Button (Kurs entfernen)…
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+    // … aber keine Paket-Buttons in „Meine Sprachen“.
+    expect(find.byIcon(Icons.delete_outline), findsNothing);
+    expect(find.text('Aktualisieren'), findsNothing);
+    expect(find.text('Installieren'), findsNothing);
     expect(find.text('Zurück'), findsNothing);
-
-    // Erneutes Antippen klappt die Menüauswahl wieder zu.
-    await tester.tap(find.text('A1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Lernen'), findsNothing);
     expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
+
+    // Der Update-Hinweis bleibt in „Neue Sprachen entdecken“ (dort
+    // aufklappen, zweite Englisch-Gruppe).
+    await tester.tap(find.text('Englisch').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Aktualisieren'), findsOneWidget);
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+
+    // SnackBar-Timer abwarten, damit am Testende kein Timer offen ist.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
   });
 }
