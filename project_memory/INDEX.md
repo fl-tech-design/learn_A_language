@@ -26,8 +26,10 @@ die Anzeige folgt der Eingabe. In den Daten betrifft das 26 von 821 Karten
 `test/word_screen_session_test.dart`), `flutter test` 547 grün,
 `flutter analyze` „No issues found!“; READMEs auf `1.41.1+85` nachgezogen.
 Beobachtet: `pack_manager_test.dart` (Start-Recovery) schlug im ersten
-Gesamtlauf fehl, einzeln 58/58 grün → bekannter Flake im Parallellauf. Belege:
-`KNOWN_ISSUES.md` Abschnitt 1.
+Gesamtlauf fehl, einzeln 58/58 grün → bekannter Flake im Parallellauf. #164 am
+19.12.2026 mit Befund-Kommentar geschlossen; die vier Follow-ups sind eigene
+Tickets: #167 (SQLite), #168 (Text/Audio trennen), #166 (SM-2/FSRS), #165
+(Wartbarkeit/Lokalisierung). Belege: `KNOWN_ISSUES.md` Abschnitt 1.
 
 **Stand dieser Doku:** 19.12.2026 (**Release `a1-v1.10.0`**: alle acht A1-Packs auf
 1.10.0, Manifest-`contents` inkl. `grammar`, zentrales Manifest
