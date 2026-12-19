@@ -240,12 +240,14 @@ Beispiele), `packs_it` `a6cc8e6` (185/502), `packs_pt` `6942382` (183/471),
 `gr_a1_<l2>_<bereich>_<nnn>` zu normalisieren (Entwürfe teils ohne Zielsprache
 oder mit falschem Präfix, `prerequisites` mitgezogen). Damit liegen alle 56
 A1-Grammatikdateien (8 Packs × 7) in den Repos – aber in keinem Release. Die App lädt
-`grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json` über
-`GrammarManagerImpl.pathFor(level, language)` (`grammar_manager.dart`), wobei
-`language` = `NavigationState.activeLangCode` (Kurssprache) und `level` das
-Route-Argument von `/grammar` ist; `SessionManager` speichert `level` +
-`language` im `grammar_block`-Snapshot mit (alte Snapshots ohne diese Felder
-werden verworfen).
+seit #161 `grammar/grammar_<l1>/grammar_<l1>_<level>/grammar_<level>_<l1>_<l2>.json`
+über `GrammarManagerImpl.pathFor(level, language, nativeLanguage:)`
+(`lib/managers/grammar_manager.dart`), wobei `l1` = `userData.mLang` (Fallback `de`,
+`lastNativeLanguage` liefert das tatsächlich geladene L1), `language` =
+`NavigationState.activeLangCode` (Kurssprache) und `level` das Route-Argument von
+`/grammar` ist; `SessionManager` speichert `level`, `language` **und `l1`** im
+`grammar_block`-Snapshot mit (alte Snapshots ohne `level`/`language` werden
+verworfen, solche ohne `l1` fallen auf `de` zurück).
 
 **Satzmuster (Ticket #150):** neue Kategorie
 `language_dict/<lang>_sentence_patterns/<lang>_sentence_patterns_a1.json` in

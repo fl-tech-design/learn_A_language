@@ -234,7 +234,21 @@ Prüfskripte: 0 Fehler (7 Dateien je Pack, 15 Top-Level-Felder, Pflicht-Blockfel
 Versionsbump. **Damit sind alle 49 neuen Dateien aus #154 vorhanden.** Offen:
 #161 (App-Code) und der gemeinsame Release-Schritt der acht Packs.
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59, #161; geschlossen: #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 19.12.2026 wurde #161 (Grammatik für Muttersprachen ≠ de) abgeschlossen –
+`learn_A_language` Commit `964e76d` (gepusht), Version `1.40.0+83` → **`1.41.0+84`**.
+`GrammarManagerImpl.pathFor(level, language, nativeLanguage:)` bildet
+`grammar/grammar_<l1>/grammar_<l1>_<lvl>/grammar_<lvl>_<l1>_<l2>.json`; fehlt der
+L1-Satz, greift der deutsche (bisheriges Verhalten, kein Absturz).
+`grammar_screen.dart:_nativeLang()` liefert jetzt `userData.mLang` (Fallback `de`);
+`SessionManager` speichert `l1` in den `grammar_block`-Args und fällt bei alten
+Snapshots ohne `l1` auf `de` zurück. Tests: +5 (L1-Pfad, L1-Laden, de-Fallback,
+Snapshot mit/ohne `l1`), `flutter test` 538 grün, `flutter analyze` ohne Befund.
+**Flake beobachtet:** Im ersten Gesamt-Testlauf schlug
+`pack_manager_test.dart › Start-Recovery entfernt verwaiste temporäre Dateien` fehl
+(nicht von #161 berührt); der Test läuft einzeln und im zweiten Gesamtlauf grün →
+Flake im Parallellauf, kein offener Fehler.
+
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59; geschlossen: #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|

@@ -2,7 +2,12 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 19.12.2026 (Tickets #159 es, #160 pt, #162 it, #163 ru abgeschlossen –
+**Stand dieser Doku:** 19.12.2026 (Ticket #161 abgeschlossen – die App lädt Grammatik für
+jede Muttersprache: `GrammarManagerImpl.pathFor(level, language, nativeLanguage:)` →
+`grammar/grammar_<l1>/grammar_<l1>_<lvl>/grammar_<lvl>_<l1>_<l2>.json`, Fallback `de`,
+Getter `lastNativeLanguage`, Session-Snapshot mit `l1`; Version `1.41.0+84`, Commit
+`964e76d`, `flutter test` 538 grün, `flutter analyze` ohne Befund). Davor am 19.12.2026 die
+Daten-Tickets #159 es, #160 pt, #162 it, #163 ru abgeschlossen –
 A1-Grammatik aller acht Muttersprachen vollständig: 56 Dateien in acht Packs; Commits
 `fa05dbe` (es, 190 Blöcke), `a6cc8e6` (it, 185), `6942382` (pt, 183), `2024dac` (ru, 194),
 je 7 Dateien unter `grammar/grammar_<l1>/grammar_<l1>_a1/`; IDs auf
@@ -68,7 +73,7 @@ auf dem Doku-Stand zu #112 (`563afdf`), #144 (`4f209b4`) und
 `lib/managers/session_manager.dart`, `lib/screens/grammar_screen.dart`,
 `test/grammar_test.dart`, `test/grammar_detail_screen_test.dart`,
 `test/session_manager_test.dart`; App-Version:
-`1.40.0+83` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
+`1.41.0+84` laut `pubspec.yaml` (einzige Quelle, `RELEASE_SIGNING.md:115–121`).
 **Am 17.12.2026 (Ticket #141):** el-Teil der Audio-Lizenzbereinigung umgesetzt –
 die 200 Speaker-A-Dialoge (`packs_el/audio/el/dialogues/*_m.mp3`, zuvor Piper
 `el_GR-joy-medium`, CC BY-NC 4.0) mit tiny-voca-gr `M` (CC BY 4.0) neu erzeugt
@@ -275,6 +280,22 @@ eindeutig → 0 Fehler. Kein Versionsbump, keine Änderung an `language_dict/`,
 #161 (App-Code) und der gemeinsame Release-Schritt (`packVersion` + Manifest +
 Release + zentrales Manifest). Belege: `KNOWN_ISSUES.md` Abschnitt 1,
 `DATA_AND_PACKS.md` Abschnitt 5.
+**Am 19.12.2026 (Ticket #161):** Grammatik für Muttersprachen ≠ de ladbar – Commit
+`964e76d` (gepusht), Version `1.40.0+83` → **`1.41.0+84`**. `GrammarManager.load()`
+hat den Parameter `nativeLanguage`; `GrammarManagerImpl.pathFor(level, language,
+nativeLanguage:)` bildet `grammar/grammar_<l1>/grammar_<l1>_<lvl>/grammar_<lvl>_<l1>_<l2>.json`
+(Default `l1` = `de`). Fehlt der L1-Satz, fällt der Loader auf den deutschen Satz
+zurück ([`defaultNativeLanguage`], `_isMissing` erkennt fehlende Dateien auch im
+Fake-/Real-FileService); `lastNativeLanguage` liefert das tatsächlich geladene L1 für
+den Session-Snapshot. `grammar_screen.dart:_nativeLang()` gibt jetzt `userData.mLang`
+(Fallback `de`) zurück statt nur `de`/`en`. `SessionManager` schreibt `l1` in die
+`grammar_block`-Args und lädt beim Restore damit; Snapshots ohne `l1` werden auf `de`
+gesetzt. Tests: +3 in `test/grammar_test.dart`, +2 in `test/session_manager_test.dart`;
+`flutter test` 538 grün, `flutter analyze` „No issues found!“. Hinweis: Im ersten
+Gesamt-Testlauf schlug `pack_manager_test.dart › Start-Recovery entfernt verwaiste
+temporäre Dateien` fehl (nicht von #161 berührt) – einzeln und im zweiten Gesamtlauf
+grün, also ein Flake im Parallellauf. Kein Daten-Repo berührt. Belege:
+`KNOWN_ISSUES.md` Abschnitt 1, `DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?
