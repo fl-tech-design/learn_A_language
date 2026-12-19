@@ -307,7 +307,7 @@ mit Befund-Kommentar geschlossen (Commit `886fe97`). Tests: +9, `flutter test`
 `pack_manager_test.dart` (Start-Recovery) im ersten Gesamtlauf rot, einzeln
 58/58 grün.
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #169, #103, #59, #165, #166, #167, #168; geschlossen: #164, #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #59, #165, #166, #167, #168; geschlossen: #169, #164, #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -338,7 +338,7 @@ mit Befund-Kommentar geschlossen (Commit `886fe97`). Tests: +9, `flutter test`
 | #166 | Lernmodell: SM-2 oder FSRS statt linearer Intervalle 1–7 Tage (Folge-Ticket aus #164) – **offen** |
 | #167 | Speicherung: Benutzerdaten auf SQLite (z. B. Drift) umstellen (Folge-Ticket aus #164) – **offen** |
 | #168 | Downloads: Text und Audio in getrennten Sprachpaketen ausliefern (Folge-Ticket aus #164) – **offen** |
-| #169 | Startmenü: Menüauswahl des Kurses inline in „Meine Sprachen“ – **am 19.12.2026 umgesetzt** (Version `1.42.0+86`): `_CourseMenu` ersetzt `_CourseDetailView` (kein eigener Screen, kein „Zurück“), `_selectedCourseId` toggelt die Level-Karte, `hasContent` aus `courseHasContent`; +1 Test, 548 grün, `flutter analyze` ohne Befund, READMEs auf `1.42.0+86`; Issue noch offen (Commit/Push ausstehend) |
+| #169 | Startmenü: Menüauswahl des Kurses inline in „Meine Sprachen“ – **am 19.12.2026 umgesetzt** (Version `1.42.0+86`): `_CourseMenu` ersetzt `_CourseDetailView` (kein eigener Screen, kein „Zurück“), `_selectedCourseId` toggelt die Level-Karte, `hasContent` aus `courseHasContent`; +1 Test, 548 grün, `flutter analyze` ohne Befund, READMEs auf `1.42.0+86`; **Issue am 19.12.2026 mit Befund-Kommentar geschlossen** (Commit `ba21894`, gepusht) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
 ### Ticket #169 am 19.12.2026 umgesetzt – Startmenü: Menüauswahl inline
@@ -362,7 +362,8 @@ dasselbe Widget. Version `1.41.1+85` → `1.42.0+86` (Feature-Bump, vom Nutzer
 per Button freigegeben); Test `test/start_screen_test.dart` +1 (inline auf,
 „Neue Sprachen entdecken“ sichtbar, kein „Zurück“, wieder zu); `flutter test`
 548 grün, `flutter analyze` „No issues found!“, READMEs (`README*.md`) auf
-`1.42.0+86`.
+`1.42.0+86`. Commit `ba21894` (gepusht); Issue #169 am 19.12.2026 mit
+Befund-Kommentar geschlossen.
 
 ### Ticket #155 am 19.12.2026 geprüft und umgesetzt – Reihenfolge/Gruppen + Auslösung
 

@@ -12,7 +12,8 @@ bekommt dafür `hasContent` (`userState.courseHasContent`); „Neue Sprachen
 entdecken" bleibt immer sichtbar. Version `1.41.1+85` → **`1.42.0+86`**
 (neues UI-Verhalten), +1 Widget-Test in `test/start_screen_test.dart`,
 `flutter test` 548 grün, `flutter analyze` „No issues found!", READMEs auf
-`1.42.0+86` nachgezogen.
+`1.42.0+86` nachgezogen. Commit `ba21894` (gepusht); Issue #169 am 19.12.2026
+mit Befund-Kommentar geschlossen.
 
 **Am 19.12.2026 (Ticket #164):** Vier Review-Findings behoben – Version
 `1.41.0+84` → **`1.41.1+85`**. (1) `FileService._mergeBundleFile`
