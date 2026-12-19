@@ -33,7 +33,7 @@ abgeschlossen, Commit `563afdf`; Ticket #59 am 16.12.2026 geprüft – bleibt
 optional offen; Ticket #139 am 16.12.2026 geprüft und geschlossen – Korrektur
 `87f10a9` im Packs-Repo, seit #141 im Release `el_a1` 1.9.0 ausgeliefert;
 davor #144/#143/#142/#124).
-App-Version `1.41.1+85` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
+App-Version `1.42.0+86` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
@@ -307,7 +307,7 @@ mit Befund-Kommentar geschlossen (Commit `886fe97`). Tests: +9, `flutter test`
 `pack_manager_test.dart` (Start-Recovery) im ersten Gesamtlauf rot, einzeln
 58/58 grün.
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #59, #165, #166, #167, #168; geschlossen: #164, #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #169, #103, #59, #165, #166, #167, #168; geschlossen: #164, #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -338,7 +338,31 @@ mit Befund-Kommentar geschlossen (Commit `886fe97`). Tests: +9, `flutter test`
 | #166 | Lernmodell: SM-2 oder FSRS statt linearer Intervalle 1–7 Tage (Folge-Ticket aus #164) – **offen** |
 | #167 | Speicherung: Benutzerdaten auf SQLite (z. B. Drift) umstellen (Folge-Ticket aus #164) – **offen** |
 | #168 | Downloads: Text und Audio in getrennten Sprachpaketen ausliefern (Folge-Ticket aus #164) – **offen** |
+| #169 | Startmenü: Menüauswahl des Kurses inline in „Meine Sprachen“ – **am 19.12.2026 umgesetzt** (Version `1.42.0+86`): `_CourseMenu` ersetzt `_CourseDetailView` (kein eigener Screen, kein „Zurück“), `_selectedCourseId` toggelt die Level-Karte, `hasContent` aus `courseHasContent`; +1 Test, 548 grün, `flutter analyze` ohne Befund, READMEs auf `1.42.0+86`; Issue noch offen (Commit/Push ausstehend) |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
+
+### Ticket #169 am 19.12.2026 umgesetzt – Startmenü: Menüauswahl inline
+
+Befund am Code (vor der Änderung): Ein Tipp auf die Level-Zeile in „Meine
+Sprachen“ setzte `_selectedCourseId` und ersetzte den **gesamten** Body des
+Startbildschirms durch `_CourseDetailView` (Flagge + „<Sprache> <Level>“,
+„Zurück“-Button, darunter Lernen/Spiele/Grammatik/Dialoge/Lesetexte); „Meine
+Sprachen“ und „Neue Sprachen entdecken“ waren so lange unsichtbar. Das Ticket
+war damit inhaltlich aktuell; die Zielvorgabe wurde per Button entschieden
+(Variante: Menüauswahl klappt inline auf).
+
+Umgesetzt (`lib/screens/start_screen.dart`): `_CourseDetailView` entfällt, neu
+ist der private `_CourseMenu` (nur die fünf Buttons im bisherigen Stil,
+deaktiviert ohne Inhalte, Hinweis `noContentYet`); `_MyCoursesSection` rendert
+ihn bei `selected` innerhalb der Level-Karte und bekommt dafür den Callback
+`hasContent` (`UserState.courseHasContent`, `user_state.dart:303`). Der
+Startbildschirm zeigt immer beide Abschnitte; die Auswahl klappt per Tipp auf
+die Level-Zeile wieder zu (kein „Zurück“). Portrait und Landscape nutzen
+dasselbe Widget. Version `1.41.1+85` → `1.42.0+86` (Feature-Bump, vom Nutzer
+per Button freigegeben); Test `test/start_screen_test.dart` +1 (inline auf,
+„Neue Sprachen entdecken“ sichtbar, kein „Zurück“, wieder zu); `flutter test`
+548 grün, `flutter analyze` „No issues found!“, READMEs (`README*.md`) auf
+`1.42.0+86`.
 
 ### Ticket #155 am 19.12.2026 geprüft und umgesetzt – Reihenfolge/Gruppen + Auslösung
 

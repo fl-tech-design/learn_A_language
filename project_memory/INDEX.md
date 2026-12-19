@@ -2,6 +2,18 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 19.12.2026 (Ticket #169):** Startmenü – die Menüauswahl eines Kurses
+(Lernen/Spiele/Grammatik/Dialoge/Lesetexte) klappt jetzt **inline** in der
+Level-Zeile von „Meine Sprachen" auf (`lib/screens/start_screen.dart`, neuer
+privater `_CourseMenu`); der frühere Vollbild-Ersatz `_CourseDetailView` mit
+„Zurück"-Button ist entfernt. `_selectedCourseId` steuert nur noch die
+aufgeklappte Level-Karte (Antippen der Zeile toggelt), `_MyCoursesSection`
+bekommt dafür `hasContent` (`userState.courseHasContent`); „Neue Sprachen
+entdecken" bleibt immer sichtbar. Version `1.41.1+85` → **`1.42.0+86`**
+(neues UI-Verhalten), +1 Widget-Test in `test/start_screen_test.dart`,
+`flutter test` 548 grün, `flutter analyze` „No issues found!", READMEs auf
+`1.42.0+86` nachgezogen.
+
 **Am 19.12.2026 (Ticket #164):** Vier Review-Findings behoben – Version
 `1.41.0+84` → **`1.41.1+85`**. (1) `FileService._mergeBundleFile`
 (`lib/services/file_service.dart`) hängt `entries[]`-Listen mehrerer Level
@@ -33,7 +45,7 @@ Tickets: #167 (SQLite), #168 (Text/Audio trennen), #166 (SM-2/FSRS), #165
 
 **Stand dieser Doku:** 19.12.2026 (**Release `a1-v1.10.0`**: alle acht A1-Packs auf
 1.10.0, Manifest-`contents` inkl. `grammar`, zentrales Manifest
-`learn_A_language_packs` `fd7367fb`; App-Version `1.41.0+84`). Davor Ticket #161
+`learn_A_language_packs` `fd7367fb`; App-Version `1.42.0+86`). Davor Ticket #161
 abgeschlossen – die App lädt Grammatik für
 jede Muttersprache: `GrammarManagerImpl.pathFor(level, language, nativeLanguage:)` →
 `grammar/grammar_<l1>/grammar_<l1>_<lvl>/grammar_<lvl>_<l1>_<l2>.json`, Fallback `de`,

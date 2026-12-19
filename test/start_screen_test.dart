@@ -499,4 +499,57 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+      'Ticket #169: Menüauswahl klappt inline in „Meine Sprachen“ auf',
+      (tester) async {
+    _useLandscapeSize(tester);
+    refreshAvailableCourses(const {'de', 'en'});
+    final um = FakeUserManager();
+    // Nutzer mit gewähltem Englisch-Kurs (A1) -> erscheint in „Meine Sprachen“.
+    um.seed(
+      'erin',
+      _userData('erin', const {})
+          .copyWith(selectedCourses: const ['en_verben_a1']),
+    );
+    final fs = FakeFileService(store: _appDataStore(logged: 'erin'));
+    final dataState = DataState(fs);
+    await dataState.loadAppData();
+    final navState = NavigationState();
+    final vm = FakeVocabManager();
+    final userState = UserState(userManager: um, vocabManager: vm);
+    await userState.login('erin');
+
+    await tester.pumpWidget(_app(
+      userManager: um,
+      vocabManager: vm,
+      dataState: dataState,
+      navState: navState,
+      userState: userState,
+    ));
+    await tester.pumpAndSettle();
+
+    // Englisch-Gruppe in „Meine Sprachen“ aufklappen – dieselbe Sprachgruppe
+    // existiert zusätzlich in „Neue Sprachen entdecken“ (deshalb `.first`).
+    await tester.tap(find.text('Englisch').first);
+    await tester.pumpAndSettle();
+    expect(find.text('A1'), findsOneWidget);
+    expect(find.text('Lernen'), findsNothing);
+
+    // A1 antippen: Die Menüauswahl erscheint direkt in der Level-Zeile, der
+    // Startbildschirm mit „Neue Sprachen entdecken“ bleibt sichtbar. Es gibt
+    // keinen eigenen Screen und keinen Zurück-Button mehr.
+    await tester.tap(find.text('A1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lernen'), findsOneWidget);
+    expect(find.text('Lesetexte'), findsOneWidget);
+    expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
+    expect(find.text('Zurück'), findsNothing);
+
+    // Erneutes Antippen klappt die Menüauswahl wieder zu.
+    await tester.tap(find.text('A1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lernen'), findsNothing);
+    expect(find.text('Neue Sprachen entdecken'), findsOneWidget);
+  });
 }

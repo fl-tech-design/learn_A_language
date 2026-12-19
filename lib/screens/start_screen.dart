@@ -433,8 +433,6 @@ class _StartScreenState extends State<StartScreen> {
     final l10n = AppLocalizations.of(context);
     final courses = userState.selectedCourses;
     final newCourses = userState.availableNewCourses;
-    final selectedCourse =
-        _selectedCourseId != null ? availableCourses[_selectedCourseId] : null;
     // Alle potenziellen Kurssprachen (inkl. noch nicht installierter Packs).
     final allLangCodes = List<String>.of(courseCandidateCodes)
       ..sort((a, b) => courseLanguageName(a).compareTo(courseLanguageName(b)));
@@ -475,133 +473,128 @@ class _StartScreenState extends State<StartScreen> {
                           _packHintBanner(),
                           const SizedBox(height: AppTheme.contentSpacing),
                         ],
-                        // ── Course detail or Meine Kurse + Neue Kurse ──
-                        if (selectedCourse != null)
-                          _CourseDetailView(
-                            course: selectedCourse,
-                            onBack: () =>
-                                setState(() => _selectedCourseId = null),
-                            hasContent:
-                                userState.courseHasContent(selectedCourse),
-                          )
-                        else ...[
-                          if (isPortrait) ...[
-                            // ── Meine Kurse ──
-                            _MyCoursesSection(
-                              courses: courses,
-                              installedPackIds: _installedPackIds,
-                              updatablePackIds: _updatablePackIds,
-                              availablePackIds: _availablePackIds,
-                              busyPackId: _busyPackId,
-                              installSteps: _packInstallSteps,
-                              onInstall: _installPack,
-                              onUninstall: _uninstallPack,
-                              selectedId: _selectedCourseId,
-                              expandedLanguages: _expandedMyLanguages,
-                              onTap: (id) => setState(() {
-                                _selectedCourseId =
-                                    _selectedCourseId == id ? null : id;
-                              }),
-                              onRemove: _confirmRemoveCourse,
-                              onToggleLanguage: (code) => setState(() {
-                                if (!_expandedMyLanguages.add(code)) {
-                                  _expandedMyLanguages.remove(code);
-                                }
-                              }),
-                            ),
-                            const SizedBox(height: AppTheme.contentSpacing),
-                            // ── Neue Kurse ──
-                            _NewLanguagesSection(
-                              courses: newCourses,
-                              allLangCodes: allLangCodes,
-                              motherTongue: motherTongue,
-                              installedPackIds: _installedPackIds,
-                              updatablePackIds: _updatablePackIds,
-                              availablePackIds: _availablePackIds,
-                              busyPackId: _busyPackId,
-                              installSteps: _packInstallSteps,
-                              expandedLanguages: _expandedNewLanguages,
-                              onAdd: (id) async {
-                                await userState.addCourse(id);
-                                if (mounted) setState(() {});
-                              },
-                              onToggleLanguage: (code) => setState(() {
-                                if (!_expandedNewLanguages.add(code)) {
-                                  _expandedNewLanguages.remove(code);
-                                }
-                              }),
-                              onInstall: _installPack,
-                              onUninstall: _uninstallPack,
-                            ),
-                          ] else ...[
-                            // Landscape: UserInfoBox + Meine Kurse + Neue
-                            // Kurse nebeneinander (3 Spalten).
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (dataState
-                                    .appData.loggedUName.isNotEmpty) ...[
-                                  Expanded(
-                                    flex: 3,
-                                    child: _UserInfoBox(),
-                                  ),
-                                  const SizedBox(
-                                      width: AppTheme.contentSpacing),
-                                ],
+                        // ── Meine Kurse + Neue Kurse ──
+                        // Ticket #169: Die Menüauswahl eines Kurses klappt inline
+                        // in der Level-Zeile auf – der Startbildschirm bleibt mit
+                        // beiden Abschnitten sichtbar.
+                        if (isPortrait) ...[
+                          // ── Meine Kurse ──
+                          _MyCoursesSection(
+                            courses: courses,
+                            installedPackIds: _installedPackIds,
+                            updatablePackIds: _updatablePackIds,
+                            availablePackIds: _availablePackIds,
+                            busyPackId: _busyPackId,
+                            installSteps: _packInstallSteps,
+                            onInstall: _installPack,
+                            onUninstall: _uninstallPack,
+                            selectedId: _selectedCourseId,
+                            expandedLanguages: _expandedMyLanguages,
+                            onTap: (id) => setState(() {
+                              _selectedCourseId =
+                                  _selectedCourseId == id ? null : id;
+                            }),
+                            onRemove: _confirmRemoveCourse,
+                            hasContent: userState.courseHasContent,
+                            onToggleLanguage: (code) => setState(() {
+                              if (!_expandedMyLanguages.add(code)) {
+                                _expandedMyLanguages.remove(code);
+                              }
+                            }),
+                          ),
+                          const SizedBox(height: AppTheme.contentSpacing),
+                          // ── Neue Kurse ──
+                          _NewLanguagesSection(
+                            courses: newCourses,
+                            allLangCodes: allLangCodes,
+                            motherTongue: motherTongue,
+                            installedPackIds: _installedPackIds,
+                            updatablePackIds: _updatablePackIds,
+                            availablePackIds: _availablePackIds,
+                            busyPackId: _busyPackId,
+                            installSteps: _packInstallSteps,
+                            expandedLanguages: _expandedNewLanguages,
+                            onAdd: (id) async {
+                              await userState.addCourse(id);
+                              if (mounted) setState(() {});
+                            },
+                            onToggleLanguage: (code) => setState(() {
+                              if (!_expandedNewLanguages.add(code)) {
+                                _expandedNewLanguages.remove(code);
+                              }
+                            }),
+                            onInstall: _installPack,
+                            onUninstall: _uninstallPack,
+                          ),
+                        ] else ...[
+                          // Landscape: UserInfoBox + Meine Kurse + Neue
+                          // Kurse nebeneinander (3 Spalten).
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (dataState
+                                  .appData.loggedUName.isNotEmpty) ...[
                                 Expanded(
-                                  flex: 4,
-                                  child: _MyCoursesSection(
-                                    courses: courses,
-                                    installedPackIds: _installedPackIds,
-                                    updatablePackIds: _updatablePackIds,
-                                    availablePackIds: _availablePackIds,
-                                    busyPackId: _busyPackId,
-                                    installSteps: _packInstallSteps,
-                                    onInstall: _installPack,
-                                    onUninstall: _uninstallPack,
-                                    selectedId: _selectedCourseId,
-                                    expandedLanguages: _expandedMyLanguages,
-                                    onTap: (id) => setState(() {
-                                      _selectedCourseId =
-                                          _selectedCourseId == id ? null : id;
-                                    }),
-                                    onRemove: _confirmRemoveCourse,
-                                    onToggleLanguage: (code) => setState(() {
-                                      if (!_expandedMyLanguages.add(code)) {
-                                        _expandedMyLanguages.remove(code);
-                                      }
-                                    }),
-                                  ),
+                                  flex: 3,
+                                  child: _UserInfoBox(),
                                 ),
-                                const SizedBox(width: AppTheme.contentSpacing),
-                                Expanded(
-                                  flex: 5,
-                                  child: _NewLanguagesSection(
-                                    courses: newCourses,
-                                    allLangCodes: allLangCodes,
-                                    motherTongue: motherTongue,
-                                    installedPackIds: _installedPackIds,
-                                    updatablePackIds: _updatablePackIds,
-                                    availablePackIds: _availablePackIds,
-                                    busyPackId: _busyPackId,
-                                    installSteps: _packInstallSteps,
-                                    expandedLanguages: _expandedNewLanguages,
-                                    onAdd: (id) async {
-                                      await userState.addCourse(id);
-                                      if (mounted) setState(() {});
-                                    },
-                                    onToggleLanguage: (code) => setState(() {
-                                      if (!_expandedNewLanguages.add(code)) {
-                                        _expandedNewLanguages.remove(code);
-                                      }
-                                    }),
-                                    onInstall: _installPack,
-                                    onUninstall: _uninstallPack,
-                                  ),
-                                ),
+                                const SizedBox(
+                                    width: AppTheme.contentSpacing),
                               ],
-                            ),
-                          ],
+                              Expanded(
+                                flex: 4,
+                                child: _MyCoursesSection(
+                                  courses: courses,
+                                  installedPackIds: _installedPackIds,
+                                  updatablePackIds: _updatablePackIds,
+                                  availablePackIds: _availablePackIds,
+                                  busyPackId: _busyPackId,
+                                  installSteps: _packInstallSteps,
+                                  onInstall: _installPack,
+                                  onUninstall: _uninstallPack,
+                                  selectedId: _selectedCourseId,
+                                  expandedLanguages: _expandedMyLanguages,
+                                  onTap: (id) => setState(() {
+                                    _selectedCourseId =
+                                        _selectedCourseId == id ? null : id;
+                                  }),
+                                  onRemove: _confirmRemoveCourse,
+                                  hasContent: userState.courseHasContent,
+                                  onToggleLanguage: (code) => setState(() {
+                                    if (!_expandedMyLanguages.add(code)) {
+                                      _expandedMyLanguages.remove(code);
+                                    }
+                                  }),
+                                ),
+                              ),
+                              const SizedBox(width: AppTheme.contentSpacing),
+                              Expanded(
+                                flex: 5,
+                                child: _NewLanguagesSection(
+                                  courses: newCourses,
+                                  allLangCodes: allLangCodes,
+                                  motherTongue: motherTongue,
+                                  installedPackIds: _installedPackIds,
+                                  updatablePackIds: _updatablePackIds,
+                                  availablePackIds: _availablePackIds,
+                                  busyPackId: _busyPackId,
+                                  installSteps: _packInstallSteps,
+                                  expandedLanguages: _expandedNewLanguages,
+                                  onAdd: (id) async {
+                                    await userState.addCourse(id);
+                                    if (mounted) setState(() {});
+                                  },
+                                  onToggleLanguage: (code) => setState(() {
+                                    if (!_expandedNewLanguages.add(code)) {
+                                      _expandedNewLanguages.remove(code);
+                                    }
+                                  }),
+                                  onInstall: _installPack,
+                                  onUninstall: _uninstallPack,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ],
                     ),
@@ -788,6 +781,11 @@ class _MyCoursesSection extends StatelessWidget {
   final Set<String> expandedLanguages;
   final ValueChanged<String> onTap;
   final ValueChanged<String> onRemove;
+
+  /// Prüft, ob der Kurs Inhalte hat (steuert die Inline-Menüauswahl,
+  /// Ticket #169).
+  final bool Function(LanguageCourse course) hasContent;
+
   final ValueChanged<String> onToggleLanguage;
 
   const _MyCoursesSection({
@@ -803,6 +801,7 @@ class _MyCoursesSection extends StatelessWidget {
     required this.expandedLanguages,
     required this.onTap,
     required this.onRemove,
+    required this.hasContent,
     required this.onToggleLanguage,
   });
 
@@ -920,6 +919,14 @@ class _MyCoursesSection extends StatelessWidget {
                               onInstall: onInstall,
                               onUninstall: onUninstall,
                             ),
+                            // Ticket #169: Menüauswahl des Kurses direkt in
+                            // der aufgeklappten Level-Zeile (kein eigener
+                            // Screen, kein Zurück-Button).
+                            if (selected)
+                              _CourseMenu(
+                                course: c,
+                                hasContent: hasContent(c),
+                              ),
                           ],
                         ),
                       ),
@@ -945,149 +952,125 @@ class _MyCoursesSection extends StatelessWidget {
   }
 }
 
-/// Course detail view with Lern/Spiele/Grammatik/Dialoge/Lesetexte buttons.
-/// Buttons are disabled when [hasContent] is false (no words/grammar for this level yet).
-class _CourseDetailView extends StatelessWidget {
+/// Menüauswahl eines Kurses (Lernen/Spiele/Grammatik/Dialoge/Lesetexte).
+///
+/// Ticket #169: Die Auswahl erscheint direkt in der aufgeklappten Level-Zeile
+/// von „Meine Sprachen" – ein eigener Screen mit Zurück-Button entfällt, der
+/// Startbildschirm bleibt sichtbar. Buttons sind ohne Inhalte deaktiviert.
+class _CourseMenu extends StatelessWidget {
   final LanguageCourse course;
-  final VoidCallback onBack;
   final bool hasContent;
 
-  const _CourseDetailView({
+  const _CourseMenu({
     required this.course,
-    required this.onBack,
     required this.hasContent,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppTheme.colorPrimary, width: 2),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Image.asset(course.flagAsset, width: 32, height: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text('${course.languageName} ${course.level}',
-                  style: const TextStyle(
-                      fontSize: AppTheme.lblFontSize,
-                      color: AppTheme.colorPrimary)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!hasContent)
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppTheme.grey2.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(4),
             ),
-            TextButton(
-              onPressed: onBack,
-              child: Text(l10n.back,
-                  style: const TextStyle(
-                      fontSize: AppTheme.smallFontSize,
-                      color: AppTheme.colorPrimary)),
-            ),
-          ]),
-          const SizedBox(height: 12),
-          if (!hasContent)
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppTheme.grey2.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                l10n.noContentYet,
-                style: const TextStyle(
-                    fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
-              ),
-            ),
-          if (!hasContent) const SizedBox(height: AppTheme.contentSpacing),
-          SizedBox(
-            height: 50,
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: hasContent
-                  ? () {
-                      context.read<NavigationState>().setActiveCourse(course);
-                      context.read<NavigationState>().setWordMode('new');
-                      Navigator.of(context).pushNamed(AppRoutes.learning);
-                    }
-                  : null,
-              child: Text(l10n.btnLearn,
-                  style: const TextStyle(fontSize: AppTheme.btnFontSize)),
+            child: Text(
+              l10n.noContentYet,
+              style: const TextStyle(
+                  fontSize: AppTheme.smallFontSize, color: AppTheme.grey4),
             ),
           ),
-          const SizedBox(height: AppTheme.contentSpacing),
-          SizedBox(
-            height: 50,
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: hasContent
-                  ? () {
-                      context.read<NavigationState>().setActiveCourse(course);
-                      Navigator.of(context).pushNamed(AppRoutes.gamechoose);
-                    }
-                  : null,
-              child: Text(l10n.btnGame,
-                  style: const TextStyle(fontSize: AppTheme.btnFontSize)),
-            ),
+        if (!hasContent) const SizedBox(height: AppTheme.contentSpacing),
+        SizedBox(
+          height: 50,
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: hasContent
+                ? () {
+                    context.read<NavigationState>().setActiveCourse(course);
+                    context.read<NavigationState>().setWordMode('new');
+                    Navigator.of(context).pushNamed(AppRoutes.learning);
+                  }
+                : null,
+            child: Text(l10n.btnLearn,
+                style: const TextStyle(fontSize: AppTheme.btnFontSize)),
           ),
-          const SizedBox(height: AppTheme.contentSpacing),
-          SizedBox(
-            height: 50,
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: hasContent
-                  ? () {
-                      context.read<NavigationState>().setActiveCourse(course);
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.grammar,
-                        arguments: course.level,
-                      );
-                    }
-                  : null,
-              child: Text(l10n.btnGrammar,
-                  style: const TextStyle(fontSize: AppTheme.btnFontSize)),
-            ),
+        ),
+        const SizedBox(height: AppTheme.contentSpacing),
+        SizedBox(
+          height: 50,
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: hasContent
+                ? () {
+                    context.read<NavigationState>().setActiveCourse(course);
+                    Navigator.of(context).pushNamed(AppRoutes.gamechoose);
+                  }
+                : null,
+            child: Text(l10n.btnGame,
+                style: const TextStyle(fontSize: AppTheme.btnFontSize)),
           ),
-          const SizedBox(height: AppTheme.contentSpacing),
-          SizedBox(
-            height: 50,
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: hasContent
-                  ? () {
-                      context.read<NavigationState>().setActiveCourse(course);
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.dialogue,
-                        arguments: course.level,
-                      );
-                    }
-                  : null,
-              child: Text(l10n.btnDialogues,
-                  style: const TextStyle(fontSize: AppTheme.btnFontSize)),
-            ),
+        ),
+        const SizedBox(height: AppTheme.contentSpacing),
+        SizedBox(
+          height: 50,
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: hasContent
+                ? () {
+                    context.read<NavigationState>().setActiveCourse(course);
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.grammar,
+                      arguments: course.level,
+                    );
+                  }
+                : null,
+            child: Text(l10n.btnGrammar,
+                style: const TextStyle(fontSize: AppTheme.btnFontSize)),
           ),
-          const SizedBox(height: AppTheme.contentSpacing),
-          SizedBox(
-            height: 50,
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: hasContent
-                  ? () {
-                      context.read<NavigationState>().setActiveCourse(course);
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.reading,
-                        arguments: course.level,
-                      );
-                    }
-                  : null,
-              child: Text(l10n.btnReadings,
-                  style: const TextStyle(fontSize: AppTheme.btnFontSize)),
-            ),
+        ),
+        const SizedBox(height: AppTheme.contentSpacing),
+        SizedBox(
+          height: 50,
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: hasContent
+                ? () {
+                    context.read<NavigationState>().setActiveCourse(course);
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.dialogue,
+                      arguments: course.level,
+                    );
+                  }
+                : null,
+            child: Text(l10n.btnDialogues,
+                style: const TextStyle(fontSize: AppTheme.btnFontSize)),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppTheme.contentSpacing),
+        SizedBox(
+          height: 50,
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: hasContent
+                ? () {
+                    context.read<NavigationState>().setActiveCourse(course);
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.reading,
+                      arguments: course.level,
+                    );
+                  }
+                : null,
+            child: Text(l10n.btnReadings,
+                style: const TextStyle(fontSize: AppTheme.btnFontSize)),
+          ),
+        ),
+      ],
     );
   }
 }
