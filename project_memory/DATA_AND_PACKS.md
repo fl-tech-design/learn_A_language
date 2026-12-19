@@ -122,6 +122,18 @@ Validierung: `PackEntry.fromJson` (`pack_manager.dart:82–133`) prüft ID-Forma
 `lang`-Passung und doppelte IDs; `_validateManifestLanguage` (Z. 484–496)
 verhindert fremde Kurse in einem Sprach-Repo.
 
+**Lieferstand 19.12.2026:** Alle acht A1-Packs sind gemeinsam auf **1.10.0**
+released (`a1-v1.10.0` in jedem Pack-Repo), Manifest-`contents` enthält überall
+`["language_dict","audio","grammar"]`, `min_app_version` bleibt `1.28.0`.
+Größen/SHA-256: de 120.761.250 / `72a6d097…`, en 118.394.526 / `71c1c914…`,
+el 119.720.421 / `3d0cc968…`, es 112.416.187 / `50a365cd…`,
+fr 110.879.051 / `5027b716…`, it 128.063.371 / `8838ce2d…`,
+pt 107.587.669 / `4f4bbca3…`, ru 144.725.197 / `c2f5f2c6…`. Pack-Commits:
+`197be37` (de), `16545c3` (en), `00d3ce7` (el), `a2583ca` (es), `64ccbbc` (fr),
+`57ec6a8` (it), `194027c` (pt), `c636114` (ru); zentrales Manifest
+`learn_A_language_packs` `fd7367fb` (8 Packs, Top-Level `version: "1.10.0"`,
+918,0 MB). App-Version dafür: `1.41.0+84` (#161).
+
 **Lieferstand 17.12.2026:** Version pro Sprachpaket (Konvention in
 `learn_A_language_packs/README.md` seit 17.12.2026 angepasst; die App vergleicht
 ohnehin pro Kurs-Pack). Neu released: `de_a1` **1.9.0** (Grammatik
@@ -239,7 +251,9 @@ Beispiele), `packs_it` `a6cc8e6` (185/502), `packs_pt` `6942382` (183/471),
 `grammar/grammar_<l1>/grammar_<l1>_a1/`; dort waren zusätzlich die IDs auf
 `gr_a1_<l2>_<bereich>_<nnn>` zu normalisieren (Entwürfe teils ohne Zielsprache
 oder mit falschem Präfix, `prerequisites` mitgezogen). Damit liegen alle 56
-A1-Grammatikdateien (8 Packs × 7) in den Repos – aber in keinem Release. Die App lädt
+A1-Grammatikdateien (8 Packs × 7) in den Repos. Seit dem Release `a1-v1.10.0`
+(19.12.2026) sind sie auch in den Manifesten (`contents` inkl. `grammar`) und in
+den Release-Assets. Die App lädt
 seit #161 `grammar/grammar_<l1>/grammar_<l1>_<level>/grammar_<level>_<l1>_<l2>.json`
 über `GrammarManagerImpl.pathFor(level, language, nativeLanguage:)`
 (`lib/managers/grammar_manager.dart`), wobei `l1` = `userData.mLang` (Fallback `de`,

@@ -2,7 +2,10 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 19.12.2026 (Ticket #161 abgeschlossen – die App lädt Grammatik für
+**Stand dieser Doku:** 19.12.2026 (**Release `a1-v1.10.0`**: alle acht A1-Packs auf
+1.10.0, Manifest-`contents` inkl. `grammar`, zentrales Manifest
+`learn_A_language_packs` `fd7367fb`; App-Version `1.41.0+84`). Davor Ticket #161
+abgeschlossen – die App lädt Grammatik für
 jede Muttersprache: `GrammarManagerImpl.pathFor(level, language, nativeLanguage:)` →
 `grammar/grammar_<l1>/grammar_<l1>_<lvl>/grammar_<lvl>_<l1>_<l2>.json`, Fallback `de`,
 Getter `lastNativeLanguage`, Session-Snapshot mit `l1`; Version `1.41.0+84`, Commit
@@ -296,6 +299,22 @@ Gesamt-Testlauf schlug `pack_manager_test.dart › Start-Recovery entfernt verwa
 temporäre Dateien` fehl (nicht von #161 berührt) – einzeln und im zweiten Gesamtlauf
 grün, also ein Flake im Parallellauf. Kein Daten-Repo berührt. Belege:
 `KNOWN_ISSUES.md` Abschnitt 1, `DATA_AND_PACKS.md` Abschnitt 5.
+**Am 19.12.2026 (Release `a1-v1.10.0`, Abschluss von #154):** Alle acht Packs
+gemeinsam released – `packVersion` 1.9.0/1.8.0 → **1.10.0**, Build je Pack
+(`dart tools/build_packs.dart`), Manifest-`contents` überall
+`["language_dict","audio","grammar"]`, `min_app_version` bleibt `1.28.0`.
+Größen/SHA-256: de 120.761.250 / `72a6d097…`, en 118.394.526 / `71c1c914…`,
+el 119.720.421 / `3d0cc968…`, es 112.416.187 / `50a365cd…`, fr 110.879.051 /
+`5027b716…`, it 128.063.371 / `8838ce2d…`, pt 107.587.669 / `4f4bbca3…`,
+ru 144.725.197 / `c2f5f2c6…`. Pack-Commits `197be37` (de), `16545c3` (en),
+`00d3ce7` (el), `a2583ca` (es), `64ccbbc` (fr), `57ec6a8` (it), `194027c` (pt),
+`c636114` (ru); GitHub-Releases `a1-v1.10.0` je Repo (Assets geprüft, Größen
+identisch zum Manifest). Zentrales Manifest `learn_A_language_packs` `fd7367fb`
+(8 Packs, Top-Level `version: "1.10.0"`, 918,0 MB). Doku: Pack-README
+Abschnitt „Versioning / Releasing“ ergänzt, App-READMEs auf `1.41.0+84`
+nachgezogen. Kein neuer Code-Bump nötig (App `1.41.0+84` aus #161 liest die
+neuen Dateien). Belege: `KNOWN_ISSUES.md` Abschnitt 1,
+`DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

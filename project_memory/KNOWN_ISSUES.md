@@ -248,6 +248,19 @@ Snapshot mit/ohne `l1`), `flutter test` 538 grün, `flutter analyze` ohne Befund
 (nicht von #161 berührt); der Test läuft einzeln und im zweiten Gesamtlauf grün →
 Flake im Parallellauf, kein offener Fehler.
 
+Am 19.12.2026 wurden alle acht A1-Packs gemeinsam auf **1.10.0** released
+(`a1-v1.10.0`, Abschluss von #154): `packVersion` 1.9.0/1.8.0 → 1.10.0, Build je
+Pack (`dart tools/build_packs.dart`), Manifest-`contents` überall
+`["language_dict","audio","grammar"]`, `min_app_version` bleibt `1.28.0`.
+Pack-Commits `197be37` (de), `16545c3` (en), `00d3ce7` (el), `a2583ca` (es),
+`64ccbbc` (fr), `57ec6a8` (it), `194027c` (pt), `c636114` (ru); Release-Assets je
+Repo verifiziert (Größen = Manifest). Zentrales Manifest
+`learn_A_language_packs` `fd7367fb` (8 Packs, `version: "1.10.0"`, 918,0 MB).
+App-READMEs auf `1.41.0+84` nachgezogen, Pack-README Abschnitt „Versioning /
+Releasing“ ergänzt. Ab jetzt liefert der reguläre Update-Mechanismus die
+Grammatik mit aus (`packsWithUpdates()`, `_autoMaintainMotherTongue()`); ein
+zusätzlicher Button ist nicht nötig.
+
 ## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59; geschlossen: #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
