@@ -135,6 +135,10 @@ class SessionManager {
     required List<SessionRoute> routes,
   }) async {
     if (user.isEmpty) return;
+    // Muttersprache (L1) der zuletzt geladenen Grammatik (Ticket #161): nötig,
+    // damit ein Restore wieder dieselbe Datei (`grammar/grammar_<l1>/…`) findet.
+    final native = _grammarManager.lastNativeLanguage ??
+        GrammarManagerImpl.defaultNativeLanguage;
     final data = <String, dynamic>{
       'version': _version,
       'user': user,
@@ -142,7 +146,8 @@ class SessionManager {
       'selectedCategoryId': navigationState.selectedCategoryId,
       'activeCourseId': navigationState.activeCourseId,
       'routes': [
-        for (final r in routes) _encodeRoute(r, navigationState.activeLangCode)
+        for (final r in routes)
+          _encodeRoute(r, navigationState.activeLangCode, native)
       ],
     };
     try {
@@ -163,15 +168,16 @@ class SessionManager {
 
   // ── Serialisierung ────────────────────────────────────────────
 
-  Map<String, dynamic> _encodeRoute(SessionRoute route, String? langCode) {
-    final args = _encodeArgs(route.arguments, langCode);
+  Map<String, dynamic> _encodeRoute(
+      SessionRoute route, String? langCode, String native) {
+    final args = _encodeArgs(route.arguments, langCode, native);
     return {
       'name': route.name,
       if (args != null) 'args': args,
     };
   }
 
-  Map<String, dynamic>? _encodeArgs(Object? args, String? langCode) {
+  Map<String, dynamic>? _encodeArgs(Object? args, String? langCode, String native) {
     if (args == null) return null;
     if (args is String) {
       return {'type': 'string', 'value': args};
@@ -183,12 +189,14 @@ class SessionManager {
       };
     }
     if (args is GrammarBlock) {
-      // Level + Kurssprache (L2) bestimmen die Grammatikdatei (Ticket #145).
+      // Level + Muttersprache/Kurssprache bestimmen die Grammatikdatei
+      // (Ticket #145, #161).
       return {
         'type': 'grammar_block',
         'id': args.id,
         'level': args.level,
         'language': langCode ?? '',
+        'l1': native,
       };
     }
     return null;
@@ -238,8 +246,12 @@ class SessionManager {
           if (id == null || id.isEmpty || level.isEmpty || language.isEmpty) {
             return null;
           }
-          final block =
-              await _grammarBlockById(id, level: level, language: language);
+          // Snapshots ohne `l1` (vor Ticket #161) werden auf Deutsch gesetzt.
+          final native = (argsRaw['l1']?.toString() ?? '').trim().isEmpty
+              ? GrammarManagerImpl.defaultNativeLanguage
+              : argsRaw['l1'].toString().trim().toLowerCase();
+          final block = await _grammarBlockById(id,
+              level: level, language: language, native: native);
           if (block == null) return null;
           args = block;
           break;
@@ -253,10 +265,10 @@ class SessionManager {
   }
 
   Future<GrammarBlock?> _grammarBlockById(String id,
-      {required String level, required String language}) async {
+      {required String level, required String language, required String native}) async {
     try {
-      final doc =
-          await _grammarManager.load(level: level, language: language);
+      final doc = await _grammarManager.load(
+          level: level, language: language, nativeLanguage: native);
       for (final block in doc.blocks) {
         if (block.id == id) return block;
       }

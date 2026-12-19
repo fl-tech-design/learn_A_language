@@ -146,6 +146,108 @@ void main() {
       expect((restored.routes.single.arguments! as GrammarBlock).id, 'b1');
     });
 
+    test('#161: grammar_block-Snapshot speichert l1 und nutzt es beim Restore',
+        () async {
+      Map<String, dynamic> grammarDoc(String l1) => {
+            'schema_version': '2.0.0',
+            'framework': 'CEFR',
+            'levels': ['A1'],
+            'direction': {'l1': l1, 'l2': 'de'},
+            'blocks': [
+              {
+                'id': 'b1',
+                'level': 'A1',
+                'category': 'cat',
+                'order': 1,
+                'title': {'fr': 'Titel', 'de': 'Titel'},
+                'summary': {'fr': 'Zusammenfassung', 'de': 'Zusammenfassung'},
+                'explanation': {'fr': 'Erklaerung', 'de': 'Erklaerung'},
+              },
+            ],
+          };
+      final store = <String, Map<String, dynamic>>{
+        GrammarManagerImpl.pathFor('A1', 'de', nativeLanguage: 'fr'):
+            grammarDoc('fr'),
+        GrammarManagerImpl.pathFor('A1', 'de'): grammarDoc('de'),
+      };
+      final fs = FakeFileService(store: store);
+      final grammar = GrammarManagerImpl(fs);
+      final loaded =
+          await grammar.load(level: 'A1', language: 'de', nativeLanguage: 'fr');
+      final manager = SessionManager(fs, grammar);
+      final nav = NavigationState()
+        ..setActiveCourse(const LanguageCourse(
+          id: 'de_a1',
+          languageCode: 'de',
+          languageName: 'Deutsch',
+          level: 'A1',
+          category: 'Alltag',
+          flagAsset: 'assets/images/flag_germany.png',
+        ));
+
+      await manager.save(
+        user: 'alice',
+        navigationState: nav,
+        routes: [
+          SessionRoute(name: '/grammardetail', arguments: loaded.blocks.single),
+        ],
+      );
+
+      final raw = store[_sessionPath]!;
+      final args = ((raw['routes'] as List).first as Map)['args'] as Map;
+      expect(args['l1'], 'fr');
+      expect(args['language'], 'de');
+
+      final restored = await manager.loadSnapshotForUser('alice');
+      expect(restored, isNotNull);
+      expect((restored!.routes.single.arguments! as GrammarBlock).id, 'b1');
+    });
+
+    test('#161: Snapshot ohne l1 wird auf de zurückgesetzt', () async {
+      final store = <String, Map<String, dynamic>>{
+        GrammarManagerImpl.pathFor('A1', 'de'): {
+          'schema_version': '2.0.0',
+          'framework': 'CEFR',
+          'levels': ['A1'],
+          'direction': {'l1': 'de', 'l2': 'de'},
+          'blocks': [
+            {
+              'id': 'b1',
+              'level': 'A1',
+              'category': 'cat',
+              'order': 1,
+              'title': {'de': 'Titel'},
+              'summary': {'de': 'Zusammenfassung'},
+              'explanation': {'de': 'Erklaerung'},
+            },
+          ],
+        },
+        _sessionPath: {
+          'version': 1,
+          'user': 'alice',
+          'wordMode': 'new',
+          'selectedCategoryId': null,
+          'routes': [
+            {
+              'name': '/grammardetail',
+              'args': {
+                'type': 'grammar_block',
+                'id': 'b1',
+                'level': 'A1',
+                'language': 'de',
+              },
+            },
+          ],
+        },
+      };
+      final fs = FakeFileService(store: store);
+      final manager = SessionManager(fs, GrammarManagerImpl(fs));
+
+      final restored = await manager.loadSnapshotForUser('alice');
+      expect(restored, isNotNull);
+      expect((restored!.routes.single.arguments! as GrammarBlock).id, 'b1');
+    });
+
     test('Alter grammar_block-Snapshot ohne Level/Sprache wird verworfen',
         () async {
       final store = <String, Map<String, dynamic>>{

@@ -44,9 +44,11 @@ class _GrammarScreenState extends State<GrammarScreen> {
         const AppNavBar(),
         Expanded(
             child: FutureBuilder<GrammarDocument>(
-          future: context
-              .read<GrammarManager>()
-              .load(level: level, language: language),
+          future: context.read<GrammarManager>().load(
+                level: level,
+                language: language,
+                nativeLanguage: lang,
+              ),
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
               return const Center(
@@ -94,9 +96,13 @@ class _GrammarScreenState extends State<GrammarScreen> {
   }
 }
 
+/// Muttersprache (L1) des Nutzers: bestimmt die Grammatikdatei
+/// (`grammar/grammar_<l1>/…`) und die Textauswahl. Unbekannt/leer → `de`
+/// (bisheriges Verhalten, Ticket #161).
 String _nativeLang(BuildContext context) {
   final mLang = context.read<UserState>().userData?.mLang;
-  return (mLang == 'en') ? 'en' : 'de';
+  final lang = (mLang ?? '').trim().toLowerCase();
+  return lang.isEmpty ? GrammarManagerImpl.defaultNativeLanguage : lang;
 }
 
 class _CategoryHeader extends StatelessWidget {

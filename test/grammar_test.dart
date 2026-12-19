@@ -324,6 +324,44 @@ void main() {
           'grammar/grammar_de/grammar_de_a1/grammar_a1_de_es.json');
     });
 
+    test('pathFor bildet den Pfad mit Muttersprache (L1), Ticket #161', () {
+      expect(GrammarManagerImpl.pathFor('A1', 'de', nativeLanguage: 'fr'),
+          'grammar/grammar_fr/grammar_fr_a1/grammar_a1_fr_de.json');
+      expect(GrammarManagerImpl.pathFor('a1', 'EN', nativeLanguage: 'EL'),
+          'grammar/grammar_el/grammar_el_a1/grammar_a1_el_en.json');
+    });
+
+    test('lädt den L1-Satz, wenn vorhanden (Ticket #161)', () async {
+      final fs = FakeFileService(store: {
+        GrammarManagerImpl.pathFor('A1', 'de', nativeLanguage: 'fr'): {
+          'schema_version': '2.0.0',
+          'direction': {'l1': 'fr', 'l2': 'de'},
+        },
+      });
+      final mgr = GrammarManagerImpl(fs);
+
+      final doc =
+          await mgr.load(level: 'A1', language: 'de', nativeLanguage: 'fr');
+      expect(doc.direction['l1'], 'fr');
+      expect(mgr.lastNativeLanguage, 'fr');
+    });
+
+    test('fehlt der L1-Satz, fällt der Loader auf de zurück (Ticket #161)',
+        () async {
+      final fs = FakeFileService(store: {
+        GrammarManagerImpl.pathFor('A1', 'de'): {
+          'schema_version': '2.0.0',
+          'direction': {'l1': 'de', 'l2': 'de'},
+        },
+      });
+      final mgr = GrammarManagerImpl(fs);
+
+      final doc =
+          await mgr.load(level: 'A1', language: 'de', nativeLanguage: 'ru');
+      expect(doc.direction['l1'], 'de');
+      expect(mgr.lastNativeLanguage, 'de');
+    });
+
     test('lädt und cached das Dokument (Level + Kurssprache)', () async {
       final fs = FakeFileService(store: {
         GrammarManagerImpl.pathFor('A1', 'en'): {
