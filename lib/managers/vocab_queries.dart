@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:math';
 
@@ -67,10 +66,6 @@ abstract class VocabQueries {
 /// Concrete implementation backed by [UserManager].
 class VocabQueriesImpl implements VocabQueries {
   final UserManager _userManager;
-
-  /// Serializes answer saves so parallel checkWordAnswer calls cannot
-  /// overwrite each other (lost update guard).
-  Future<void> _answerQueue = Future.value();
 
   VocabQueriesImpl(this._userManager);
 
@@ -409,63 +404,69 @@ class VocabQueriesImpl implements VocabQueries {
 
   @override
   Future<void> updateDayStreak(String username) async {
-    final ud = await _loadSafe(username);
-    if (ud == null) return;
-    final streak = ud.dayStreak ?? const DayStreak();
+    // Ticket #164: Lesen → Ändern → Schreiben läuft in der gemeinsamen
+    // Schreib-Warteschlange des UserManager (vorher ausserhalb jeder Queue –
+    // eine gleichzeitige Antwort konnte den Streak verlieren und umgekehrt).
+    await _userManager.synchronized(() async {
+      final ud = await _loadSafe(username);
+      if (ud == null) return;
+      final streak = ud.dayStreak ?? const DayStreak();
 
-    final today = DateTime.now();
-    final todayStr = fmt(today);
-    if (streak.lastDate == todayStr) return;
-    final yesterdayStr = fmt(today.subtract(const Duration(days: 1)));
+      final today = DateTime.now();
+      final todayStr = fmt(today);
+      if (streak.lastDate == todayStr) return;
+      final yesterdayStr = fmt(today.subtract(const Duration(days: 1)));
 
-    final int newCurrent;
-    if (streak.lastDate == yesterdayStr) {
-      newCurrent = streak.current + 1;
-    } else {
-      newCurrent = 1;
-    }
-    final newLongest = max<int>(streak.longest, newCurrent);
+      final int newCurrent;
+      if (streak.lastDate == yesterdayStr) {
+        newCurrent = streak.current + 1;
+      } else {
+        newCurrent = 1;
+      }
+      final newLongest = max<int>(streak.longest, newCurrent);
 
-    try {
-      await _userManager.saveUserdata(
-          username,
-          ud.copyWith(
-              dayStreak: DayStreak(
-            current: newCurrent,
-            longest: newLongest,
-            lastDate: todayStr,
-          )));
-    } on PersistenceException catch (e) {
-      developer.log('updateDayStreak: Speichern für $username fehlgeschlagen ($e)');
-      StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
-    }
+      try {
+        await _userManager.saveUserdata(
+            username,
+            ud.copyWith(
+                dayStreak: DayStreak(
+              current: newCurrent,
+              longest: newLongest,
+              lastDate: todayStr,
+            )));
+      } on PersistenceException catch (e) {
+        developer.log(
+            'updateDayStreak: Speichern für $username fehlgeschlagen ($e)');
+        StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
+      }
+    });
   }
 
   @override
   Future<AnswerCheckResult> checkWordAnswer(
       String username, String wordKey, String userInput,
       {String langCode = 'de'}) {
-    final completer = Completer<AnswerCheckResult>();
-    _answerQueue = _answerQueue.then((_) async {
+    // Ticket #164: Antworten laufen über die gemeinsame Schreib-Warteschlange
+    // des UserManager – zusammen mit Tagesstreak, Spielrekorden und Settings.
+    // Vorher gab es hier eine eigene Queue, die andere Schreiber nicht schützte.
+    return _userManager.synchronized(() async {
       try {
-        completer.complete(await _checkWordAnswer(
-            username, wordKey, userInput,
-            langCode: langCode));
+        return await _checkWordAnswer(username, wordKey, userInput,
+            langCode: langCode);
       } catch (e, st) {
         // Letzte Verteidigung: niemals eine unbehandelte Async-Exception in
         // die Screens entlassen – der Antwort-Pfad läuft mit Hinweis weiter.
         developer.log('checkWordAnswer: unerwarteter Fehler ($e)\n$st');
-        completer.complete(const AnswerCheckResult(
+        return const AnswerCheckResult(
           correct: false,
           message: 'Interner Fehler.',
           persistenceFailed: true,
-        ));
+        );
       }
     });
-    return completer.future;
   }
 
-  /// Actual answer checking + persistence, serialized via [_answerQueue].
+  /// Actual answer checking + persistence, serialized by the UserManager queue.
   Future<AnswerCheckResult> _checkWordAnswer(String username, String wordKey,
       String userInput, {String langCode = 'de'}) async {
     final ud = await _loadSafe(username);

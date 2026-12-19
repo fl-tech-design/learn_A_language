@@ -329,6 +329,33 @@ void main() {
       expect(dict['to_go'], {'b': 2});
     });
 
+    test('Sammeldateien mit entries[] werden über alle Level zusammengeführt '
+        '(Ticket #164)', () async {
+      // Reale Ablage der Nomen: je Level eine Sammeldatei mit `entries[]`.
+      // Beide Level müssen vollständig erhalten bleiben; die Reihenfolge ist
+      // nach Dateinamen sortiert (a1 vor a2).
+      await writeFile(
+        'language_dict/de_nouns/de_nouns_a2.json',
+        '{"language":"de","category":"nouns","level":"a2","entries":['
+            '{"id":"work_01","word":"die Arbeit"}]}',
+      );
+      await writeFile(
+        'language_dict/de_nouns/de_nouns_a1.json',
+        '{"language":"de","category":"nouns","level":"a1","entries":['
+            '{"id":"people_01","word":"der Mann"}]}',
+      );
+
+      final dict = await fs.loadLanguageDictFromDir('de', category: 'nouns');
+
+      final ids = (dict['entries'] as List)
+          .map((e) => (e as Map)['id'].toString())
+          .toList();
+      expect(ids, ['people_01', 'work_01']);
+      expect(dict['category'], 'nouns');
+      // Metadaten kommen aus der ersten Datei (a1).
+      expect(dict['level'], 'a1');
+    });
+
     test('category wählt den Ordner (z. B. adjectives)', () async {
       await writeFile('language_dict/de_verbs/de_verbs_a1/de_to_be.json', '{}');
       await writeFile(

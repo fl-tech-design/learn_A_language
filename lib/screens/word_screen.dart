@@ -180,12 +180,16 @@ class _WordScreenState extends State<WordScreen> {
     final cat = _categoryById(navState.selectedCategoryId);
     final vq = context.read<VocabQueries>();
     final List<VocabEntry> extra;
+    // Ticket #164: KEIN Offset. Die Wörter der laufenden Sitzung sind nach der
+    // Beantwortung nicht mehr `status == 'new'` und fehlen daher bereits in der
+    // Ergebnisliste von getNewWords/getGroupNewWords. Ein Offset würde auf die
+    // schon geschrumpfte Liste angewandt und die nächsten Wörter überspringen
+    // (bei ≤ limit übrigen Wörtern endete die Sitzung sogar zu früh).
     if (cat != null) {
       extra = await vq.getGroupNewWords(uname, cat,
-          langCode: _lang, limit: limit, offset: _words.length);
+          langCode: _lang, limit: limit);
     } else {
-      extra = await vq.getNewWords(uname,
-          langCode: _lang, limit: limit, offset: _words.length);
+      extra = await vq.getNewWords(uname, langCode: _lang, limit: limit);
     }
     if (extra.isEmpty) {
       if (mounted) Navigator.of(context).pop();

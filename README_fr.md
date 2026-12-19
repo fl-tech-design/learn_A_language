@@ -21,7 +21,7 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 |---|---|
 | Hash de commit (état du code) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branche | `main` |
-| Version de l'app | `1.41.0+84` (`pubspec.yaml`) |
+| Version de l'app | `1.41.1+85` (`pubspec.yaml`) |
 | Date | 17.12.2026 |
 
 > Cette section est mise à jour à chaque changement pertinent (p. ex., avant les rapports d'analyse) afin que l'état documenté du code reste reproductible (Ticket #57). La version est gérée exclusivement dans `pubspec.yaml` (`<version>+<build>`).

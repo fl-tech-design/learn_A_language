@@ -227,8 +227,11 @@ class _GameScreenState extends State<GameScreen> {
     if (uname.isNotEmpty && _score > _highscore) {
       _highscore = _score;
       final um = context.read<UserManager>();
-      final ud = await um.loadUserdata(uname);
-      if (ud != null) {
+      // Ticket #164: Highscore lesen/ändern/schreiben in der gemeinsamen
+      // Schreib-Warteschlange (vorher an jeder Queue vorbei).
+      await um.synchronized(() async {
+        final ud = await um.loadUserdata(uname);
+        if (ud == null) return;
         try {
           await um.saveUserdata(uname, ud.copyWith(gameHighscore: _highscore));
         } on PersistenceException catch (e) {
@@ -236,7 +239,7 @@ class _GameScreenState extends State<GameScreen> {
               .log('game_screen: Highscore für $uname nicht gespeichert ($e)');
           StorageErrorBus.instance.report(StorageErrorKind.progressNotSaved);
         }
-      }
+      });
       newRecord = true;
     }
 

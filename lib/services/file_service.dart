@@ -556,6 +556,14 @@ class FileServiceImpl implements FileService {
       categoryBundles.add(entity);
     }
 
+    // Ticket #164: deterministische Reihenfolge (a1 vor a2 …). `Directory.list`
+    // garantiert keine Ordnung; ohne Sortierung hinge es vom Dateisystem ab,
+    // welche Datei die Metadaten (`language`/`category`/`level`) liefert und in
+    // welcher Reihenfolge die `entries[]`-Listen zusammengeführt werden.
+    levelDirs.sort((a, b) => _lastSegment(a.path).compareTo(_lastSegment(b.path)));
+    categoryBundles
+        .sort((a, b) => _lastSegment(a.path).compareTo(_lastSegment(b.path)));
+
     final readLevels = layout == DictLayout.auto ||
         layout == DictLayout.library ||
         layout == DictLayout.bundle;
@@ -629,6 +637,17 @@ class FileServiceImpl implements FileService {
   /// Bereits geladene Schlüssel bleiben unangetastet (Vorrang der
   /// Einzeldateien). Ein unlesbares oder falsch geformtes JSON wird geloggt und
   /// übersprungen – fehlende Daten sind kein Fehlerfall.
+  ///
+  /// Sonderfall `entries[]` (Ticket #164): Nomen-, Funktionswort- und
+  /// Dialogdateien der Sprachpakete führen ihre Einträge als Liste unter dem
+  /// Schlüssel `entries` (`{language, category, level, entries: [...]}`). Würde
+  /// dieser Schlüssel wie jeder andere behandelt, bliebe nur die Liste der
+  /// ERSTEN Datei erhalten – alle weiteren Level derselben Kategorie (z. B. A2)
+  /// würden still verworfen. Deshalb werden `entries`-Listen aneinandergehängt;
+  /// die Dateien werden dafür in [loadLanguageDictFromDir] nach Namen sortiert
+  /// (a1 vor a2 …), damit die Reihenfolge deterministisch ist. Die
+  /// Metadaten-Schlüssel (`language`, `category`, `level`) behalten den Wert
+  /// der ersten Datei.
   Future<void> _mergeBundleFile(Map<String, dynamic> target, File file) async {
     final Map<String, dynamic> content;
     try {
@@ -645,6 +664,10 @@ class FileServiceImpl implements FileService {
       return;
     }
     content.forEach((key, value) {
+      if (key == 'entries' && value is List && target[key] is List) {
+        target[key] = <dynamic>[...(target[key] as List), ...value];
+        return;
+      }
       target.putIfAbsent(key, () => value);
     });
   }

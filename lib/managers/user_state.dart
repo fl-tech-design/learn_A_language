@@ -157,10 +157,14 @@ class UserState extends ChangeNotifier {
         .toList();
     if (derived.isEmpty) return;
 
-    final userData = await _loadSafe(username);
-    if (userData == null) return;
-    final updated = userData.copyWith(selectedCourses: derived);
-    await _saveSafe(username, updated);
+    // Ticket #164: Lesen → Ändern → Schreiben in der gemeinsamen
+    // Schreib-Warteschlange (kein Block wird verschachtelt).
+    await _userManager.synchronized(() async {
+      final userData = await _loadSafe(username);
+      if (userData == null) return;
+      final updated = userData.copyWith(selectedCourses: derived);
+      await _saveSafe(username, updated);
+    });
     await _loadUserData(username);
     notifyListeners();
   }
@@ -225,10 +229,13 @@ class UserState extends ChangeNotifier {
     final uname = _userData!.uName;
     final course = availableCourses[courseId]!;
     if (uname.isNotEmpty) {
-      final userData = await _loadSafe(uname);
+      final userData = await _userManager.synchronized(() async {
+        final ud = await _loadSafe(uname);
+        if (ud == null) return null;
+        await _saveSafe(uname, ud.copyWith(selectedCourses: current));
+        return ud;
+      });
       if (userData == null) return;
-      final updated = userData.copyWith(selectedCourses: current);
-      await _saveSafe(uname, updated);
       // Wortschatz der neuen Kurssprache sicherstellen (Schrift + Audio).
       await _vocabManager.initVocabForUser(
           uname, course.languageCode, userData.mLang);
@@ -259,29 +266,34 @@ class UserState extends ChangeNotifier {
     final uname = _userData!.uName;
     if (uname.isEmpty) return;
 
-    final userData = await _loadSafe(uname);
+    final userData = await _userManager.synchronized(() async {
+      final ud = await _loadSafe(uname);
+      if (ud == null) return null;
+
+      // Level-Fortschritt des entfernten Kurses zurücksetzen.
+      final progress = Map<String, int>.from(ud.progress);
+      progress[course.level] = 0;
+
+      // Wortschatz einer Sprache nur löschen, wenn kein weiterer Kurs derselben
+      // Sprache übrig bleibt. Dann wird der komplette Sprach-Bucket entfernt.
+      final hasSameLangRemaining = current.any((id) =>
+          availableCourses[id]?.languageCode == course.languageCode);
+      final vocabByLang =
+          Map<String, Map<String, VocabEntry>>.from(ud.vocabByLang);
+      final clearVocab = !hasSameLangRemaining &&
+          vocabByLang.containsKey(course.languageCode);
+      if (clearVocab) vocabByLang.remove(course.languageCode);
+
+      await _saveSafe(
+          uname,
+          ud.copyWith(
+            selectedCourses: current,
+            progress: progress,
+            vocabByLang: clearVocab ? vocabByLang : null,
+          ));
+      return ud;
+    });
     if (userData == null) return;
-
-    // Level-Fortschritt des entfernten Kurses zurücksetzen.
-    final progress = Map<String, int>.from(userData.progress);
-    progress[course.level] = 0;
-
-    // Wortschatz einer Sprache nur löschen, wenn kein weiterer Kurs derselben
-    // Sprache übrig bleibt. Dann wird der komplette Sprach-Bucket entfernt.
-    final hasSameLangRemaining = current.any((id) =>
-        availableCourses[id]?.languageCode == course.languageCode);
-    final vocabByLang =
-        Map<String, Map<String, VocabEntry>>.from(userData.vocabByLang);
-    final clearVocab = !hasSameLangRemaining &&
-        vocabByLang.containsKey(course.languageCode);
-    if (clearVocab) vocabByLang.remove(course.languageCode);
-
-    final updated = userData.copyWith(
-      selectedCourses: current,
-      progress: progress,
-      vocabByLang: clearVocab ? vocabByLang : null,
-    );
-    await _saveSafe(uname, updated);
     await _loadUserData(uname);
     notifyListeners();
   }
@@ -311,9 +323,13 @@ class UserState extends ChangeNotifier {
   Future<void> changeMotherTongue(String newMLang) async {
     final uname = _userData?.uName;
     if (uname == null || uname.isEmpty) return;
-    final ud = await _loadSafe(uname);
+    final ud = await _userManager.synchronized(() async {
+      final loaded = await _loadSafe(uname);
+      if (loaded == null) return null;
+      await _saveSafe(uname, loaded.copyWith(mLang: newMLang));
+      return loaded;
+    });
     if (ud == null) return;
-    await _saveSafe(uname, ud.copyWith(mLang: newMLang));
     for (final lang in ud.vocabByLang.keys.toList()) {
       await _vocabManager.migrateVocabForUser(uname, lang, newMLang);
     }

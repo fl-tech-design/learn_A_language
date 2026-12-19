@@ -230,8 +230,11 @@ class _FillInScreenState extends State<FillInScreen> {
     if (uname.isNotEmpty && total > 0) {
       // Rekordversuch nur, wenn mindestens 80 % der Saetze geloest wurden.
       if (solvedCount * 10 >= total * 8) {
-        final ud = await um.loadUserdata(uname);
-        if (ud != null) {
+        // Ticket #164: Rekord lesen/ändern/schreiben in der gemeinsamen
+        // Schreib-Warteschlange (vorher an jeder Queue vorbei).
+        await um.synchronized(() async {
+          final ud = await um.loadUserdata(uname);
+          if (ud == null) return;
           final recordMs = ud.fillInBestTimes[widget.difficulty] ?? 0;
           if (recordMs == 0 || elapsedMs < recordMs) {
             newRecord = true;
@@ -249,7 +252,7 @@ class _FillInScreenState extends State<FillInScreen> {
           } else {
             _bestTime = recordMs;
           }
-        }
+        });
       }
       // Tagesstreak wie die Wortsuche (nur das – kein SRS-/Level-Einfluss).
       await vq.updateDayStreak(uname);

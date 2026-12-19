@@ -13,6 +13,46 @@ import '../models/vocab_key.dart';
 import '../widgets/app_widgets.dart';
 import '../l10n/app_localizations.dart';
 
+/// Ticket #164: Je Karten-Key die Liste ALLER gültigen Antworten (Rohform, die
+/// eigene zuerst). Als „dieselbe Frage“ gilt dieselbe Übersetzung innerhalb
+/// derselben Kartenart; so bleiben z. B. Plural-Karten (`npl_…`) von den
+/// Nomen-Karten (`noun_…`) getrennt. Karten ohne Übersetzung erhalten keine
+/// Alternativen.
+Map<String, List<String>> buildAcceptedAnswers(List<VocabEntry> all) {
+  final groups = <String, List<VocabEntry>>{};
+  final result = <String, List<String>>{};
+  for (final w in all) {
+    final question = w.translation.trim().toLowerCase();
+    if (question.isEmpty) {
+      result[w.key] = <String>[w.word];
+      continue;
+    }
+    groups
+        .putIfAbsent('${_answerKind(w.key)}|$question', () => <VocabEntry>[])
+        .add(w);
+  }
+  groups.forEach((_, list) {
+    for (final w in list) {
+      final raw = <String>[w.word];
+      for (final other in list) {
+        if (other.key == w.key) continue;
+        if (!raw.contains(other.word)) raw.add(other.word);
+      }
+      result[w.key] = raw;
+    }
+  });
+  return result;
+}
+
+/// Kartenart aus dem Vocab-Key – nur Karten derselben Art teilen Lösungen.
+String _answerKind(String key) {
+  if (key.startsWith('npl_')) return 'npl';
+  if (key.startsWith('noun_')) return 'noun';
+  if (key.startsWith('adj_')) return 'adj';
+  if (key.startsWith('func_')) return 'func';
+  return 'verb';
+}
+
 /// Due word review screen – 1:1 from duewordpage.py/kv.
 class DueWordScreen extends StatefulWidget {
   const DueWordScreen({super.key});
@@ -32,6 +72,12 @@ class _DueWordScreenState extends State<DueWordScreen> {
   Color _feedbackColor = AppTheme.green2;
   String _correctDisplay = '';
   String _lang = 'de';
+
+  /// Ticket #164: Je Karten-Key alle gültigen Antworten (Rohform, die eigene
+  /// zuerst). Grundlage sind alle Karten derselben Kurssprache: Karten mit
+  /// gleicher Abfrage (Übersetzung) und gleicher Kartenart teilen sich ihre
+  /// Lösungen – z. B. „I read“ → „ich lese“ und „ich las“.
+  Map<String, List<String>> _acceptedAnswers = const {};
 
   /// Ticket #111: Position des falsch getippten Zeichens innerhalb der
   /// Antwort (Index in die bereinigte Antwort) oder -1, solange kein Fehler
@@ -69,9 +115,14 @@ class _DueWordScreenState extends State<DueWordScreen> {
     final words = cat != null
         ? await vq.getGroupDueWords(uname, cat, langCode: lang)
         : await vq.getDueWords(uname, langCode: lang);
+    // Ticket #164: alle Karten derselben Kurssprache laden, damit mehrdeutige
+    // Abfragen (gleiche Übersetzung, mehrere Lösungen) erkannt werden.
+    final all = await vq.getAllWords(uname, langCode: lang);
+    final accepted = buildAcceptedAnswers(all);
     if (mounted) {
       setState(() {
         _words = words;
+        _acceptedAnswers = accepted;
         _index = 0;
         _checked = false;
         _userInput = '';
@@ -81,6 +132,64 @@ class _DueWordScreenState extends State<DueWordScreen> {
         _inputCtrl.clear();
       });
     }
+  }
+
+  /// Akzeptierte Antworten (Rohform) der Karte; ohne Eintrag die eigene.
+  List<String> _acceptedFor(VocabEntry word) =>
+      _acceptedAnswers[word.key] ?? <String>[word.word];
+
+  /// Ein Eingabe-Schritt gegen EINE bereinigte Kandidaten-Antwort.
+  ///
+  /// Rückgabe: die neue Eingabe und ob die Antwort damit vollständig ist;
+  /// `null`, wenn [char] nicht passt. Leerstellen dürfen wie bisher direkt
+  /// getippt oder durch den Folgebuchstaben automatisch ergänzt werden,
+  /// `/`-Separatoren werden automatisch eingefügt.
+  static ({String newInput, bool complete})? _stepFor(
+      String answer, String userInput, String char) {
+    final nextPos = userInput.length;
+    if (nextPos >= answer.length) return null;
+    final expectedChar = answer[nextPos];
+
+    if (expectedChar == ' ') {
+      if (char == ' ') {
+        return (newInput: '$userInput ', complete: false);
+      }
+      if (nextPos + 1 < answer.length &&
+          char.toLowerCase() == answer[nextPos + 1].toLowerCase()) {
+        return (newInput: '$userInput $char', complete: false);
+      }
+      return null;
+    }
+
+    if (char.toLowerCase() != expectedChar.toLowerCase()) return null;
+
+    // Correct letter at this position. Separatoren wie "/" (z. B. in
+    // "he/she/it") werden von der App automatisch ergänzt, damit sie auf dem
+    // Handy nicht extra eingegeben werden müssen.
+    var newInput = userInput + expectedChar;
+    while (newInput.length < answer.length && answer[newInput.length] == '/') {
+      newInput += '/';
+    }
+    return (newInput: newInput, complete: newInput.length >= answer.length);
+  }
+
+  /// true, wenn [userInput] ein Präfix von [answer] ist (ohne Gross/Klein).
+  static bool _isPrefixFor(String answer, String userInput) =>
+      userInput.length <= answer.length &&
+      answer.toLowerCase().startsWith(userInput.toLowerCase());
+
+  /// Antwort, welche die Anzeige formatiert: bei mehrdeutigen Karten der erste
+  /// Kandidat, der noch zur Eingabe passt; nach dem Erfolg die gelöste Form,
+  /// nach einem Fehler die Kartenantwort (Fehlzeichen bleibt sichtbar).
+  String _displayAnswer(VocabEntry word) {
+    if (_checked) {
+      return _wrongPos >= 0 ? _stripParenthetical(word.word) : word.word;
+    }
+    for (final raw in _acceptedFor(word)) {
+      final clean = _stripParenthetical(raw);
+      if (_isPrefixFor(clean, _userInput)) return clean;
+    }
+    return _stripParenthetical(word.word);
   }
 
   /// Baut die Antwort-Anzeige als RichText auf.
@@ -211,64 +320,51 @@ class _DueWordScreenState extends State<DueWordScreen> {
     if (_words.isEmpty || _index >= _words.length) return;
 
     final word = _words[_index];
-    final rawAnswer = word.word;
-    final correctAnswer = _stripParenthetical(rawAnswer);
-
-    // Next unfilled position in the original word (including spaces)
-    final nextPos = _userInput.length;
-    if (nextPos >= correctAnswer.length) return;
-
-    final expectedChar = correctAnswer[nextPos];
-
-    if (expectedChar == ' ') {
-      // An dieser Position ist eine Leerstelle erwartet.
-      if (char == ' ') {
-        setState(() => _userInput += ' ');
-      } else if (nextPos + 1 < correctAnswer.length &&
-          char.toLowerCase() == correctAnswer[nextPos + 1].toLowerCase()) {
-        // Der User tippt flüssig weiter, ohne die Space-Taste zu drücken:
-        // Leerstelle + folgenden Buchstaben automatisch ergänzen (analog zur
-        // "/"-Auto-Einfügung), damit das Prüfwort nie „an einem Stück“
-        // geschrieben steht. Jedes andere Zeichen gilt weiterhin als Fehler.
-        setState(() => _userInput += ' $char');
-      } else {
-        unawaited(_failWord(word, char));
-      }
-      _inputCtrl.clear();
+    // Ticket #164: Es können mehrere Antworten gültig sein. Der Schritt wird
+    // gegen alle Kandidaten geprüft; der erste passende bestimmt die Eingabe,
+    // ein vollständig passender Kandidat löst die Karte.
+    final candidates = _acceptedFor(word);
+    // Kein Kandidat hat noch freie Positionen → Eingabe ignorieren (wie bisher).
+    if (!candidates.any(
+        (raw) => _userInput.length < _stripParenthetical(raw).length)) {
       return;
     }
 
-    if (char.toLowerCase() != expectedChar.toLowerCase()) {
+    String? newInput;
+    String? matchedRaw;
+    for (final raw in candidates) {
+      final step = _stepFor(_stripParenthetical(raw), _userInput, char);
+      if (step == null) continue;
+      newInput ??= step.newInput;
+      if (step.complete) {
+        matchedRaw = raw;
+        break;
+      }
+    }
+
+    if (newInput == null) {
       // Falsches Zeichen – Wort abbrechen, Fehler aber sichtbar lassen.
       unawaited(_failWord(word, char));
       _inputCtrl.clear();
       return;
     }
 
-    // Correct letter at this position. Separatoren wie "/" (z. B. in
-    // "he/she/it") werden von der App automatisch ergänzt, damit sie auf dem
-    // Handy nicht extra eingegeben werden müssen.
-    var newInput = _userInput + expectedChar;
-    while (newInput.length < correctAnswer.length &&
-        correctAnswer[newInput.length] == '/') {
-      newInput += '/';
-    }
-
-    if (newInput.length >= correctAnswer.length) {
+    final matched = matchedRaw;
+    if (matched != null) {
       // All characters matched – word is correct!
       setState(() {
         _checked = true;
-        _userInput = correctAnswer;
+        _userInput = _stripParenthetical(matched);
         _feedback = l10n.feedbackCorrect;
         _feedbackColor = AppTheme.green2;
-        _correctDisplay = rawAnswer;
+        _correctDisplay = matched;
       });
       final uname = context.read<DataState>().appData.loggedUName;
       await context
           .read<VocabQueries>()
           .checkWordAnswer(uname, word.key, word.translation, langCode: _lang);
     } else {
-      setState(() => _userInput = newInput);
+      setState(() => _userInput = newInput!);
     }
 
     _inputCtrl.clear();
@@ -373,7 +469,6 @@ class _DueWordScreenState extends State<DueWordScreen> {
     // von Anfang an keine fälligen Wörter“).
     final finishedToday = _words.isNotEmpty && _index >= _words.length;
     final word = !allDone ? _words[_index] : null;
-    final answerWord = word?.word ?? '';
     final mq = MediaQuery.of(context);
     final keyboardOpen = mq.viewInsets.bottom > 0;
 
@@ -450,7 +545,7 @@ class _DueWordScreenState extends State<DueWordScreen> {
                           allDone ? 32.0 : promptMaxFont, baseStyle,
                           minSize: compact ? 14.0 : 16.0));
                   final answerFont = _fitFontSize(
-                      _stripParenthetical(answerWord),
+                      allDone ? '' : _displayAnswer(word!),
                       textWidth,
                       answerMaxFont,
                       baseStyle,
@@ -500,9 +595,7 @@ class _DueWordScreenState extends State<DueWordScreen> {
                       SizedBox(height: gapSmall),
                       Text.rich(
                           _buildAnswerSpans(
-                              _checked && !failed
-                                  ? word.word
-                                  : _stripParenthetical(answerWord),
+                              _displayAnswer(word),
                               _userInput,
                               highlightNext: !_checked,
                               revealAll: _checked && !failed,

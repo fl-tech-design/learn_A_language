@@ -2,6 +2,33 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 19.12.2026 (Ticket #164):** Vier Review-Findings behoben – Version
+`1.41.0+84` → **`1.41.1+85`**. (1) `FileService._mergeBundleFile`
+(`lib/services/file_service.dart`) hängt `entries[]`-Listen mehrerer Level
+aneinander, statt nur die erste zu behalten (`putIfAbsent` auf dem Schlüssel
+`entries` hätte die Wörter eines Levels still verworfen, sobald A2-Dateien
+existieren); `loadLanguageDictFromDir` sortiert dafür `levelDirs` und
+`categoryBundles` nach Namen (a1 vor a2). (2) `WordScreen._continueLearning`
+lädt ohne Offset (das bisherige `offset: _words.length` übersprang auf der
+bereits geschrumpften `new`-Liste die nächsten Wörter). (3) Neue gemeinsame
+Schreib-Warteschlange `UserManager.synchronized` (`user_manager.dart`, im Fake
+nachgebildet); darüber laufen jetzt `checkWordAnswer`, `updateDayStreak`, die
+Spielrekorde (`crossword_screen`, `fill_in_screen`, `game_screen`),
+`initVocabForUser`/`migrateVocabForUser` und die `UserState`-Schreibpfade
+(`_autoSelectCourses`, `addCourse`, `removeCourse`, `changeMotherTongue`).
+(4) `DueWordScreen` akzeptiert bei mehrdeutigen Karten alle gültigen Lösungen:
+`buildAcceptedAnswers` (Top-Level in `due_word_screen.dart`) gruppiert nach
+Übersetzung + Kartenart (Verben, Nomen, Plural, Adjektive, Funktionswörter);
+die Anzeige folgt der Eingabe. In den Daten betrifft das 26 von 821 Karten
+(Kurs de/l1 en: „read“ 10, „in the morning“, „on“, „from“, „my“, „your“ 4,
+„his“, „her“ je 2). Tests: +9 (`file_service_test`, `vocab_queries_test`,
+`user_manager_test`, `due_word_screen_test`, neu
+`test/word_screen_session_test.dart`), `flutter test` 547 grün,
+`flutter analyze` „No issues found!“; READMEs auf `1.41.1+85` nachgezogen.
+Beobachtet: `pack_manager_test.dart` (Start-Recovery) schlug im ersten
+Gesamtlauf fehl, einzeln 58/58 grün → bekannter Flake im Parallellauf. Belege:
+`KNOWN_ISSUES.md` Abschnitt 1.
+
 **Stand dieser Doku:** 19.12.2026 (**Release `a1-v1.10.0`**: alle acht A1-Packs auf
 1.10.0, Manifest-`contents` inkl. `grammar`, zentrales Manifest
 `learn_A_language_packs` `fd7367fb`; App-Version `1.41.0+84`). Davor Ticket #161

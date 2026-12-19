@@ -240,8 +240,11 @@ class _CrosswordScreenState extends State<CrosswordScreen> {
     var newRecord = false;
 
     if (uname.isNotEmpty) {
-      final ud = await um.loadUserdata(uname);
-      if (ud != null) {
+      // Ticket #164: Rekord lesen/ändern/schreiben in der gemeinsamen
+      // Schreib-Warteschlange (vorher an jeder Queue vorbei).
+      await um.synchronized(() async {
+        final ud = await um.loadUserdata(uname);
+        if (ud == null) return;
         final recordMs = ud.crosswordBestTimes[widget.difficulty] ?? 0;
         if (recordMs == 0 || elapsedMs < recordMs) {
           newRecord = true;
@@ -259,7 +262,7 @@ class _CrosswordScreenState extends State<CrosswordScreen> {
         } else {
           _bestTime = recordMs;
         }
-      }
+      });
       // Tagesstreak wie die Wortsuche (nur das – kein SRS-/Level-Einfluss).
       await vq.updateDayStreak(uname);
     }

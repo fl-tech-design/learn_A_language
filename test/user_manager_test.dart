@@ -410,4 +410,33 @@ void main() {
     });
   });
 
+  group('UserManagerImpl.synchronized (Ticket #164)', () {
+    test('führt Blöcke nacheinander in Aufruf-Reihenfolge aus', () async {
+      final mgr = UserManagerImpl(FakeFileService());
+      final order = <String>[];
+
+      final first = mgr.synchronized(() async {
+        order.add('a-start');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        order.add('a-end');
+      });
+      final second = mgr.synchronized(() async {
+        order.add('b-start');
+        order.add('b-end');
+      });
+      await Future.wait([first, second]);
+
+      expect(order, ['a-start', 'a-end', 'b-start', 'b-end']);
+    });
+
+    test('ein Fehler geht an den Aufrufer, die Warteschlange läuft weiter',
+        () async {
+      final mgr = UserManagerImpl(FakeFileService());
+
+      await expectLater(
+          mgr.synchronized<void>(() async => throw StateError('kaputt')),
+          throwsStateError);
+      expect(await mgr.synchronized(() async => 42), 42);
+    });
+  });
 }

@@ -1,3 +1,4 @@
+import 'dart:async' show Completer;
 import 'dart:io';
 
 import 'package:learn_a_language/managers/user_manager.dart';
@@ -429,6 +430,23 @@ class FakeUserManager implements UserManager {
   @override
   Future<void> setLoggedUname(String value) async {
     loggedUName = value;
+  }
+
+  /// Gleiche Semantik wie [UserManagerImpl.synchronized] (Ticket #164):
+  /// Blöcke laufen nacheinander, in Aufruf-Reihenfolge.
+  Future<void> _writeQueue = Future.value();
+
+  @override
+  Future<T> synchronized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (e, st) {
+        completer.completeError(e, st);
+      }
+    });
+    return completer.future;
   }
 }
 

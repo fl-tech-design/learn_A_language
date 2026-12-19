@@ -1,3 +1,4 @@
+import 'dart:async' show Completer;
 import 'dart:convert' show jsonDecode;
 import 'dart:developer' show log;
 import 'dart:io';
@@ -17,6 +18,20 @@ abstract class UserManager {
   Future<String> deleteUser(String username);
   Future<void> changeLoginState({required bool newState});
   Future<void> setLoggedUname(String loggedUname);
+
+  /// Führt [action] in der gemeinsamen Schreib-Warteschlange für
+  /// Benutzerdaten aus (Ticket #164).
+  ///
+  /// Alle Zugriffe, die Benutzerdaten lesen, ändern und zurückschreiben
+  /// (`loadUserdata` → `copyWith` → `saveUserdata`), laufen hierüber. Die
+  /// Blöcke werden in Aufruf-Reihenfolge nacheinander ausgeführt, damit sich
+  /// parallele Schreiber (Antwort, Tagesstreak, Spielrekord, Settings …) nicht
+  /// gegenseitig überschreiben. Ein Fehler in [action] wird an den Aufrufer
+  /// weitergegeben, die Warteschlange läuft danach weiter.
+  ///
+  /// Blöcke dürfen NICHT verschachtelt werden: ein innerer Aufruf wartet auf
+  /// den äusseren und blockiert die Warteschlange dauerhaft.
+  Future<T> synchronized<T>(Future<T> Function() action);
 }
 
 /// Concrete implementation backed by [FileService].
@@ -26,6 +41,24 @@ class UserManagerImpl implements UserManager {
   UserManagerImpl(this._fileService);
 
   static const _appDataPath = 'data_app/app_data.json';
+
+  /// Warteschlange für Schreibzugriffe auf Benutzerdaten (Ticket #164).
+  /// Jeder Block läuft erst, wenn der vorherige abgeschlossen ist.
+  Future<void> _writeQueue = Future.value();
+
+  @override
+  Future<T> synchronized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (e, st) {
+        // Fehler an den Aufrufer geben, die Kette selbst bleibt intakt.
+        completer.completeError(e, st);
+      }
+    });
+    return completer.future;
+  }
 
   /// Erlaubte Zeichen für Benutzernamen: Buchstaben, Ziffern, `_`, `-`.
   /// Benutzernamen gehen direkt in Dateipfade ein – deshalb die Whitelist.

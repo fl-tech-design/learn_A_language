@@ -870,4 +870,28 @@ void main() {
       expect(missingUser.loadCount, 1);
     });
   });
+
+  group('Schreib-Warteschlange (Ticket #164)', () {
+    test('Antwort und Tagesstreak überschreiben sich nicht gegenseitig',
+        () async {
+      final fake = FakeUserManager();
+      fake.seed(
+          'alice', _userData('alice', {'w': _vocab('w', translation: 'w')}));
+      final q = VocabQueriesImpl(fake);
+
+      // Beide Schreiber gleichzeitig anstossen (wie Antwort + Streak am
+      // Sitzungsende). Ohne gemeinsame Queue würde der zweite Speichervorgang
+      // die Änderung des ersten überschreiben.
+      await Future.wait([
+        q.checkWordAnswer('alice', 'w', 'w'),
+        q.updateDayStreak('alice'),
+      ]);
+
+      final saved = fake.getUser('alice')!;
+      expect(saved.vocabByLang['de']!['w']!.level, 1,
+          reason: 'Die Antwort darf nicht verloren gehen');
+      expect(saved.dayStreak!.current, 1,
+          reason: 'Der Tagesstreak darf nicht verloren gehen');
+    });
+  });
 }

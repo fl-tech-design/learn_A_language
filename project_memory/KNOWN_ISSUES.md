@@ -33,7 +33,7 @@ abgeschlossen, Commit `563afdf`; Ticket #59 am 16.12.2026 geprüft – bleibt
 optional offen; Ticket #139 am 16.12.2026 geprüft und geschlossen – Korrektur
 `87f10a9` im Packs-Repo, seit #141 im Release `el_a1` 1.9.0 ausgeliefert;
 davor #144/#143/#142/#124).
-App-Version `1.41.0+84` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
+App-Version `1.41.1+85` (`pubspec.yaml`), zuletzt geprüfter Dart-Code vor #112:
 `390fb49`
 (`lib/services/pack_manager.dart`, `test/pack_manager_test.dart`). Ticket #135
 am 15.12.2026 abgeschlossen (Commits `76a2c02` App-Repo, `c700fcb8`
@@ -285,7 +285,26 @@ Arbeitspaket-Checkboxen abgehakt; kein Versionsbump (App `1.41.0+84`, Packs
 1.10.0 bleiben). Die Ticket-Tabelle in Abschnitt 1 ist auf den Stand
 19.12.2026 gebracht (#154, #157–#163, #161 geschlossen).
 
-## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #59; geschlossen: #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 19.12.2026 wurde #164 (Review-Findings) umgesetzt – Version `1.41.0+84` →
+**`1.41.1+85`**. Vier Fehler behoben: (1) `FileService._mergeBundleFile` führt
+`entries[]`-Listen mehrerer Level zusammen (vorher `putIfAbsent` auf dem
+Schlüssel `"entries"`, wodurch mit A2-Dateien die Wörter eines Levels verloren
+gegangen wären; `loadLanguageDictFromDir` sortiert `levelDirs`/`categoryBundles`
+nach Namen, a1 vor a2); (2) `WordScreen._continueLearning` lädt ohne `offset`
+(übersprang Wörter der bereits geschrumpften `new`-Liste); (3) gemeinsame
+Schreib-Warteschlange `UserManager.synchronized`, über die jetzt
+`checkWordAnswer`, `updateDayStreak`, die Spielrekorde von Crossword/Fill-in/Game,
+`initVocabForUser`/`migrateVocabForUser` und die `UserState`-Schreibpfade
+laufen; (4) `DueWordScreen` akzeptiert bei mehrdeutigen Karten alle gültigen
+Lösungen (`buildAcceptedAnswers`; 26 von 821 Karten, z. B. „I read“ → ich lese /
+ich las). Die vier konzeptionellen Punkte (SQLite, Text/Audio trennen, SM-2/FSRS,
+Dateien aufteilen + Meldungen lokalisieren) sind **nicht** umgesetzt – nur als
+Ticket-Vorschläge notiert. Tests: +9, `flutter test` 547 grün, `flutter analyze`
+„No issues found!“, READMEs auf `1.41.1+85`. Flake beobachtet:
+`pack_manager_test.dart` (Start-Recovery) im ersten Gesamtlauf rot, einzeln
+58/58 grün.
+
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #59, #164; geschlossen: #154, #155, #161, #163, #162, #160, #159, #158, #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
@@ -311,6 +330,7 @@ Arbeitspaket-Checkboxen abgehakt; kein Versionsbump (App `1.41.0+84`, Packs
 | #162 | A1-Grammatik Muttersprache it: 7 Dateien `grammar_a1_it_<l2>.json` in `learn_A_language_packs_it` – **erledigt 19.12.2026** (Commit `a6cc8e6`, 185 Blöcke, IDs normalisiert, im Release `a1-v1.10.0`), Issue geschlossen |
 | #163 | A1-Grammatik Muttersprache ru: 7 Dateien `grammar_a1_ru_<l2>.json` in `learn_A_language_packs_ru` – **erledigt 19.12.2026** (Commit `2024dac`, 194 Blöcke, IDs normalisiert, im Release `a1-v1.10.0`), Issue geschlossen |
 | #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – **am 19.12.2026 umgesetzt** (Validator-Checks `_checkCrossLanguageOrder`/`_checkCrossLanguageGroups`, Selbsttest 55/0, Workflow `validate-cross.yml` + 8 Aufruf-Dateien, 213.805 Prüfungen / 0 Fehler / 0 Warnungen, kein Versionsbump); **Issue am 19.12.2026 mit Befund-Kommentar geschlossen** |
+| #164 | Review-Findings: vier Bugs + Speicherarchitektur – **am 19.12.2026 umgesetzt** (Version `1.41.1+85`): `_mergeBundleFile` führt `entries[]` zusammen + Sortierung (`a1` vor `a2`), `_continueLearning` ohne Offset, `UserManager.synchronized` als gemeinsame Schreib-Warteschlange (`checkWordAnswer`, `updateDayStreak`, Spielrekorde, `initVocabForUser`/`migrateVocabForUser`, `UserState`-Schreibpfade), `DueWordScreen.buildAcceptedAnswers` für mehrdeutige Karten (26 von 821); +9 Tests, 547 grün, `flutter analyze` ohne Befund, READMEs auf `1.41.1+85`; **offen bleiben die vier Follow-ups** (SQLite, Text/Audio trennen, SM-2/FSRS, `pack_manager.dart`/`start_screen.dart` aufteilen + Meldungen lokalisieren) – nur als Ticket-Vorschläge notiert |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
 
 ### Ticket #155 am 19.12.2026 geprüft und umgesetzt – Reihenfolge/Gruppen + Auslösung

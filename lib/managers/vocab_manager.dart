@@ -299,6 +299,13 @@ class VocabManagerImpl implements VocabManager {
 
   @override
   Future<void> initVocabForUser(
+          String username, String langCode, String nativeLang) =>
+      // Ticket #164: Lesen → Ändern → Schreiben in der gemeinsamen
+      // Schreib-Warteschlange des UserManager.
+      _userManager.synchronized(
+          () => _initVocab(username, langCode, nativeLang));
+
+  Future<void> _initVocab(
       String username, String langCode, String nativeLang) async {
     final ud = await _loadSafe(username);
     if (ud == null || langCode.isEmpty) return;
@@ -356,6 +363,13 @@ class VocabManagerImpl implements VocabManager {
 
   @override
   Future<void> migrateVocabForUser(
+          String username, String langCode, String nativeLang) =>
+      // Ticket #164: Lesen → Ändern → Schreiben in der gemeinsamen
+      // Schreib-Warteschlange des UserManager.
+      _userManager.synchronized(
+          () => _migrateVocab(username, langCode, nativeLang));
+
+  Future<void> _migrateVocab(
       String username, String langCode, String nativeLang) async {
     final ud = await _loadSafe(username);
     if (ud == null) return;

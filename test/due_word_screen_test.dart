@@ -542,4 +542,92 @@ void main() {
     expect(wordGap, closeTo(letterGap * 2, letterGap * 0.1),
         reason: 'Wortlücke muss doppelt so breit sein wie die Buchstabenlücke');
   });
+
+  group('Mehrdeutige Karten (Ticket #164)', () {
+    test('buildAcceptedAnswers gruppiert nach Abfrage und Kartenart', () {
+      VocabEntry w(String key, String word, String translation) => VocabEntry(
+            key: key,
+            word: word,
+            translation: translation,
+            examples: const [],
+            examplesNative: const [],
+          );
+
+      final map = buildAcceptedAnswers([
+        w('to_read_present_0', 'ich lese', 'I read'),
+        w('to_read_past_0', 'ich las', 'I read'),
+        w('func_prep_02', 'an', 'on'),
+        w('func_prep_03', 'auf', 'on'),
+        // Plural-Karte mit derselben Übersetzung wie eine Nomen-Karte bleibt
+        // getrennt (eigene Kartenart).
+        w('noun_people_01', 'die Wohnung', 'die Wohnung'),
+        w('npl_home_01', 'die Wohnungen', 'die Wohnung'),
+        // Leere Übersetzung → keine Alternativen.
+        w('noun_people_02', 'das Haus', ''),
+      ]);
+
+      expect(map['to_read_present_0'], ['ich lese', 'ich las']);
+      expect(map['to_read_past_0'], ['ich las', 'ich lese']);
+      expect(map['func_prep_02'], ['an', 'auf']);
+      expect(map['noun_people_01'], ['die Wohnung']);
+      expect(map['npl_home_01'], ['die Wohnungen']);
+      expect(map['noun_people_02'], ['das Haus']);
+    });
+
+    testWidgets('alternative Lösung wird akzeptiert und die Anzeige folgt',
+        (tester) async {
+      final due = _dueWord('to_read_present_0', 'ich lese', 'I read');
+      final other = VocabEntry(
+        key: 'to_read_past_0',
+        word: 'ich las',
+        translation: 'I read',
+        examples: const [],
+        examplesNative: const [],
+        level: 2,
+        status: 'seen',
+        reviewDue: '2999-01-01',
+      );
+      await _pumpDueWordScreen(tester, [due, other]);
+
+      // Abgefragt wird „I read“; beide Lösungen sind gültig.
+      expect(find.text('I read'), findsOneWidget);
+
+      // Nach „ich l“ passen beide Kandidaten → Anzeige nutzt den ersten
+      // („ich lese“, 8 Zeichen).
+      await _typeLetters(tester, 'ich l');
+      expect(_answerPlain(tester).trim(), 'ich l___');
+
+      // Mit „a“ passt nur noch „ich las“ → die Anzeige wechselt auf 7 Zeichen.
+      await _typeLetters(tester, 'a');
+      expect(_answerPlain(tester).trim(), 'ich la_');
+
+      // Der Rest der alternativen Lösung löst die Karte.
+      await _typeLetters(tester, 's');
+      await tester.pumpAndSettle();
+      expect(_isChecked(tester), isTrue);
+      expect(find.text('Richtig!'), findsOneWidget);
+      expect(find.text('Falsch!'), findsNothing);
+    });
+
+    testWidgets('keine der Lösungen → weiterhin falsch', (tester) async {
+      final due = _dueWord('to_read_present_0', 'ich lese', 'I read');
+      final other = VocabEntry(
+        key: 'to_read_past_0',
+        word: 'ich las',
+        translation: 'I read',
+        examples: const [],
+        examplesNative: const [],
+        level: 2,
+        status: 'seen',
+        reviewDue: '2999-01-01',
+      );
+      await _pumpDueWordScreen(tester, [due, other]);
+
+      await _typeLetters(tester, 'ich lx');
+      await tester.pumpAndSettle();
+
+      expect(_isChecked(tester), isTrue);
+      expect(find.text('Falsch!'), findsOneWidget);
+    });
+  });
 }
