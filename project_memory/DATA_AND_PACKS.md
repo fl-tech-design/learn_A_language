@@ -221,7 +221,13 @@ und alle Erklärtexte sind nach UI-Sprache keyed (`ui_languages`), nur
 Blöcke, `l1 = en`, `ui_languages ["en"]`, `content_status`/`review.status` =
 `draft`); das Pack steht weiter auf 1.8.0 mit Manifest-`contents`
 `["language_dict","audio"]` – die Grammatik ist committet, aber nicht im
-Manifest und nicht in einem Release. Die App lädt
+Manifest und nicht in einem Release. Seit 19.12.2026 hat auch
+`learn_A_language_packs_el` Grammatik (Ticket #157, Commit `870f1a6`):
+`grammar/grammar_el/grammar_el_a1/grammar_a1_el_<l2>.json` (7 Dateien, 252
+Blöcke, 756 Beispiele, `l1 = el`, Kategorien 9–11 nach de-Muster,
+`ui_languages ["el"]`, `content_version 0.1.0`, `content_status`/`review.status`
+= `draft`); `el_a1` bleibt 1.9.0 mit Manifest-`contents` ohne `grammar` – die
+Grammatik ist committet, aber nicht im Manifest und nicht in einem Release. Die App lädt
 `grammar/grammar_de/grammar_de_<level>/grammar_<level>_de_<l2>.json` über
 `GrammarManagerImpl.pathFor(level, language)` (`grammar_manager.dart`), wobei
 `language` = `NavigationState.activeLangCode` (Kurssprache) und `level` das

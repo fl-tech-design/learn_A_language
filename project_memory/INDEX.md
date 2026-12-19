@@ -2,7 +2,15 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Stand dieser Doku:** 18.12.2026 (Ticket #156 abgeschlossen – A1-Grammatik
+**Stand dieser Doku:** 19.12.2026 (Ticket #157 abgeschlossen – A1-Grammatik
+Muttersprache el in `learn_A_language_packs_el` (Commit `870f1a6`, gepusht): 7 Dateien
+`grammar/grammar_el/grammar_el_a1/grammar_a1_el_{de,en,es,fr,it,pt,ru}.json`, 252 Blöcke
+(36 je Datei), 756 Beispiele, Schema 2.0.0 wie `packs_en`, Kategorien nach de-Muster
+(9–11 je Datei, keine leeren), `content_version 0.1.0`, `ui_languages ["el"]`,
+`l1_variant el-GR`, `content_status`/`review.status` = `draft`, `reviewed_by: null`;
+damit 21/49 Dateien aus #154 (de 7, en 7, el 7), kein Versionsbump (App `1.40.0+83`,
+`el_a1` 1.9.0), Issue geschlossen; offen bleiben #158 fr/#159 es/#160 pt/#162 it/#163 ru
+und #161 App-Code). Davor am 18.12.2026 Ticket #156 abgeschlossen – A1-Grammatik
 Muttersprache en in `learn_A_language_packs_en` (Commit `71f5c6b`): 7 Dateien
 `grammar/grammar_en/grammar_en_a1/grammar_a1_en_{de,el,es,fr,it,pt,ru}.json`,
 236 Blöcke, Schema 2.0.0 wie `packs_de` (13 Blockfelder, `{en:…}`-Texte,
@@ -193,6 +201,25 @@ Manifest-`allowedContents` Z. 1651); Sätze mit `l1` ≠ de sind erst nach #161
 ladbar. Kein App-Code, kein Versionsbump (App `1.40.0+83`, Packs 1.9.0/1.8.0
 bleiben), kein Commit/Push; Befund als Kommentar in #154. Belege:
 `KNOWN_ISSUES.md` Abschnitt 1.
+**Am 19.12.2026 (Ticket #157):** A1-Grammatik mit **Muttersprache el** in
+`learn_A_language_packs_el` angelegt – Commit `870f1a6` (gepusht), 7 Dateien
+`grammar/grammar_el/grammar_el_a1/grammar_a1_el_{de,en,es,fr,it,pt,ru}.json`,
++16.029 Zeilen, 252 Blöcke (36 je Datei) und 756 Beispiele. Umgebaut aus den
+vorhandenen Entwürfen: Texte als `{el: …}`, Tabellen als Text am Ende der
+`explanation` (Vorbild-Stil), `level`/`order` in 10er-Schritten ergänzt,
+`contrast` und `tags` neu formuliert, `pitfall {wrong, correct, why}`
+(wrong/correct aus den Entwurfstexten, `why` = Original-Erklärung),
+`quick_check {task{el}, solution}`. Kategorien je Datei nach de-Muster, nur
+belegte: de 11, en 11, es 11, fr 9, it 10, pt 10, ru 10. Metadaten:
+`schema_version 2.0.0`, `direction.l1 = el`, `l1_variant el-GR`,
+`ui_languages ["el"]`, `content_version 0.1.0`, `content_status`/`review.status`
+= `draft`, `reviewed_by: null`. Prüfskript gegen
+`packs_en/grammar/grammar_en/grammar_en_a1/grammar_a1_en_de.json`: 15 Top-Level-
+und 13 Blockfelder identisch, `order` eindeutig, keine `table`-Reste, 0 Fehler.
+Keine Änderung an `language_dict/`, `audio/`, `manifest/`, `tools/`, `README.md`,
+`packVersion`; kein Versionsbump (App `1.40.0+83`, `el_a1` 1.9.0 bleibt). Der
+Validator prüft Grammatikdateien weiterhin nicht. Damit 21/49 Dateien aus #154.
+Belege: `KNOWN_ISSUES.md` Abschnitt 1, `DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

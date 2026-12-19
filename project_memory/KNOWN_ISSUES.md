@@ -189,7 +189,26 @@ IDs eindeutig. Keine Änderung an `language_dict/`, `audio/`, `manifest/`,
 (`learn_A_language_packs/tools/validate_packs.dart`) prüft Grammatikdateien
 weiterhin nicht. Offen bleibt #161 (Laden/Anzeige für L1 ≠ de).
 
-## 1. Offene Tickets (verifiziert über GitHub am 18.12.2026; offene Issues: #103, #154, #155, #59, #157, #158, #159, #160, #161, #162, #163; geschlossen: #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
+Am 19.12.2026 wurde #157 (A1-Grammatik Muttersprache el) abgeschlossen –
+`learn_A_language_packs_el` Commit `870f1a6` (gepusht, +16.029 Zeilen):
+7 Dateien `grammar/grammar_el/grammar_el_a1/grammar_a1_el_{de,en,es,fr,it,pt,ru}.json`,
+je 36 Blöcke (252) und 108 Beispiele (756). Umgebaut aus den vorhandenen, zuvor
+unversionierten Entwürfen: `title`/`summary`/`explanation` von String auf
+`{el: …}`, `table`-Objekt in Text am Ende der `explanation` überführt,
+`level`/`order` ergänzt, `contrast`/`tags` neu, `pitfall {wrong, correct, why}`
+(wrong/correct aus den Entwurfstexten, `why` = Originalsatz), `quick_check` mit
+Lösung in der Zielsprache. Kategorien nach de-Muster (de 11, en 11, es 11, fr 9,
+it 10, pt 10, ru 10, keine leeren). Prüfskript gegen
+`packs_en/.../grammar_a1_en_de.json`: 15 Top-Level- und 13 Blockfelder
+identisch, `order` eindeutig, keine `table`-Reste, 0 Fehler. Keine Änderung an
+`language_dict/`, `audio/`, `manifest/`, `tools/`, `README.md`, `packVersion`;
+kein Versionsbump (App `1.40.0+83`, `el_a1` 1.9.0), Issue geschlossen. Damit
+21/49 Dateien aus #154; offen: #158 fr, #159 es, #160 pt, #162 it, #163 ru
+(Entwürfe liegen unversioniert und mit flacher Ablage
+`grammar/grammar_a1_<l1>_<l2>.json` in den Arbeitsbäumen – dieser Pfad wird von
+`tools/build_packs.dart:98` nicht erfasst) und #161 (App-Code).
+
+## 1. Offene Tickets (verifiziert über GitHub am 19.12.2026; offene Issues: #103, #154, #155, #59, #158, #159, #160, #161, #162, #163; geschlossen: #157, #156, #153, #152, #151, #150, #149, #148, #145, #141, #140, #112, #135, #124, #143, #136, #144 und #139)
 
 | Ticket | Titel / Bezug |
 |---|---|
