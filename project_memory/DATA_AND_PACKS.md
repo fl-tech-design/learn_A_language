@@ -212,6 +212,25 @@ Prüfungen / 0 Fehler / 0 Warnungen. Kein Versionsbump (App `1.40.0+83`, Packs
 1.9.0/1.8.0), `tools/id_baseline.json` unverändert; die App liest die Tags noch
 nicht aus (Filter/Anzeige wären ein eigenes Ticket).
 
+**Konsistenzprüfung Reihenfolge/Gruppen (Ticket #155, 19.12.2026):** Der
+Validator (`learn_A_language_packs/tools/validate_packs.dart`) sammelt zusätzlich
+die geordneten ID-Listen (`orders` je `<kategorie>/<level>`) und die
+Gruppenzuordnung (`groupSigs` je `<kategorie>/<level>/<id>`); die neuen Checks
+`_checkCrossLanguageOrder` und `_checkCrossLanguageGroups` melden Abweichungen
+als Fehler (Exit-Code 1), maßgeblich ist die Mehrheit der Sprachen (dieselbe
+Regel wie bei den Tags). Lesetexte/Satzmuster: Gruppe = umschließende
+`groups[].id`; Verben haben kein `group` (nur Dateinamen-Reihenfolge).
+Selbsttest 55/0 (4 neue Fixtures `Ticket #155`), Validator-Lauf über alle acht
+Sprachen 213.805 Prüfungen / 0 Fehler / 0 Warnungen; Ist-Datenstand am
+19.12.2026 in allen Kategorien identisch (0 Abweichungen). Auslösung bei
+Pack-Änderungen: neuer reusable Workflow
+`learn_A_language_packs/.github/workflows/validate-cross.yml` (`on:
+workflow_call`), aufgerufen aus jedem Sprach-Repo über
+`.github/workflows/cross-language-validation.yml` bei Push auf
+`language_dict/**`, `audio/**`, `manifest/**` (kein Secret nötig).
+`tools/id_baseline.json` unverändert, kein Versionsbump (Packs 1.10.0, App
+`1.41.0+84`). Ticket #155 bleibt offen bis Issue-Kommentar/Schließen.
+
 **Release 17.12.2026 (`el_a1` 1.9.0, Ticket #141, `packs_el` Commit `8173845`):**
 `packVersion` in `tools/build_packs.dart` 1.8.0 → **1.9.0**; die 200
 Speaker-A-Dialoge `audio/el/dialogues/*_m.mp3` mit tiny-voca-gr `M`

@@ -286,8 +286,33 @@ zusätzlicher Button ist nicht nötig.
 | #161 | App-Code: Grammatik für Muttersprachen ≠ de laden (`GrammarManagerImpl.pathFor`, `_nativeLang`/`mLang`, Session-Snapshot `l1`, Tests) – offen (Folge aus #154) |
 | #162 | A1-Grammatik Muttersprache it: 7 Dateien `grammar_a1_it_<l2>.json` in `learn_A_language_packs_it` – offen (Arbeitspaket zu #154) |
 | #163 | A1-Grammatik Muttersprache ru: 7 Dateien `grammar_a1_ru_<l2>.json` in `learn_A_language_packs_ru` – offen (Arbeitspaket zu #154) |
-| #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – offen |
+| #155 | A1-Daten: Konsistenzprüfung um Reihenfolge/Gruppenzuordnung und Auslösung bei Pack-Änderungen erweitern – **am 19.12.2026 umgesetzt** (Validator-Checks `_checkCrossLanguageOrder`/`_checkCrossLanguageGroups`, Selbsttest 55/0, Workflow `validate-cross.yml` + 8 Aufruf-Dateien, 213.805 Prüfungen / 0 Fehler / 0 Warnungen, kein Versionsbump); Issue noch offen bis Kommentar/Schließen |
 | #59 | Optional: `MaterialApp.routes` → `onGenerateRoute`/Router-Klasse – **am 16.12.2026 geprüft: weiterhin nicht fällig**, bleibt offen (Befund unten) |
+
+### Ticket #155 am 19.12.2026 geprüft und umgesetzt – Reihenfolge/Gruppen + Auslösung
+
+Befund am Code: `_checkCrossLanguage` prüfte nur ID-Mengen
+(`Map<String, Map<String, Set<String>>> ids`, Sets ohne Reihenfolge); `group`
+war nur Pflichtfeld (`_requireNonEmptyString`), die Tag-Gleichheit kam mit #153
+(`_checkCrossLanguageTags`). Der Workflow `validate.yml` triggerte nur auf
+`push`/`pull_request` im Tooling-Repo; die acht Sprach-Repos hatten keinen
+`.github`-Ordner. Daten-Ist-Stand: Reihenfolge und Gruppen in allen Kategorien
+über alle acht Sprachen identisch (0 Abweichungen), Validator-Lauf 213.805
+Prüfungen / 0 Fehler / 0 Warnungen. Umgesetzt (Variante „reusable Workflow",
+vom Nutzer freigegeben, **kein Versionsbump**): `orders`/`groupSigs` im
+Validator, `_checkCrossLanguageOrder` und `_checkCrossLanguageGroups`
+(Mehrheit der Sprachen maßgeblich, Abweichung = Fehler, Exit 1; Lesetexte und
+Satzmuster mit `groups[].id`, Verben ohne `group`), Selbsttest 55/0 (4 neue
+Fixtures `Ticket #155`), README-Abschnitt „Cross-language order and groups
+(Ticket #155)"; Auslösung über
+`learn_A_language_packs/.github/workflows/validate-cross.yml`
+(`on: workflow_call`) und je
+`.github/workflows/cross-language-validation.yml` in `packs_de` … `packs_ru`
+(Push auf `language_dict/**`, `audio/**`, `manifest/**`, kein Secret/Token).
+`tools/id_baseline.json` unverändert. Issue #155 ist noch offen (Kommentar und
+Schließen stehen aus). Versionierung: keine – die Versionen der Sprachpakete
+dürfen laut Entscheid auseinanderlaufen und werden vom Validator nicht über
+Sprachen verglichen.
 
 ### Ticket #59 am 16.12.2026 geprüft – weiterhin offen, kein Bedarf
 

@@ -315,6 +315,23 @@ Abschnitt „Versioning / Releasing“ ergänzt, App-READMEs auf `1.41.0+84`
 nachgezogen. Kein neuer Code-Bump nötig (App `1.41.0+84` aus #161 liest die
 neuen Dateien). Belege: `KNOWN_ISSUES.md` Abschnitt 1,
 `DATA_AND_PACKS.md` Abschnitt 5.
+**Am 19.12.2026 (Ticket #155):** Konsistenzprüfung erweitert – der Validator
+(`learn_A_language_packs/tools/validate_packs.dart`) vergleicht jetzt zusätzlich
+Reihenfolge und Gruppenzuordnung über alle acht Sprachen
+(`_checkCrossLanguageOrder`, `_checkCrossLanguageGroups`; Mehrheit maßgeblich,
+Abweichung = Fehler/Exit 1; Lesetexte/Satzmuster über `groups[].id`, Verben
+ohne `group`); Selbsttest 55/0 (4 neue Fixtures), Validator-Lauf 213.805
+Prüfungen / 0 Fehler / 0 Warnungen, Ist-Datenstand in allen Kategorien
+identisch (0 Abweichungen). Auslösung bei Pack-Änderungen: reusable Workflow
+`learn_A_language_packs/.github/workflows/validate-cross.yml`
+(`on: workflow_call`) plus je `.github/workflows/cross-language-validation.yml`
+in den acht Sprach-Repos (Push auf `language_dict/**`, `audio/**`,
+`manifest/**`, kein Secret nötig). README-Abschnitt „Cross-language order and
+groups (Ticket #155)"; `tools/id_baseline.json` unverändert, kein Versionsbump
+(App `1.41.0+84`, Packs 1.10.0); Issue #155 noch offen (Kommentar/Schließen
+offen). Die Versionen der Sprachpakete dürfen weiterhin auseinanderlaufen – der
+Validator vergleicht sie nicht über Sprachen. Belege: `KNOWN_ISSUES.md`
+Abschnitt 1, `DATA_AND_PACKS.md` Abschnitt 5.
 Bei größeren Änderungen wird dieser Kopf aktualisiert.
 
 ## Wann welche Datei?

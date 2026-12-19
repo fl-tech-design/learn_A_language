@@ -67,3 +67,12 @@ vier grünen Pflicht-Checks; Gradle- und Major-Updates bleiben manuell.
 Sprach-Manifeste → `manifest/v2/manifest.json`) und `validate_packs.dart`
 (read-only Kurs-Pack-Validator, Ticket #130). Diese laufen im
 Standards-Repo, nicht in der App-CI.
+
+Seit 19.12.2026 (Ticket #155) prüft `validate_packs.dart` zusätzlich die
+Reihenfolge und die Gruppenzuordnung über alle acht Sprachen
+(`_checkCrossLanguageOrder`, `_checkCrossLanguageGroups`); der Selbsttest
+`tools/validate_packs_test.dart` hat 55 Fixture-Tests. Die Prüfung wird bei
+Pack-Änderungen ausgelöst: reusable Workflow
+`.github/workflows/validate-cross.yml` im Standards-Repo (`on: workflow_call`)
+plus je eine Aufruf-Datei `.github/workflows/cross-language-validation.yml` in
+den acht Sprach-Repos (Push auf `language_dict/**`, `audio/**`, `manifest/**`).
