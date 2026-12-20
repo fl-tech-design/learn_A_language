@@ -2,6 +2,30 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 20.12.2026 (Ticket #170, Teil B – Prüfung, Version `1.46.0+93` →
+`1.47.0+94`):** **Prüfung pro Kurs**, freigeschaltet sobald alle Karten (inkl.
+Plural-Karten `npl_…`) grün sind. Neuer 6. Button im `CourseMenu`
+(`start/start_course_menu.dart`) mit Fortschritt „x / y grün“; ohne
+Freischaltung startet ein **Long-Press** einen Testlauf (Rückfrage, setzt
+keinen Latch). `ExamProgress` (`lib/managers/exam_progress.dart`) zählt und
+verwaltet den Latch `exam_<lang>_<level>` in `UserData.progress`
+(kein Schemawechsel, keine Migration); `ExamBuilder`
+(`lib/managers/exam_builder.dart`) baut die Prüfung Flutter-frei aus
+**vorhandenen** Pack-Daten: 6 Fragen aus 2 `reading_texts`-Texten, 8
+`quick_check`-Aufgaben der Grammatik und 16 Wortschatzkarten → **30 Punkte,
+bestanden ab 60 %**; Multiple-Choice-Optionen werden gemischt, der Wortschatz
+dedupliziert (`a / b`-Alternativen gelten). `ExamScreen`
+(`lib/screens/exam_screen.dart`) = Intro → Lauf (eine Aufgabe pro Seite,
+**kein** Sofort-Feedback) → Ergebnis (`exam_result_view.dart`: Punkte,
+bestanden/nicht bestanden, Auswertung je Teil, falsche Aufgaben mit Lösung,
+„Nochmal“/„Fertig“). Route `/exam` (26. Route, ohne Argument – Kurs aus dem
+`NavigationState`), 30 neue `.arb`-Schlüssel in allen acht UI-Sprachen,
+`UserState.markExamUnlocked` als einziger Schreibpfad. Tests: +15 in zwei neuen
+Dateien (`exam_progress_test`, `exam_builder_test`), Suite **596 grün**,
+`flutter analyze` ohne Befund, 8 READMEs auf `1.47.0+94`. **Offen:**
+Geräte-Abnahme; Hörverstehen und weitere Niveaus sind nicht enthalten.
+Commit/Push nach Freigabe.
+
 **Am 20.12.2026 (Ticket #170, Teil A – Lernmodell, Version `1.45.1+92` →
 `1.46.0+93`):** **Gelernte Wörter bleiben im Umlauf.** Maßgeblich ist die
 Festlegung des Nutzers vom 20.12.2026 (sie weicht vom Tickettext ab):

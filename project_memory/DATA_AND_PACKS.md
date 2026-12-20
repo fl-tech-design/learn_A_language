@@ -55,7 +55,11 @@ Installationen invalidiert `PackManager.ensureDictLayout()`.
 - `UserData` (`app_models.dart:232`): `uName`, `mLang`, `progress`,
   `learnedLanguages`, `language`, `vocabByLang`
   (`Map<lang, Map<key, VocabEntry>>`), `dayStreak`, `gameHighscore`,
-  `crosswordBestTimes`, `fillInBestTimes`, `selectedCourses`.
+  `crosswordBestTimes`, `fillInBestTimes`, `selectedCourses`. `progress` hält
+  die Level-Zähler (`A1`…`C2`) und seit Ticket #170 zusätzlich den
+  Prüfungs-Latch `exam_<lang>_<level>` (`1` = einmal freigeschaltet); der Block
+  ist in JSON wie SQLite ein JSON-Objekt, ein neuer Schlüssel braucht daher
+  keine Migration.
 - `AppData` (`app_models.dart:394`): `registeredUser`, `loggedUName`,
   `userLoggedIn`, `stayLoggedIn`, `wordsPerSession` (Default 3 in
   `assets/data_app/app_data.json`).

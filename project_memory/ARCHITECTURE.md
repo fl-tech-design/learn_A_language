@@ -86,14 +86,24 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 - `StorageSpace` (`lib/services/storage_space.dart`): freier Platz via
   Android-MethodChannel `learn_a_language/storage` (`MainActivity.kt`), `df -kP`
   (Linux/macOS), PowerShell (Windows); `null` = Prüfung übersprungen.
+- **Prüfung (Ticket #170, Teil B):** `lib/managers/exam_progress.dart`
+  (Prüfungsreife: alle Karten inkl. `npl_…` ab Level 8; Freischalt-Latch
+  `exam_<lang>_<level>` in `UserData.progress`, `isUnlocked`/`hasLatch`) und
+  `lib/managers/exam_builder.dart` (baut die Prüfung Flutter-frei aus
+  `reading_texts`-Fragen, `quick_check`-Aufgaben und dem Nutzer-Wortschatz;
+  `ExamPaper` mit 60 %-Grenze, `ExamResult` mit Auswertung). Beide sind ohne
+  Flutter testbar (`test/exam_progress_test.dart`,
+  `test/exam_builder_test.dart`).
 
 ## 4. Navigation
 
-- Einzige Quelle: `lib/routes.dart` – **25** `AppRoutes.*`-Konstanten
-  (`:40–70`) + **25** Einträge in `appRoutes` (`:74–100`, Ticket #50).
+- Einzige Quelle: `lib/routes.dart` – **26** `AppRoutes.*`-Konstanten
+  (`:41–74`) + **26** Einträge in `appRoutes` (`:78–104`, Ticket #50).
   `main.dart:103–104` nutzt nur diese Tabelle, `initialRoute = '/'`;
   47 echte `pushNamed`-Aufrufe (51 Fundstellen, 4 davon nur Kommentare) und
-  11 Argument-Übergaben.
+  11 Argument-Übergaben. Die Route `/exam` (Ticket #170) nimmt **kein**
+  Argument: der Prüfungs-Screen liest den aktiven Kurs aus dem
+  `NavigationState` (`activeCourseId`).
 - Bewusst **kein** GoRouter/`onGenerateRoute` (offene Option: Ticket #59) –
   am 16.12.2026 erneut geprüft und **weiterhin zurückgestellt**: 8 von 25
   Routen nehmen Argumente (je maximal eines: `/category`, `/collection`,
@@ -109,10 +119,19 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 
 ## 5. Screens und Widgets
 
-- Screens in `lib/screens/` (Map in `routes.dart:74–100`): Loading, Start,
+- Screens in `lib/screens/` (Map in `routes.dart:78–104`): Loading, Start,
   Learning, Category, Collection, TopCategory, Word, DueWord, GameChoose, Game,
   Turbo-Lv-Select, WordSearch(+Select), Crossword(+Select), Hangman(+Select),
-  FillIn(+Select), Grammar(+Detail), ProgressGroup, Settings, Dialogue, Reading.
+  FillIn(+Select), Grammar(+Detail), ProgressGroup, Settings, Dialogue, Reading,
+  Exam (Ticket #170).
+- Prüfung (`lib/screens/exam_screen.dart`, Ticket #170): drei Zustände –
+  Intro (Erklärung + Start, bei fehlender Freischaltung als **Testlauf**
+  gekennzeichnet), Lauf (eine Aufgabe pro Seite, **ohne** Sofort-Feedback) und
+  Ergebnis (`exam_result_view.dart`: Punkte, bestanden/nicht bestanden,
+  Auswertung je Teil, falsche Aufgaben mit Lösung, „Nochmal"/„Fertig"). Der
+  6. Button im `CourseMenu` (`start/start_course_menu.dart`) zeigt „Prüfung
+  <Level>" mit Fortschritt „x / y grün", ist erst bei 100 % aktiv und startet
+  per Long-Press einen Testlauf (Rückfrage, kein Latch).
 - Start (`lib/screens/start_screen.dart`, Ticket #169): „Meine Sprachen“ zeigt
   die gewählten Kurse als Sprachgruppen mit aufklappbaren Level-Zeilen. Die
   Level-Karte hat links das Level, rechts den Minus-Button (Kurs entfernen) und
