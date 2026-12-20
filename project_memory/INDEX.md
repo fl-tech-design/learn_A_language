@@ -2,6 +2,24 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 20.12.2026 (Ticket #166 präzisiert, #170 neu):** Lern-Semantik nach
+Rückmeldung des Nutzers festgelegt – **Level 8 bleibt der „grüne Haken“**
+(`progress_group_screen.dart:302–330`, `_LevelCircle`), die Wiedervorlage läuft
+aber weiter: **SM-2 selbst implementiert** (kein externes Dart-Paket,
+Offline-First), Intervalle 1 → 6 → × Leichtigkeitsfaktor, **Obergrenze 365
+Tage**. Heute geleert wird `review_due` bei `isMastered`
+(`vocab_queries.dart:496–506`) und Level-8-Karten werden pauschal übersprungen
+(`:96, 239, 273, 298, 314, 390`) – beides entfällt. Schema `schemaVersion` 1→2
+(`app_database.dart:169`) nimmt `ease_factor`/`repetitions`/`interval_days` und
+**`level_tag`** (a1/a2) auf; `VocabEntry`/`vocab_entries` kennen heute nur
+`level` (Lernstufe 0–8). **Kein Code geändert, kein Versionsbump** (App
+`1.45.1+92`); Stand als Kommentar in #166 (7 präzisierte AKs). Neu: **#170**
+„Prüfungsvorbereitung pro Sprachlevel freischalten, wenn alle zu lernenden
+Wörter Level ≥ 8 haben“, **blockiert durch #166**; Voreinstellungen: alle
+Karten inkl. Plural zählen mit, Freischaltung bleibt nach Paket-Updates
+bestehen. Offene Issues: #103, #59, #166, #168, #170.
+
+
 **Am 20.12.2026 (Ticket #165, Teil B – Dateiaufteilung, Version `1.45.0+91` →
 `1.45.1+92`):** AK 1 erfüllt – **beide Grossdateien sind aufgeteilt**, jede
 Datei deutlich unter dem Richtwert 600 Zeilen. `lib/services/pack_manager.dart`
