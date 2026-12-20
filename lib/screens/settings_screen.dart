@@ -14,6 +14,7 @@ import '../widgets/app_widgets.dart';
 import '../dialogs/create_user_dialog.dart';
 import '../dialogs/delete_user_dialog.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/localized_messages.dart';
 import '../services/file_service.dart';
 
 /// Settings screen – 1:1 from settingpage.py/kv.
@@ -75,10 +76,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         toBeginningOfSentenceCase(l10n.confirm),
         toBeginningOfSentenceCase(l10n.chancel));
     if (name == null || name.isEmpty) return;
-    await um.deleteUser(name);
+    final outcome = await um.deleteUser(name);
     await dataState.loadAppData();
     if (!mounted) return;
     setState(() {});
+    // Ticket #165: Ergebnis ist sprachneutral, der Text kommt aus den .arb.
+    final problem = deleteUserOutcomeText(l10n, outcome);
+    if (problem != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(problem)));
+    }
   }
 
   Future<void> _requestCreateUser() async {
@@ -103,7 +110,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (result == null) return;
     final error =
         await userState.registerUser(result['username']!, result['m_lang']!);
-    if (!mounted || error != null) return;
+    if (!mounted) return;
+    if (error != null) {
+      // Ticket #165: sprachneutrales Ergebnis → Text in der aktiven Sprache.
+      // Vorher wurde der Fehler hier stillschweigend verworfen.
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(registerUserErrorText(l10n, error,
+              name: result['username']))));
+      return;
+    }
     await dataState.loadAppData();
     if (!mounted) return;
     setState(() {});
@@ -243,10 +258,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Führt eine Speicher-Aktion aus, fragt bei Bedarf nach und meldet Fehler.
-  Future<void> _runStorage(Future<String?> Function() action,
+  ///
+  /// Ticket #165: Die Aktion liefert ein sprachneutrales
+  /// [StorageSwitchError] statt eines deutschen Klartexts; der Text entsteht
+  /// hier über [storageSwitchErrorText].
+  Future<void> _runStorage(Future<StorageSwitchError?> Function() action,
       {String? confirm}) async {
+    final l10n = AppLocalizations.of(context);
     if (confirm != null) {
-      final l10n = AppLocalizations.of(context);
       final accepted = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -267,9 +286,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final error = await action();
     if (!mounted) return;
     setState(() {});
-    if (error != null) {
+    final message = storageSwitchErrorText(l10n, error);
+    if (message != null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

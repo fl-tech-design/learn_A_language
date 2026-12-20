@@ -303,5 +303,56 @@
   "storageHint": "Au premier démarrage, vos données JSON sont reprises une seule fois. Les fichiers JSON sont conservés comme sauvegarde.",
   "storageDbActive": "Vos données se trouvent dans la base de données (SQLite).",
   "storageUseDb": "Réutiliser SQLite",
-  "storageRevertConfirm": "Revenir aux fichiers JSON ? Les modifications à partir de maintenant ne seront enregistrées que dans les fichiers JSON ; la base de données reste inchangée."
+  "storageRevertConfirm": "Revenir aux fichiers JSON ? Les modifications à partir de maintenant ne seront enregistrées que dans les fichiers JSON ; la base de données reste inchangée.",
+  "msgAnswerCorrect": "Correct ! Bien joué.",
+  "msgAnswerCorrectMastered": "Excellent ! Mot appris (niveau {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Malheureusement faux. La bonne réponse serait : {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Mot introuvable.",
+  "msgAnswerInternalError": "Erreur interne.",
+  "msgAnswerNotSaved": "La progression n'a pas pu être enregistrée.",
+  "msgUserAlreadyExists": "L'utilisateur {name} existe déjà.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "L'utilisateur {name} a été créé avec succès.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "Les données de l'utilisateur {name} sont endommagées et n'ont pas pu être lues.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "L'utilisateur n'a pas pu être créé (nom invalide).",
+  "msgUserCreateStorageFailed": "L'utilisateur n'a pas pu être créé (erreur de stockage).",
+  "msgUserLoginStateFailed": "L'utilisateur a été créé, mais la connexion n'a pas pu être enregistrée.",
+  "msgUserDeleteFailed": "L'utilisateur n'a pas pu être supprimé (échec de l'enregistrement).",
+  "msgUserDeleteFileNotRemoved": "L'utilisateur a été supprimé, mais le fichier utilisateur n'a pas pu être effacé.",
+  "msgStorageTakeoverFailed": "Le transfert vers la base de données a échoué.",
+  "msgUserNotRegistered": "L'utilisateur n'est pas enregistré."
 }

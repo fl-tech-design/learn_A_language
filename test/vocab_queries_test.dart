@@ -50,6 +50,8 @@ void main() {
       // Antwort wird ausgewertet, aber Fortschritt nicht persistiert …
       expect(result.correct, isTrue);
       expect(result.persistenceFailed, isTrue);
+      // … sprachneutral als notSaved gemeldet (Ticket #165).
+      expect(result.outcome, AnswerOutcome.notSaved);
       // … und einmalig gemeldet.
       expect(StorageErrorBus.instance.takeLast(),
           StorageErrorKind.progressNotSaved);
@@ -249,7 +251,7 @@ void main() {
 
       expect(result.correct, true);
       expect(result.newLevel, 8);
-      expect(result.message, contains('Ausgezeichnet'));
+      expect(result.outcome, AnswerOutcome.correctMastered);
       expect(result.statusChanged, false);
 
       final saved = fake.lastSaved!;
@@ -275,7 +277,7 @@ void main() {
       final r8 = await queries.checkWordAnswer('alice', 'learned', 'gelernt');
       expect(r8.correct, true);
       expect(r8.newLevel, 8);
-      expect(r8.message, contains('Ausgezeichnet'));
+      expect(r8.outcome, AnswerOutcome.correctMastered);
       final saved8 = fake.lastSaved!.vocabByLang['de']!['learned']!;
       expect(saved8.level, 8);
       expect(saved8.reviewDue, isNull);
@@ -313,6 +315,8 @@ void main() {
 
       final wrong = await queries.checkWordAnswer('alice', 'haus', 'dog');
       expect(wrong.correct, false);
+      // Sprachneutrales Ergebnis für die UI-Übersetzung (Ticket #165).
+      expect(wrong.outcome, AnswerOutcome.wrong);
       // LV0 heisst „noch nie gelesen" – ein falsches Wort faellt auf den
       // Lernanfang LV1 zurueck und bleibt „in Arbeit" (nicht neu).
       expect(wrong.newLevel, 1);
@@ -333,7 +337,7 @@ void main() {
       final notFound =
           await queries.checkWordAnswer('alice', 'gibtEsNicht', 'x');
       expect(notFound.correct, false);
-      expect(notFound.message, 'Wort nicht gefunden');
+      expect(notFound.outcome, AnswerOutcome.wordNotFound);
       expect(fake.saveCount, saveCountBefore);
       expect(identical(fake.lastSaved, savedBefore), true);
     });

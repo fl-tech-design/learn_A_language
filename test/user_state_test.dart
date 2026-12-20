@@ -139,7 +139,7 @@ void main() {
 
       final result = await state.registerUser('carl', 'de');
 
-      expect(result, contains('existiert bereits'));
+      expect(result, RegisterUserError.alreadyExists);
       expect(um.userLoggedIn, false);
     });
   });

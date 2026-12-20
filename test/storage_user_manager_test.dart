@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_a_language/managers/storage_user_manager.dart';
+import 'package:learn_a_language/managers/user_manager.dart' show CreateUserOutcome;
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/services/file_service.dart';
 import 'package:learn_a_language/services/storage_error_bus.dart';
@@ -161,14 +162,26 @@ void main() {
     await mgr.close();
   });
 
+  test('useDb ohne geöffnete Datenbank meldet dbUnavailable (Ticket #165)',
+      () async {
+    await fs.saveJson('data_app/app_data.json', AppData().toJson());
+    final mgr = StorageUserManager(fs);
+    await mgr.initialize();
+    await mgr.close();
+
+    // Nach close() gibt es keinen Store mehr: das Umschalten liefert ein
+    // sprachneutrales Ergebnis statt eines deutschen Klartexts.
+    expect(await mgr.useDb(), StorageSwitchError.dbUnavailable);
+  });
+
   test('createUserFile legt im DB-Modus keine JSON-Datei an', () async {
     await fs.saveJson('data_app/app_data.json', AppData().toJson());
     final mgr = StorageUserManager(fs);
     await mgr.initialize();
     expect(mgr.mode, StorageMode.db);
 
-    final message = await mgr.createUserFile('bob', 'de', const {});
-    expect(message, contains('erfolgreich'));
+    final outcome = await mgr.createUserFile('bob', 'de', const {});
+    expect(outcome, CreateUserOutcome.created);
     expect(
         File('${tmp.path}/data_app/files_user/data_bob.json').existsSync(),
         isFalse);

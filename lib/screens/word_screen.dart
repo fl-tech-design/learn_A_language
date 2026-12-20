@@ -9,6 +9,7 @@ import '../services/audio_service.dart';
 import '../managers/navigation_state.dart';
 import '../managers/user_state.dart';
 import '../managers/vocab_queries.dart';
+import '../managers/vocab_manager.dart';
 import '../models/app_models.dart';
 import '../models/vocab_key.dart';
 import '../widgets/app_widgets.dart';
@@ -27,7 +28,11 @@ class _WordScreenState extends State<WordScreen> {
   List<VocabEntry> _words = [];
   int _index = 0;
   bool _answerChecked = false;
-  String _feedback = '';
+
+  /// Sprachneutrales Antwort-Ergebnis (Ticket #165) – der Text entsteht erst
+  /// in [_answerFeedbackText] über die aktiven Übersetzungen.
+  AnswerOutcome? _feedback;
+  String _correctWord = '';
   Color _feedbackColor = AppTheme.green2;
   DayStreak? _streak;
 
@@ -106,7 +111,7 @@ class _WordScreenState extends State<WordScreen> {
         _words = words;
         _index = 0;
         _answerChecked = false;
-        _feedback = '';
+        _feedback = null;
         _loading = false;
       });
       _onWordChanged();
@@ -145,16 +150,35 @@ class _WordScreenState extends State<WordScreen> {
         setState(() {
           _index++;
           _answerChecked = false;
-          _feedback = '';
+          _feedback = null;
         });
         _onWordChanged();
       } else {
         setState(() {
-          _feedback = result.message;
+          _feedback = result.outcome;
+          _correctWord = result.correctWord ?? '';
           _feedbackColor = result.correct ? AppTheme.green2 : AppTheme.red2;
         });
       }
     });
+  }
+
+  /// Übersetzt das sprachneutrale Antwort-Ergebnis in die aktive UI-Sprache
+  /// (Ticket #165).
+  ///
+  /// Vorher lieferte `VocabQueries.checkWordAnswer` den fertigen deutschen Text
+  /// (`'Richtig! Gut gemacht.'`, `'Leider falsch. Richtig wäre: …'`); jetzt
+  /// entsteht die Meldung hier aus den `.arb`-Einträgen.
+  String _answerFeedbackText(AppLocalizations l10n) {
+    return switch (_feedback!) {
+      AnswerOutcome.correct => l10n.msgAnswerCorrect,
+      AnswerOutcome.correctMastered =>
+        l10n.msgAnswerCorrectMastered(VocabManager.maxLevel),
+      AnswerOutcome.wrong => l10n.msgAnswerWrong(_correctWord),
+      AnswerOutcome.wordNotFound => l10n.msgAnswerWordNotFound,
+      AnswerOutcome.internalError => l10n.msgAnswerInternalError,
+      AnswerOutcome.notSaved => l10n.msgAnswerNotSaved,
+    };
   }
 
   void _showLimitDialog() async {
@@ -200,7 +224,7 @@ class _WordScreenState extends State<WordScreen> {
       _words = extra;
       _index = 0;
       _answerChecked = false;
-      _feedback = '';
+      _feedback = null;
     });
     _onWordChanged();
   }
@@ -218,7 +242,7 @@ class _WordScreenState extends State<WordScreen> {
     setState(() {
       _index = (_index + delta) % _words.length;
       _answerChecked = false;
-      _feedback = '';
+      _feedback = null;
     });
     _onWordChanged();
   }
@@ -596,10 +620,10 @@ class _WordScreenState extends State<WordScreen> {
           Text(l10n.labLevel(word.level),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: AppTheme.infFontSize)),
-          if (_feedback.isNotEmpty)
+          if (_feedback != null)
             Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(_feedback,
+                child: Text(_answerFeedbackText(l10n),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: AppTheme.lblFontSize,

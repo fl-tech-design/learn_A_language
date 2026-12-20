@@ -24,7 +24,7 @@ void main() {
 
       final result = await mgr.createUserFile('alice', 'de', {'custom': 1});
 
-      expect(result, contains('erfolgreich'));
+      expect(result, CreateUserOutcome.created);
       final saved = fs.store['data_app/files_user/data_alice.json']!;
       expect(saved['u_name'], 'alice');
       expect(saved['m_lang'], 'de');
@@ -41,7 +41,7 @@ void main() {
 
       final result = await mgr.createUserFile('bob', 'de', {});
 
-      expect(result, 'Benutzer bob existiert bereits.');
+      expect(result, CreateUserOutcome.alreadyExists);
       expect(fs.store['data_app/files_user/data_bob.json'], {'u_name': 'bob'});
     });
   });
@@ -83,7 +83,7 @@ void main() {
     test('leerer Benutzername liefert Hinweis', () async {
       final mgr = UserManagerImpl(FakeFileService());
 
-      expect(await mgr.deleteUser('   '), 'Kein Benutzername angegeben.');
+      expect(await mgr.deleteUser('   '), DeleteUserOutcome.noUsername);
     });
 
     test('nicht registrierte Benutzer werden abgelehnt', () async {
@@ -96,7 +96,7 @@ void main() {
 
       final result = await mgr.deleteUser('bob');
 
-      expect(result, "Benutzer 'bob' ist nicht registriert.");
+      expect(result, DeleteUserOutcome.notRegistered);
     });
 
     test('entfernt eingeloggten Benutzer und setzt den Login zurück', () async {
@@ -111,7 +111,7 @@ void main() {
 
       final result = await mgr.deleteUser('alice');
 
-      expect(result, contains('gelöscht'));
+      expect(result, DeleteUserOutcome.deleted);
       final appData = AppData.fromJson(fs.store['data_app/app_data.json']!);
       expect(appData.registeredUser, ['bob']);
       expect(appData.loggedUName, '');
@@ -134,7 +134,7 @@ void main() {
       final mgr = UserManagerImpl(fs);
       final result = await mgr.deleteUser('alice');
 
-      expect(result, "Benutzer 'alice' wurde gelöscht.");
+      expect(result, DeleteUserOutcome.deleted);
       expect(await userFile.exists(), isFalse);
     });
 
@@ -151,7 +151,7 @@ void main() {
 
       final result = await mgr.deleteUser('alice');
 
-      expect(result, contains('Datei konnte nicht gelöscht werden'));
+      expect(result, DeleteUserOutcome.fileNotRemoved);
       final appData = AppData.fromJson(fs.store['data_app/app_data.json']!);
       expect(appData.registeredUser, isEmpty);
     });
@@ -188,7 +188,7 @@ void main() {
 
       final result = await mgr.createUserFile('  alice_1  ', 'de', {});
 
-      expect(result, contains('erfolgreich'));
+      expect(result, CreateUserOutcome.created);
       final saved = fs.store['data_app/files_user/data_alice_1.json']!;
       expect(saved['u_name'], 'alice_1');
     });
@@ -201,7 +201,7 @@ void main() {
 
       final result = await mgr.createUserFile('old', 'de', {});
 
-      expect(result, contains('beschädigt'));
+      expect(result, CreateUserOutcome.existingDataCorrupt);
       expect(fs.store['data_app/files_user/data_old.json'], isNull);
     });
   });
@@ -255,7 +255,7 @@ void main() {
       final mgr = UserManagerImpl(fs);
       final result = await mgr.deleteUser('alice');
 
-      expect(result, contains('gelöscht'));
+      expect(result, DeleteUserOutcome.deleted);
       expect(await userFile.exists(), isFalse);
       expect(await bak.exists(), isFalse);
     });
@@ -377,7 +377,7 @@ void main() {
       // Die Datei wurde NICHT gelöscht und der Versuch wird nicht als
       // stiller Erfolg verkauft (Hinweistext enthält „Datei").
       expect(await victim.exists(), isTrue);
-      expect(result, contains('Datei'));
+      expect(result, DeleteUserOutcome.fileNotRemoved);
     });
 
     test('Legacy-Profile (Whitelist-ferne Namen) bleiben erhalten und lassen '
@@ -402,7 +402,7 @@ void main() {
 
       // 2) Löschen ist über die Containment-Prüfung von deleteFile sicher.
       final result = await mgr.deleteUser('Max Müller');
-      expect(result, contains('gelöscht'));
+      expect(result, DeleteUserOutcome.deleted);
       expect(await legacyFile.exists(), isFalse);
       final appData =
           AppData.fromJson(await fs.loadJson('data_app/app_data.json'));

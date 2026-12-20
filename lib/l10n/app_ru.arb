@@ -303,5 +303,56 @@
   "storageHint": "При первом запуске данные JSON переносятся один раз. Файлы JSON сохраняются как резервная копия.",
   "storageDbActive": "Ваши данные хранятся в базе данных (SQLite).",
   "storageUseDb": "Снова использовать SQLite",
-  "storageRevertConfirm": "Вернуться к файлам JSON? Изменения с этого момента сохраняются только в файлах JSON; база данных остаётся как есть."
+  "storageRevertConfirm": "Вернуться к файлам JSON? Изменения с этого момента сохраняются только в файлах JSON; база данных остаётся как есть.",
+  "msgAnswerCorrect": "Правильно! Молодец.",
+  "msgAnswerCorrectMastered": "Отлично! Слово выучено (уровень {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "К сожалению, неправильно. Правильный ответ: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Слово не найдено.",
+  "msgAnswerInternalError": "Внутренняя ошибка.",
+  "msgAnswerNotSaved": "Не удалось сохранить прогресс.",
+  "msgUserAlreadyExists": "Пользователь {name} уже существует.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "Пользователь {name} успешно создан.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "Данные пользователя {name} повреждены и не могут быть прочитаны.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "Не удалось создать пользователя (недопустимое имя).",
+  "msgUserCreateStorageFailed": "Не удалось создать пользователя (ошибка сохранения).",
+  "msgUserLoginStateFailed": "Пользователь создан, но вход в систему не удалось сохранить.",
+  "msgUserDeleteFailed": "Не удалось удалить пользователя (ошибка сохранения).",
+  "msgUserDeleteFileNotRemoved": "Пользователь удалён, но файл пользователя удалить не удалось.",
+  "msgStorageTakeoverFailed": "Не удалось перенести данные в базу данных.",
+  "msgUserNotRegistered": "Пользователь не зарегистрирован."
 }

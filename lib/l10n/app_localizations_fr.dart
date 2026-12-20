@@ -740,4 +740,69 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Revenir aux fichiers JSON ? Les modifications à partir de maintenant ne seront enregistrées que dans les fichiers JSON ; la base de données reste inchangée.';
+
+  @override
+  String get msgAnswerCorrect => 'Correct ! Bien joué.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Excellent ! Mot appris (niveau $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'Malheureusement faux. La bonne réponse serait : $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Mot introuvable.';
+
+  @override
+  String get msgAnswerInternalError => 'Erreur interne.';
+
+  @override
+  String get msgAnswerNotSaved =>
+      'La progression n\'a pas pu être enregistrée.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'L\'utilisateur $name existe déjà.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'L\'utilisateur $name a été créé avec succès.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'Les données de l\'utilisateur $name sont endommagées et n\'ont pas pu être lues.';
+  }
+
+  @override
+  String get msgUserInvalidName =>
+      'L\'utilisateur n\'a pas pu être créé (nom invalide).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'L\'utilisateur n\'a pas pu être créé (erreur de stockage).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'L\'utilisateur a été créé, mais la connexion n\'a pas pu être enregistrée.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'L\'utilisateur n\'a pas pu être supprimé (échec de l\'enregistrement).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'L\'utilisateur a été supprimé, mais le fichier utilisateur n\'a pas pu être effacé.';
+
+  @override
+  String get msgStorageTakeoverFailed =>
+      'Le transfert vers la base de données a échoué.';
+
+  @override
+  String get msgUserNotRegistered => 'L\'utilisateur n\'est pas enregistré.';
 }

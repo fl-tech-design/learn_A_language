@@ -740,4 +740,68 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Voltar aos ficheiros JSON? As alterações a partir de agora são guardadas apenas nos ficheiros JSON; a base de dados permanece como está.';
+
+  @override
+  String get msgAnswerCorrect => 'Correto! Muito bem.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Excelente! Palavra aprendida (nível $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'Infelizmente errado. A resposta correta seria: $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Palavra não encontrada.';
+
+  @override
+  String get msgAnswerInternalError => 'Erro interno.';
+
+  @override
+  String get msgAnswerNotSaved => 'Não foi possível guardar o progresso.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'O utilizador $name já existe.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'O utilizador $name foi criado com sucesso.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'Os dados do utilizador $name estão danificados e não foi possível lê-los.';
+  }
+
+  @override
+  String get msgUserInvalidName =>
+      'Não foi possível criar o utilizador (nome inválido).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'Não foi possível criar o utilizador (erro de armazenamento).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'O utilizador foi criado, mas o início de sessão não foi guardado.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'Não foi possível eliminar o utilizador (falha ao guardar).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'O utilizador foi removido, mas o ficheiro do utilizador não foi eliminado.';
+
+  @override
+  String get msgStorageTakeoverFailed =>
+      'A transferência para a base de dados falhou.';
+
+  @override
+  String get msgUserNotRegistered => 'O utilizador não está registado.';
 }

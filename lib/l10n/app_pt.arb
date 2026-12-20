@@ -303,5 +303,56 @@
   "storageHint": "No primeiro arranque os teus dados JSON são importados uma vez. Os ficheiros JSON ficam como cópia de segurança.",
   "storageDbActive": "Os teus dados estão na base de dados (SQLite).",
   "storageUseDb": "Voltar a usar SQLite",
-  "storageRevertConfirm": "Voltar aos ficheiros JSON? As alterações a partir de agora são guardadas apenas nos ficheiros JSON; a base de dados permanece como está."
+  "storageRevertConfirm": "Voltar aos ficheiros JSON? As alterações a partir de agora são guardadas apenas nos ficheiros JSON; a base de dados permanece como está.",
+  "msgAnswerCorrect": "Correto! Muito bem.",
+  "msgAnswerCorrectMastered": "Excelente! Palavra aprendida (nível {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Infelizmente errado. A resposta correta seria: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Palavra não encontrada.",
+  "msgAnswerInternalError": "Erro interno.",
+  "msgAnswerNotSaved": "Não foi possível guardar o progresso.",
+  "msgUserAlreadyExists": "O utilizador {name} já existe.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "O utilizador {name} foi criado com sucesso.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "Os dados do utilizador {name} estão danificados e não foi possível lê-los.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "Não foi possível criar o utilizador (nome inválido).",
+  "msgUserCreateStorageFailed": "Não foi possível criar o utilizador (erro de armazenamento).",
+  "msgUserLoginStateFailed": "O utilizador foi criado, mas o início de sessão não foi guardado.",
+  "msgUserDeleteFailed": "Não foi possível eliminar o utilizador (falha ao guardar).",
+  "msgUserDeleteFileNotRemoved": "O utilizador foi removido, mas o ficheiro do utilizador não foi eliminado.",
+  "msgStorageTakeoverFailed": "A transferência para a base de dados falhou.",
+  "msgUserNotRegistered": "O utilizador não está registado."
 }

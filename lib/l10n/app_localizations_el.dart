@@ -739,4 +739,68 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Επιστροφή στα αρχεία JSON; Οι αλλαγές από τώρα γράφονται μόνο στα αρχεία JSON, η βάση δεδομένων μένει ως έχει.';
+
+  @override
+  String get msgAnswerCorrect => 'Σωστά! Μπράβο.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Εξαιρετικά! Η λέξη έχει μαθευτεί (επίπεδο $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'Δυστυχώς λάθος. Το σωστό θα ήταν: $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Η λέξη δεν βρέθηκε.';
+
+  @override
+  String get msgAnswerInternalError => 'Εσωτερικό σφάλμα.';
+
+  @override
+  String get msgAnswerNotSaved => 'Η πρόοδος δεν μπόρεσε να αποθηκευτεί.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'Ο χρήστης $name υπάρχει ήδη.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'Ο χρήστης $name δημιουργήθηκε με επιτυχία.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'Τα δεδομένα του χρήστη $name είναι κατεστραμμένα και δεν ήταν δυνατή η ανάγνωσή τους.';
+  }
+
+  @override
+  String get msgUserInvalidName =>
+      'Ο χρήστης δεν μπόρεσε να δημιουργηθεί (μη έγκυρο όνομα).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'Ο χρήστης δεν μπόρεσε να δημιουργηθεί (σφάλμα αποθήκευσης).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'Ο χρήστης δημιουργήθηκε, αλλά η σύνδεση δεν μπόρεσε να αποθηκευτεί.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'Ο χρήστης δεν μπόρεσε να διαγραφεί (αποτυχία αποθήκευσης).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'Ο χρήστης αφαιρέθηκε, αλλά το αρχείο χρήστη δεν μπόρεσε να διαγραφεί.';
+
+  @override
+  String get msgStorageTakeoverFailed =>
+      'Η μεταφορά στη βάση δεδομένων απέτυχε.';
+
+  @override
+  String get msgUserNotRegistered => 'Ο χρήστης δεν είναι εγγεγραμμένος.';
 }

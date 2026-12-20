@@ -34,6 +34,21 @@ enum StorageMode {
   String get key => name;
 }
 
+/// Fehler beim Umschalten der Ablage (Ticket #165) – sprachneutral.
+///
+/// Die früheren Klartext-Meldungen (`'Die Datenbank ist nicht verfügbar.'`,
+/// `'Übernahme fehlgeschlagen …'`) wurden in `lib/managers/` gebaut und direkt
+/// angezeigt. Jetzt liefert der Manager diesen Wert, die Settings-Seite
+/// übersetzt ihn über `AppLocalizations`.
+enum StorageSwitchError {
+  /// Keine Datenbankverbindung vorhanden – SQLite kann nicht maßgeblich werden.
+  dbUnavailable,
+
+  /// Der JSON-Stand eines Benutzers konnte nicht in die Datenbank übernommen
+  /// werden (Details stehen im Log).
+  takeoverFailed,
+}
+
 /// Benutzerdaten-Ablage mit zwei Modi (Ticket #167).
 ///
 /// * [StorageMode.db]   – SQLite ist maßgeblich (Standard): Beim Start werden
@@ -200,7 +215,7 @@ class StorageUserManager implements UserManager {
       _json.synchronized(action);
 
   @override
-  Future<String> createUserFile(
+  Future<CreateUserOutcome> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict) async {
     final store = _store;
     if (_mode == StorageMode.db && store != null) {
@@ -213,7 +228,7 @@ class StorageUserManager implements UserManager {
             StateError('Ungültiger Benutzername "$username"'));
       }
       if (await store.exists(normalized)) {
-        return 'Benutzer $normalized existiert bereits.';
+        return CreateUserOutcome.alreadyExists;
       }
       await store.save(
           normalized,
@@ -224,10 +239,10 @@ class StorageUserManager implements UserManager {
             learnedLanguages: const [],
             language: languageDict,
           ));
-      return 'Benutzer $normalized wurde erfolgreich erstellt.';
+      return CreateUserOutcome.created;
     }
 
-    final message = await _json.createUserFile(username, mLang, languageDict);
+    final outcome = await _json.createUserFile(username, mLang, languageDict);
     if (store != null) {
       try {
         final data = await _json.loadUserdata(username);
@@ -237,7 +252,7 @@ class StorageUserManager implements UserManager {
             'fehlgeschlagen ($e)');
       }
     }
-    return message;
+    return outcome;
   }
 
   @override
@@ -377,8 +392,8 @@ class StorageUserManager implements UserManager {
       _json.addNewUserToList(username);
 
   @override
-  Future<String> deleteUser(String username) async {
-    final message = await _json.deleteUser(username);
+  Future<DeleteUserOutcome> deleteUser(String username) async {
+    final outcome = await _json.deleteUser(username);
     final store = _store;
     if (store != null) {
       try {
@@ -387,7 +402,7 @@ class StorageUserManager implements UserManager {
         log('storage: DB-Löschung für $username fehlgeschlagen ($e)');
       }
     }
-    return message;
+    return outcome;
   }
 
   @override
@@ -404,10 +419,10 @@ class StorageUserManager implements UserManager {
   ///
   /// Übernimmt den aktuellen JSON-Stand ALLER registrierten Benutzer in die
   /// Datenbank und setzt das Flag. Rückgabe `null` bei Erfolg, sonst ein
-  /// Klartext-Fehler für die UI.
-  Future<String?> useDb() async {
+  /// sprachneutraler [StorageSwitchError] für die UI (Ticket #165).
+  Future<StorageSwitchError?> useDb() async {
     final store = _store;
-    if (store == null) return 'Die Datenbank ist nicht verfügbar.';
+    if (store == null) return StorageSwitchError.dbUnavailable;
 
     for (final username in (await _readAppData()).registeredUser) {
       try {
@@ -421,7 +436,7 @@ class StorageUserManager implements UserManager {
         );
       } catch (e) {
         log('storage: Übernahme von $username in die DB fehlgeschlagen ($e)');
-        return 'Übernahme fehlgeschlagen ($username): $e';
+        return StorageSwitchError.takeoverFailed;
       }
     }
 
@@ -432,7 +447,7 @@ class StorageUserManager implements UserManager {
   }
 
   /// Zurück auf JSON als maßgebliche Ablage (Rückfall, jederzeit möglich).
-  Future<String?> revertToJson() async {
+  Future<StorageSwitchError?> revertToJson() async {
     await _writeBackend(StorageMode.json);
     _requested = StorageMode.json;
     _mode = StorageMode.json;

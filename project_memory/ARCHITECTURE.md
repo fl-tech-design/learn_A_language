@@ -120,6 +120,18 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 - l10n: `lib/l10n/app_<lang>.arb` + generierte `app_localizations_*.dart`
   (`l10n.yaml`, `flutter: generate: true`). UI-Sprachen: de, en, es, fr, ru, el,
   it, pt (`DataState.appLocale`).
+- Meldungen (Ticket #165, ab `1.45.0+91`): `lib/managers/` und `lib/screens/`
+  enthalten **keine fest deutsch codierten Benutzer-Meldungen** mehr. Manager
+  liefern sprachneutrale Ergebnisse – `AnswerOutcome` (`app_models.dart`),
+  `CreateUserOutcome`/`DeleteUserOutcome` (`user_manager.dart`),
+  `RegisterUserError` (`user_state.dart`), `StorageSwitchError`
+  (`storage_user_manager.dart`). Die Texte entstehen in
+  `lib/l10n/localized_messages.dart` (`registerUserErrorText`,
+  `deleteUserOutcomeText`, `storageSwitchErrorText`) bzw. direkt im Screen
+  (`word_screen.dart:_answerFeedbackText`) aus den `.arb`-Schlüsseln
+  `msgAnswer*`, `msgUser*`, `msgStorage*`. Log-Texte bleiben deutsch.
+  Guard-Test: `test/no_hardcoded_german_test.dart`; Übersetzungs-Nachweis:
+  `test/localized_messages_test.dart` (alle acht Sprachen).
 
 ## 6. Lokale Datenspeicherung und Fehlerbehandlung
 
@@ -128,6 +140,8 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 - Fehler: `PersistenceException` / `PathRejectedException`
   (`file_service.dart:20,38`); Benutzer sehen Meldungen über `StorageErrorBus`
   (`StorageErrorKind`: u. a. `saveFailed`, `appDataRecovered`,
-  `assetsCopyFailed`).
+  `assetsCopyFailed`). Die Übersetzung dieser Meldungen passiert in der UI
+  (`app_widgets.dart`, `.arb`-Schlüssel `msg*`) – der Bus selbst trägt nur den
+  Fehler-Grund.
 - `DataState.loadAppData()` versucht bei defektem `app_data.json` eine
   Rekonstruktion (`recoverAppData`, `data_state.dart:95–108`).

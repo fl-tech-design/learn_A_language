@@ -740,4 +740,69 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Zurück auf JSON-Dateien wechseln? Änderungen ab jetzt liegen nur noch in den JSON-Dateien, die Datenbank bleibt stehen.';
+
+  @override
+  String get msgAnswerCorrect => 'Richtig! Gut gemacht.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Ausgezeichnet! Wort gelernt (Level $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'Leider falsch. Richtig wäre: $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Wort nicht gefunden.';
+
+  @override
+  String get msgAnswerInternalError => 'Interner Fehler.';
+
+  @override
+  String get msgAnswerNotSaved =>
+      'Fortschritt konnte nicht gespeichert werden.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'Benutzer $name existiert bereits.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'Benutzer $name wurde erfolgreich erstellt.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'Benutzerdaten für $name sind beschädigt und konnten nicht gelesen werden.';
+  }
+
+  @override
+  String get msgUserInvalidName =>
+      'Benutzer konnte nicht erstellt werden (ungültiger Name).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'Benutzer konnte nicht erstellt werden (Speicherfehler).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'Benutzer wurde angelegt, aber die Anmeldung konnte nicht gespeichert werden.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'Benutzer konnte nicht gelöscht werden (Speichern fehlgeschlagen).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'Benutzer wurde entfernt, die Benutzerdatei konnte aber nicht gelöscht werden.';
+
+  @override
+  String get msgStorageTakeoverFailed =>
+      'Übernahme in die Datenbank fehlgeschlagen.';
+
+  @override
+  String get msgUserNotRegistered => 'Benutzer ist nicht registriert.';
 }

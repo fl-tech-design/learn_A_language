@@ -154,12 +154,40 @@ class UserStats {
   });
 }
 
+/// Sprachneutrales Ergebnis einer Antwortprüfung (Ticket #165).
+///
+/// Die Benutzer-Meldung entsteht erst in der UI aus diesem Wert und den
+/// Übersetzungen (`lib/l10n/app_*.arb`). Vorher trug [AnswerCheckResult] einen
+/// fest deutsch codierten `message`-String, der direkt angezeigt wurde.
+enum AnswerOutcome {
+  /// Antwort richtig, Wort noch nicht auf der höchsten Stufe.
+  correct,
+
+  /// Antwort richtig und Wort damit gelernt (`VocabManager.maxLevel`).
+  correctMastered,
+
+  /// Antwort falsch; die richtige Übersetzung steht in `correctWord`.
+  wrong,
+
+  /// Wort/Schlüssel ist im Wortschatz des Benutzers nicht vorhanden.
+  wordNotFound,
+
+  /// Unerwarteter Fehler im Antwort-Pfad (letzte Verteidigung).
+  internalError,
+
+  /// Antwort ausgewertet, Fortschritt aber NICHT gespeichert.
+  notSaved,
+}
+
 /// Result of a word-answer check.
 class AnswerCheckResult {
   final bool correct;
   final String? correctWord;
   final int? newLevel;
-  final String message;
+
+  /// Ergebnis-Kategorie für die lokalisierte Anzeige (Ticket #165).
+  final AnswerOutcome outcome;
+
   final bool statusChanged;
 
   /// Kennzeichnet, dass die Antwort zwar ausgewertet, der daraus folgende
@@ -171,7 +199,7 @@ class AnswerCheckResult {
     required this.correct,
     this.correctWord,
     this.newLevel,
-    this.message = '',
+    this.outcome = AnswerOutcome.correct,
     this.statusChanged = false,
     this.persistenceFailed = false,
   });

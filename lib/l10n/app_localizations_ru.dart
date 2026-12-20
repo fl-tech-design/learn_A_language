@@ -739,4 +739,68 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Вернуться к файлам JSON? Изменения с этого момента сохраняются только в файлах JSON; база данных остаётся как есть.';
+
+  @override
+  String get msgAnswerCorrect => 'Правильно! Молодец.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Отлично! Слово выучено (уровень $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'К сожалению, неправильно. Правильный ответ: $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Слово не найдено.';
+
+  @override
+  String get msgAnswerInternalError => 'Внутренняя ошибка.';
+
+  @override
+  String get msgAnswerNotSaved => 'Не удалось сохранить прогресс.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'Пользователь $name уже существует.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'Пользователь $name успешно создан.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'Данные пользователя $name повреждены и не могут быть прочитаны.';
+  }
+
+  @override
+  String get msgUserInvalidName =>
+      'Не удалось создать пользователя (недопустимое имя).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'Не удалось создать пользователя (ошибка сохранения).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'Пользователь создан, но вход в систему не удалось сохранить.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'Не удалось удалить пользователя (ошибка сохранения).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'Пользователь удалён, но файл пользователя удалить не удалось.';
+
+  @override
+  String get msgStorageTakeoverFailed =>
+      'Не удалось перенести данные в базу данных.';
+
+  @override
+  String get msgUserNotRegistered => 'Пользователь не зарегистрирован.';
 }

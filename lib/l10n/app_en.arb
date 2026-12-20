@@ -320,5 +320,56 @@
   "storageHint": "On first start your JSON data is imported once. The JSON files are kept as a backup.",
   "storageDbActive": "Your data is stored in the database (SQLite).",
   "storageUseDb": "Use SQLite again",
-  "storageRevertConfirm": "Switch back to JSON files? Changes from now on are only written to the JSON files; the database stays as it is."
+  "storageRevertConfirm": "Switch back to JSON files? Changes from now on are only written to the JSON files; the database stays as it is.",
+  "msgAnswerCorrect": "Correct! Well done.",
+  "msgAnswerCorrectMastered": "Excellent! Word learned (level {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Unfortunately wrong. The correct answer would be: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Word not found.",
+  "msgAnswerInternalError": "Internal error.",
+  "msgAnswerNotSaved": "Progress could not be saved.",
+  "msgUserAlreadyExists": "User {name} already exists.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "User {name} was created successfully.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "User data for {name} is damaged and could not be read.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "User could not be created (invalid name).",
+  "msgUserCreateStorageFailed": "User could not be created (storage error).",
+  "msgUserLoginStateFailed": "The user was created, but the login state could not be saved.",
+  "msgUserDeleteFailed": "User could not be deleted (saving failed).",
+  "msgUserDeleteFileNotRemoved": "The user was removed, but the user file could not be deleted.",
+  "msgStorageTakeoverFailed": "Transfer to the database failed.",
+  "msgUserNotRegistered": "The user is not registered."
 }

@@ -460,7 +460,7 @@ class VocabQueriesImpl implements VocabQueries {
         developer.log('checkWordAnswer: unerwarteter Fehler ($e)\n$st');
         return const AnswerCheckResult(
           correct: false,
-          message: 'Interner Fehler.',
+          outcome: AnswerOutcome.internalError,
           persistenceFailed: true,
         );
       }
@@ -475,7 +475,7 @@ class VocabQueriesImpl implements VocabQueries {
     if (ud == null || vocab == null || !vocab.containsKey(wordKey)) {
       return const AnswerCheckResult(
         correct: false,
-        message: 'Wort nicht gefunden',
+        outcome: AnswerOutcome.wordNotFound,
       );
     }
 
@@ -524,7 +524,7 @@ class VocabQueriesImpl implements VocabQueries {
           correct: true,
           correctWord: correctTranslation,
           newLevel: newLevel,
-          message: 'Fortschritt konnte nicht gespeichert werden.',
+          outcome: AnswerOutcome.notSaved,
           statusChanged: statusChanged,
           persistenceFailed: true,
         );
@@ -534,9 +534,9 @@ class VocabQueriesImpl implements VocabQueries {
         correct: true,
         correctWord: correctTranslation,
         newLevel: newLevel,
-        message: VocabManager.isMastered(newLevel)
-            ? 'Ausgezeichnet! Wort gelernt (Level ${VocabManager.maxLevel}).'
-            : 'Richtig! Gut gemacht.',
+        outcome: VocabManager.isMastered(newLevel)
+            ? AnswerOutcome.correctMastered
+            : AnswerOutcome.correct,
         statusChanged: statusChanged,
       );
     } else {
@@ -571,7 +571,7 @@ class VocabQueriesImpl implements VocabQueries {
           correct: false,
           correctWord: correctTranslation,
           newLevel: wrongLevel,
-          message: 'Fortschritt konnte nicht gespeichert werden.',
+          outcome: AnswerOutcome.notSaved,
           persistenceFailed: true,
         );
       }
@@ -580,7 +580,7 @@ class VocabQueriesImpl implements VocabQueries {
         correct: false,
         correctWord: correctTranslation,
         newLevel: wrongLevel,
-        message: 'Leider falsch. Richtig wäre: $correctTranslation',
+        outcome: AnswerOutcome.wrong,
       );
     }
   }

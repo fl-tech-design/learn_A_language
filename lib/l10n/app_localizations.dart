@@ -1483,6 +1483,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch back to JSON files? Changes from now on are only written to the JSON files; the database stays as it is.'**
   String get storageRevertConfirm;
+
+  /// No description provided for @msgAnswerCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! Well done.'**
+  String get msgAnswerCorrect;
+
+  /// No description provided for @msgAnswerCorrectMastered.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent! Word learned (level {level}).'**
+  String msgAnswerCorrectMastered(int level);
+
+  /// No description provided for @msgAnswerWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfortunately wrong. The correct answer would be: {word}'**
+  String msgAnswerWrong(String word);
+
+  /// No description provided for @msgAnswerWordNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Word not found.'**
+  String get msgAnswerWordNotFound;
+
+  /// No description provided for @msgAnswerInternalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal error.'**
+  String get msgAnswerInternalError;
+
+  /// No description provided for @msgAnswerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress could not be saved.'**
+  String get msgAnswerNotSaved;
+
+  /// No description provided for @msgUserAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'User {name} already exists.'**
+  String msgUserAlreadyExists(String name);
+
+  /// No description provided for @msgUserCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'User {name} was created successfully.'**
+  String msgUserCreated(String name);
+
+  /// No description provided for @msgUserDataCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'User data for {name} is damaged and could not be read.'**
+  String msgUserDataCorrupt(String name);
+
+  /// No description provided for @msgUserInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'User could not be created (invalid name).'**
+  String get msgUserInvalidName;
+
+  /// No description provided for @msgUserCreateStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'User could not be created (storage error).'**
+  String get msgUserCreateStorageFailed;
+
+  /// No description provided for @msgUserLoginStateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The user was created, but the login state could not be saved.'**
+  String get msgUserLoginStateFailed;
+
+  /// No description provided for @msgUserDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'User could not be deleted (saving failed).'**
+  String get msgUserDeleteFailed;
+
+  /// No description provided for @msgUserDeleteFileNotRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The user was removed, but the user file could not be deleted.'**
+  String get msgUserDeleteFileNotRemoved;
+
+  /// No description provided for @msgStorageTakeoverFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to the database failed.'**
+  String get msgStorageTakeoverFailed;
+
+  /// No description provided for @msgUserNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'The user is not registered.'**
+  String get msgUserNotRegistered;
 }
 
 class _AppLocalizationsDelegate

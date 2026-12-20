@@ -303,5 +303,56 @@
   "storageHint": "Al primo avvio i tuoi dati JSON vengono importati una volta. I file JSON restano come backup.",
   "storageDbActive": "I tuoi dati si trovano nel database (SQLite).",
   "storageUseDb": "Usa di nuovo SQLite",
-  "storageRevertConfirm": "Tornare ai file JSON? Le modifiche da ora vengono salvate solo nei file JSON; il database resta invariato."
+  "storageRevertConfirm": "Tornare ai file JSON? Le modifiche da ora vengono salvate solo nei file JSON; il database resta invariato.",
+  "msgAnswerCorrect": "Giusto! Bravo.",
+  "msgAnswerCorrectMastered": "Eccellente! Parola appresa (livello {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Purtroppo sbagliato. La risposta corretta sarebbe: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Parola non trovata.",
+  "msgAnswerInternalError": "Errore interno.",
+  "msgAnswerNotSaved": "Non è stato possibile salvare i progressi.",
+  "msgUserAlreadyExists": "L'utente {name} esiste già.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "L'utente {name} è stato creato con successo.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "I dati dell'utente {name} sono danneggiati e non è stato possibile leggerli.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "Non è stato possibile creare l'utente (nome non valido).",
+  "msgUserCreateStorageFailed": "Non è stato possibile creare l'utente (errore di archiviazione).",
+  "msgUserLoginStateFailed": "L'utente è stato creato, ma l'accesso non è stato salvato.",
+  "msgUserDeleteFailed": "Non è stato possibile eliminare l'utente (salvataggio non riuscito).",
+  "msgUserDeleteFileNotRemoved": "L'utente è stato rimosso, ma il file utente non è stato eliminato.",
+  "msgStorageTakeoverFailed": "Trasferimento nel database non riuscito.",
+  "msgUserNotRegistered": "L'utente non è registrato."
 }

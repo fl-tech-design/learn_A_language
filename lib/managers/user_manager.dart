@@ -13,15 +13,49 @@ import '../services/storage_error_bus.dart';
 /// Benutzerzeile (`game_highscore`).
 enum GameRecordKind { crossword, fillIn, highscore }
 
+/// Ergebnis von [UserManager.createUserFile] (Ticket #165).
+///
+/// Ersetzt den früheren Klartext-Rückgabewert. `UserState.registerUser` hatte
+/// darin nach dem deutschen Wort `erfolgreich` gesucht – eine Logik, die an
+/// einer Benutzer-Meldung hing und mit der Lokalisierung gebrochen wäre.
+enum CreateUserOutcome {
+  /// Benutzer wurde angelegt.
+  created,
+
+  /// Es existiert bereits eine Benutzerdatei mit diesem Namen.
+  alreadyExists,
+
+  /// Bestehende Daten des Namens sind beschädigt (nicht lesbar).
+  existingDataCorrupt,
+}
+
+/// Ergebnis von [UserManager.deleteUser] (Ticket #165).
+enum DeleteUserOutcome {
+  /// Benutzer wurde aus der Liste entfernt und die Datei(en) gelöscht.
+  deleted,
+
+  /// Es wurde kein (getrimmter) Benutzername übergeben.
+  noUsername,
+
+  /// Name steht nicht in der Liste der registrierten Benutzer.
+  notRegistered,
+
+  /// `app_data.json` konnte nicht geschrieben werden.
+  saveFailed,
+
+  /// Benutzer entfernt, aber mindestens eine Datei blieb liegen.
+  fileNotRemoved,
+}
+
 /// Pure user management logic — interface extracted from the former static
 /// UserManager class (point2, Commit A).
 abstract class UserManager {
-  Future<String> createUserFile(
+  Future<CreateUserOutcome> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict);
   Future<UserData?> loadUserdata(String username);
   Future<void> saveUserdata(String username, UserData data);
   Future<void> addNewUserToList(String username);
-  Future<String> deleteUser(String username);
+  Future<DeleteUserOutcome> deleteUser(String username);
   Future<void> changeLoginState({required bool newState});
   Future<void> setLoggedUname(String loggedUname);
 
@@ -112,7 +146,7 @@ class UserManagerImpl implements UserManager {
   }
 
   @override
-  Future<String> createUserFile(
+  Future<CreateUserOutcome> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict) async {
     final normalized = safeUsername(username);
     if (normalized == null) {
@@ -129,11 +163,10 @@ class UserManagerImpl implements UserManager {
       existing = await _fileService.loadJson(filePath);
     } on PersistenceException catch (e) {
       log('createUserFile: Bestandsdaten für $normalized korrupt ($e)');
-      return 'Benutzerdaten für $normalized sind beschädigt und konnten '
-          'nicht gelesen werden.';
+      return CreateUserOutcome.existingDataCorrupt;
     }
     if (existing.isNotEmpty) {
-      return 'Benutzer $normalized existiert bereits.';
+      return CreateUserOutcome.alreadyExists;
     }
 
     final userData = UserData(
@@ -145,7 +178,7 @@ class UserManagerImpl implements UserManager {
     );
 
     await _fileService.saveJson(filePath, userData.toJson());
-    return 'Benutzer $normalized wurde erfolgreich erstellt.';
+    return CreateUserOutcome.created;
   }
 
   @override
@@ -269,17 +302,17 @@ class UserManagerImpl implements UserManager {
   }
 
   @override
-  Future<String> deleteUser(String username) async {
+  Future<DeleteUserOutcome> deleteUser(String username) async {
     final trimmed = username.trim();
     if (trimmed.isEmpty) {
-      return 'Kein Benutzername angegeben.';
+      return DeleteUserOutcome.noUsername;
     }
 
     final appData = await _readAppData();
     final users = List<String>.from(appData.registeredUser);
 
     if (!users.contains(trimmed)) {
-      return "Benutzer '$trimmed' ist nicht registriert.";
+      return DeleteUserOutcome.notRegistered;
     }
 
     users.remove(trimmed);
@@ -300,7 +333,7 @@ class UserManagerImpl implements UserManager {
             .toJson(),
         'deleteUser');
     if (saveFailed) {
-      return 'Benutzer konnte nicht gelöscht werden (Speichern fehlgeschlagen).';
+      return DeleteUserOutcome.saveFailed;
     }
 
     // Datei(en) über den FileService löschen: Die zentrale Containment-Prüfung
@@ -308,24 +341,23 @@ class UserManagerImpl implements UserManager {
     // Whitelist, z. B. Umlaute/Leerzeichen) sicher entfernbar, während
     // manipulierte Namen (Traversal) NIE Dateien ausserhalb des files_user-
     // Ordners löschen können. Ablehnungen werden gemeldet, nie verschwiegen.
-    String? fileHint;
+    var fileLeft = false;
     for (final suffix in const ['.json', '.json.bak']) {
       final rel = 'data_app/files_user/data_$trimmed$suffix';
       try {
         await _fileService.deleteFile(rel);
       } on PathRejectedException catch (e) {
         log('deleteUser: $rel sicher nicht löschbar ($e)');
-        fileHint ??=
-            'Datei konnte nicht gelöscht werden ($rel – Pfad-Sicherheitsprüfung).';
+        fileLeft = true;
       } on PersistenceException catch (e) {
         log('deleteUser: $rel konnte nicht gelöscht werden ($e)');
-        fileHint ??= 'Datei konnte nicht gelöscht werden ($rel).';
+        fileLeft = true;
       }
     }
-    if (fileHint != null) {
-      return 'Benutzer aus der Liste entfernt, $fileHint';
+    if (fileLeft) {
+      return DeleteUserOutcome.fileNotRemoved;
     }
-    return "Benutzer '$trimmed' wurde gelöscht.";
+    return DeleteUserOutcome.deleted;
   }
 
   @override

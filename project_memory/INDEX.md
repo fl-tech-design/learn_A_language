@@ -2,6 +2,33 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 20.12.2026 (Ticket #165, Teil A – Lokalisierung, Version `1.44.0+90` →
+`1.45.0+91`):** AK 3 erfüllt – **keine fest deutsch codierten
+Benutzer-Meldungen** mehr in `lib/managers/` und `lib/screens/` (Log-Texte
+ausgenommen). Manager liefern sprachneutrale Ergebnisse: `AnswerOutcome`
+(`lib/models/app_models.dart`, ersetzt `AnswerCheckResult.message`),
+`CreateUserOutcome`/`DeleteUserOutcome` (`lib/managers/user_manager.dart`,
+ersetzt die Klartext-Rückgaben von `createUserFile`/`deleteUser`),
+`RegisterUserError` (`lib/managers/user_state.dart`) und `StorageSwitchError`
+(`lib/managers/storage_user_manager.dart`, `useDb`/`revertToJson`). **Wichtig:**
+`user_state.registerUser` prüfte bisher `result.contains('erfolgreich')` – die
+Logik hing an einem deutschen Wort und ist entfallen. Texte entstehen zentral in
+`lib/l10n/localized_messages.dart` (`registerUserErrorText`,
+`deleteUserOutcomeText`, `storageSwitchErrorText`) sowie in
+`word_screen.dart:_answerFeedbackText`; 16 neue Schlüssel (`msgAnswer*`,
+`msgUser*`, `msgUserNotRegistered`, `msgStorageTakeoverFailed`) in allen acht
+`app_*.arb` (je 229 → 245 Schlüssel), `flutter gen-l10n` neu erzeugt. Damit ist
+auch das Duplikat der `createUserFile`-Meldungen (`UserManagerImpl` vs.
+`StorageUserManager`) an einer Stelle. Zwei Verhaltenskorrekturen: eine
+fehlgeschlagene Registrierung im Settings-Screen wird jetzt gemeldet (vorher
+stillschweigend verworfen), ein `deleteUser`-Fehler erzeugt eine SnackBar.
+Tests: +15 (`test/localized_messages_test.dart` mit Nachweis für alle acht
+Sprachen, `test/no_hardcoded_german_test.dart` als Guard, ein
+`StorageSwitchError`-Test), bestehende Erwartungen auf die Enums umgestellt;
+`flutter test` 580 grün, `flutter analyze` ohne Befund; READMEs auf
+`1.45.0+91`. **AK 1 (Dateien aufteilen) bleibt offen** – `pack_manager.dart`
+1742 Zeilen, `start_screen.dart` 1320 Zeilen. Commit/Push nur nach Freigabe.
+
 **Am 19.12.2026 (Ticket #167, Version `1.44.0+90`):** AC 1 erfüllt –
 **punktuelle Schreibpfade**. Neue Methoden im Interface `UserManager`
 (`updateVocabEntry`, `updateDayStreak`, `updateGameRecord(kind)`,

@@ -735,4 +735,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Switch back to JSON files? Changes from now on are only written to the JSON files; the database stays as it is.';
+
+  @override
+  String get msgAnswerCorrect => 'Correct! Well done.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Excellent! Word learned (level $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'Unfortunately wrong. The correct answer would be: $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Word not found.';
+
+  @override
+  String get msgAnswerInternalError => 'Internal error.';
+
+  @override
+  String get msgAnswerNotSaved => 'Progress could not be saved.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'User $name already exists.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'User $name was created successfully.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'User data for $name is damaged and could not be read.';
+  }
+
+  @override
+  String get msgUserInvalidName => 'User could not be created (invalid name).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'User could not be created (storage error).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'The user was created, but the login state could not be saved.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'User could not be deleted (saving failed).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'The user was removed, but the user file could not be deleted.';
+
+  @override
+  String get msgStorageTakeoverFailed => 'Transfer to the database failed.';
+
+  @override
+  String get msgUserNotRegistered => 'The user is not registered.';
 }

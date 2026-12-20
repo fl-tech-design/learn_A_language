@@ -738,4 +738,68 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storageRevertConfirm =>
       'Tornare ai file JSON? Le modifiche da ora vengono salvate solo nei file JSON; il database resta invariato.';
+
+  @override
+  String get msgAnswerCorrect => 'Giusto! Bravo.';
+
+  @override
+  String msgAnswerCorrectMastered(int level) {
+    return 'Eccellente! Parola appresa (livello $level).';
+  }
+
+  @override
+  String msgAnswerWrong(String word) {
+    return 'Purtroppo sbagliato. La risposta corretta sarebbe: $word';
+  }
+
+  @override
+  String get msgAnswerWordNotFound => 'Parola non trovata.';
+
+  @override
+  String get msgAnswerInternalError => 'Errore interno.';
+
+  @override
+  String get msgAnswerNotSaved => 'Non è stato possibile salvare i progressi.';
+
+  @override
+  String msgUserAlreadyExists(String name) {
+    return 'L\'utente $name esiste già.';
+  }
+
+  @override
+  String msgUserCreated(String name) {
+    return 'L\'utente $name è stato creato con successo.';
+  }
+
+  @override
+  String msgUserDataCorrupt(String name) {
+    return 'I dati dell\'utente $name sono danneggiati e non è stato possibile leggerli.';
+  }
+
+  @override
+  String get msgUserInvalidName =>
+      'Non è stato possibile creare l\'utente (nome non valido).';
+
+  @override
+  String get msgUserCreateStorageFailed =>
+      'Non è stato possibile creare l\'utente (errore di archiviazione).';
+
+  @override
+  String get msgUserLoginStateFailed =>
+      'L\'utente è stato creato, ma l\'accesso non è stato salvato.';
+
+  @override
+  String get msgUserDeleteFailed =>
+      'Non è stato possibile eliminare l\'utente (salvataggio non riuscito).';
+
+  @override
+  String get msgUserDeleteFileNotRemoved =>
+      'L\'utente è stato rimosso, ma il file utente non è stato eliminato.';
+
+  @override
+  String get msgStorageTakeoverFailed =>
+      'Trasferimento nel database non riuscito.';
+
+  @override
+  String get msgUserNotRegistered => 'L\'utente non è registrato.';
 }

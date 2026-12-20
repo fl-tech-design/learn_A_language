@@ -16,6 +16,7 @@ import '../dialogs/create_user_dialog.dart';
 import '../dialogs/info_dialog.dart';
 import '../dialogs/confirm_dialog.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/localized_messages.dart';
 
 /// Main menu screen – 1:1 from startpage.py / startpage.kv.
 class StartScreen extends StatefulWidget {
@@ -392,7 +393,9 @@ class _StartScreenState extends State<StartScreen> {
         await userState.registerUser(result['username']!, result['m_lang']!);
     if (!mounted) return;
     if (error != null) {
-      _showSnack(error);
+      // Ticket #165: sprachneutrales Ergebnis → Text in der aktiven Sprache.
+      _showSnack(registerUserErrorText(l10n, error,
+          name: result['username']));
       return;
     }
     await dataState.loadAppData();

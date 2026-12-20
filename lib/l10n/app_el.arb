@@ -303,5 +303,56 @@
   "storageHint": "Κατά την πρώτη εκκίνηση τα δεδομένα JSON μεταφέρονται μία φορά. Τα αρχεία JSON διατηρούνται ως αντίγραφο ασφαλείας.",
   "storageDbActive": "Τα δεδομένα σου βρίσκονται στη βάση δεδομένων (SQLite).",
   "storageUseDb": "Χρήση SQLite ξανά",
-  "storageRevertConfirm": "Επιστροφή στα αρχεία JSON; Οι αλλαγές από τώρα γράφονται μόνο στα αρχεία JSON, η βάση δεδομένων μένει ως έχει."
+  "storageRevertConfirm": "Επιστροφή στα αρχεία JSON; Οι αλλαγές από τώρα γράφονται μόνο στα αρχεία JSON, η βάση δεδομένων μένει ως έχει.",
+  "msgAnswerCorrect": "Σωστά! Μπράβο.",
+  "msgAnswerCorrectMastered": "Εξαιρετικά! Η λέξη έχει μαθευτεί (επίπεδο {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Δυστυχώς λάθος. Το σωστό θα ήταν: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Η λέξη δεν βρέθηκε.",
+  "msgAnswerInternalError": "Εσωτερικό σφάλμα.",
+  "msgAnswerNotSaved": "Η πρόοδος δεν μπόρεσε να αποθηκευτεί.",
+  "msgUserAlreadyExists": "Ο χρήστης {name} υπάρχει ήδη.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "Ο χρήστης {name} δημιουργήθηκε με επιτυχία.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "Τα δεδομένα του χρήστη {name} είναι κατεστραμμένα και δεν ήταν δυνατή η ανάγνωσή τους.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "Ο χρήστης δεν μπόρεσε να δημιουργηθεί (μη έγκυρο όνομα).",
+  "msgUserCreateStorageFailed": "Ο χρήστης δεν μπόρεσε να δημιουργηθεί (σφάλμα αποθήκευσης).",
+  "msgUserLoginStateFailed": "Ο χρήστης δημιουργήθηκε, αλλά η σύνδεση δεν μπόρεσε να αποθηκευτεί.",
+  "msgUserDeleteFailed": "Ο χρήστης δεν μπόρεσε να διαγραφεί (αποτυχία αποθήκευσης).",
+  "msgUserDeleteFileNotRemoved": "Ο χρήστης αφαιρέθηκε, αλλά το αρχείο χρήστη δεν μπόρεσε να διαγραφεί.",
+  "msgStorageTakeoverFailed": "Η μεταφορά στη βάση δεδομένων απέτυχε.",
+  "msgUserNotRegistered": "Ο χρήστης δεν είναι εγγεγραμμένος."
 }

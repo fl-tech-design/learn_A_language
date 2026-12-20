@@ -7,6 +7,31 @@ import '../services/storage_error_bus.dart';
 import 'user_manager.dart';
 import 'vocab_manager.dart';
 
+/// Fehler beim Registrieren eines Benutzers (Ticket #165) – sprachneutral.
+///
+/// `registerUser` liefert `null` bei Erfolg, sonst diesen Wert. Die sichtbare
+/// Meldung entsteht in der UI (`start_screen`, `settings_screen`) über
+/// `AppLocalizations`; vorher gab der Manager einen deutschen Klartext zurück.
+enum RegisterUserError {
+  /// Benutzername entspricht nicht der Whitelist (`safeUsername`).
+  invalidName,
+
+  /// Benutzername wurde auf dem Schreibpfad abgelehnt (Pfad-Sicherheitsprüfung).
+  nameRejected,
+
+  /// Benutzerdaten konnten nicht geschrieben werden.
+  storageFailure,
+
+  /// Es existiert bereits ein Benutzer mit diesem Namen.
+  alreadyExists,
+
+  /// Bestehende Daten des Namens sind beschädigt (nicht lesbar).
+  dataCorrupt,
+
+  /// Benutzerliste/Login-Status konnten nicht geschrieben werden.
+  loginStateFailed,
+}
+
 /// User state – manages login, registration, courses, and user data.
 /// Extracted from the former God Object AppState (Commit C).
 /// DataState (data/locale/colors) and NavigationState (wordMode/stats)
@@ -69,23 +94,31 @@ class UserState extends ChangeNotifier {
   }
 
   /// Creates a brand new user and logs them in.
-  Future<String?> registerUser(String username, String mLang) async {
-    final String result;
+  ///
+  /// Rückgabe `null` bei Erfolg, sonst ein sprachneutraler [RegisterUserError]
+  /// (Ticket #165) – die UI übersetzt ihn in die aktive Sprache.
+  Future<RegisterUserError?> registerUser(String username, String mLang) async {
+    final CreateUserOutcome outcome;
     try {
-      result = await _userManager.createUserFile(username, mLang, {});
+      outcome = await _userManager.createUserFile(username, mLang, {});
     } on PathRejectedException catch (e) {
       // createUserFile lehnt unsichere Benutzernamen jetzt über
       // PathRejectedException ab (einheitlicher Kanal wie saveUserdata &
       // Co.) – der Aufrufer bekommt eine verständliche Meldung statt Crash.
       log('registerUser: Benutzername $username wurde abgelehnt ($e)');
-      return 'Benutzer konnte nicht erstellt werden (ungültiger Name).';
+      return RegisterUserError.invalidName;
     } on PersistenceException catch (e) {
       log('registerUser: Anlegen von $username fehlgeschlagen ($e)');
       StorageErrorBus.instance.report(StorageErrorKind.saveFailed);
-      return 'Benutzer konnte nicht erstellt werden (Speicherfehler).';
+      return RegisterUserError.storageFailure;
     }
-    if (!result.contains('erfolgreich')) {
-      return result;
+    switch (outcome) {
+      case CreateUserOutcome.created:
+        break;
+      case CreateUserOutcome.alreadyExists:
+        return RegisterUserError.alreadyExists;
+      case CreateUserOutcome.existingDataCorrupt:
+        return RegisterUserError.dataCorrupt;
     }
 
     try {
@@ -94,7 +127,11 @@ class UserState extends ChangeNotifier {
       await _userManager.setLoggedUname(username);
     } on PathRejectedException catch (e) {
       log('registerUser: Benutzername $username wurde abgelehnt ($e)');
-      return 'Benutzer konnte nicht registriert werden (ungültiger Name).';
+      return RegisterUserError.nameRejected;
+    } on PersistenceException catch (e) {
+      log('registerUser: Login-Status für $username nicht gespeichert ($e)');
+      StorageErrorBus.instance.report(StorageErrorKind.saveFailed);
+      return RegisterUserError.loginStateFailed;
     }
 
     // Kein automatischer Zielsprachen-Init mehr: Der Wortschatz entsteht,

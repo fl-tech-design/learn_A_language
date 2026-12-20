@@ -453,7 +453,7 @@ class FakeUserManager implements UserManager {
   }
 
   @override
-  Future<String> createUserFile(
+  Future<CreateUserOutcome> createUserFile(
       String username, String mLang, Map<String, dynamic> languageDict) async {
     // Reale Semantik (UserManagerImpl): Unsichere Benutzernamen werden wie in
     // saveUserdata/addNewUserToList/setLoggedUname als PathRejectedException
@@ -465,7 +465,7 @@ class FakeUserManager implements UserManager {
           StateError('Ungültiger Benutzername "$username"'));
     }
     if (_users.containsKey(normalized)) {
-      return 'Benutzer $normalized existiert bereits.';
+      return CreateUserOutcome.alreadyExists;
     }
     final userData = UserData(
       uName: normalized,
@@ -476,7 +476,7 @@ class FakeUserManager implements UserManager {
     );
     _users[normalized] = userData;
     _lastSaved = userData;
-    return 'Benutzer $normalized wurde erfolgreich erstellt.';
+    return CreateUserOutcome.created;
   }
 
   @override
@@ -508,14 +508,14 @@ class FakeUserManager implements UserManager {
   }
 
   @override
-  Future<String> deleteUser(String username) async {
+  Future<DeleteUserOutcome> deleteUser(String username) async {
     _users.remove(username);
     _registeredUsers.remove(username);
     if (loggedUName == username) {
       loggedUName = '';
       userLoggedIn = false;
     }
-    return "Benutzer '$username' wurde gelöscht.";
+    return DeleteUserOutcome.deleted;
   }
 
   @override

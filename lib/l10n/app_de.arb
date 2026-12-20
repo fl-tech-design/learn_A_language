@@ -303,5 +303,56 @@
   "storageHint": "Beim ersten Start werden deine JSON-Daten einmalig übernommen. Die JSON-Dateien bleiben als Sicherung erhalten.",
   "storageDbActive": "Deine Daten liegen in der Datenbank (SQLite).",
   "storageUseDb": "SQLite wieder verwenden",
-  "storageRevertConfirm": "Zurück auf JSON-Dateien wechseln? Änderungen ab jetzt liegen nur noch in den JSON-Dateien, die Datenbank bleibt stehen."
+  "storageRevertConfirm": "Zurück auf JSON-Dateien wechseln? Änderungen ab jetzt liegen nur noch in den JSON-Dateien, die Datenbank bleibt stehen.",
+  "msgAnswerCorrect": "Richtig! Gut gemacht.",
+  "msgAnswerCorrectMastered": "Ausgezeichnet! Wort gelernt (Level {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Leider falsch. Richtig wäre: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Wort nicht gefunden.",
+  "msgAnswerInternalError": "Interner Fehler.",
+  "msgAnswerNotSaved": "Fortschritt konnte nicht gespeichert werden.",
+  "msgUserAlreadyExists": "Benutzer {name} existiert bereits.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "Benutzer {name} wurde erfolgreich erstellt.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "Benutzerdaten für {name} sind beschädigt und konnten nicht gelesen werden.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "Benutzer konnte nicht erstellt werden (ungültiger Name).",
+  "msgUserCreateStorageFailed": "Benutzer konnte nicht erstellt werden (Speicherfehler).",
+  "msgUserLoginStateFailed": "Benutzer wurde angelegt, aber die Anmeldung konnte nicht gespeichert werden.",
+  "msgUserDeleteFailed": "Benutzer konnte nicht gelöscht werden (Speichern fehlgeschlagen).",
+  "msgUserDeleteFileNotRemoved": "Benutzer wurde entfernt, die Benutzerdatei konnte aber nicht gelöscht werden.",
+  "msgStorageTakeoverFailed": "Übernahme in die Datenbank fehlgeschlagen.",
+  "msgUserNotRegistered": "Benutzer ist nicht registriert."
 }

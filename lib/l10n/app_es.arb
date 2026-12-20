@@ -303,5 +303,56 @@
   "storageHint": "En el primer inicio tus datos JSON se importan una vez. Los archivos JSON se conservan como copia de seguridad.",
   "storageDbActive": "Tus datos están en la base de datos (SQLite).",
   "storageUseDb": "Volver a usar SQLite",
-  "storageRevertConfirm": "¿Volver a los archivos JSON? Los cambios desde ahora solo se guardan en los archivos JSON; la base de datos queda como está."
+  "storageRevertConfirm": "¿Volver a los archivos JSON? Los cambios desde ahora solo se guardan en los archivos JSON; la base de datos queda como está.",
+  "msgAnswerCorrect": "¡Correcto! ¡Bien hecho!",
+  "msgAnswerCorrectMastered": "¡Excelente! Palabra aprendida (nivel {level}).",
+  "@msgAnswerCorrectMastered": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "msgAnswerWrong": "Por desgracia, incorrecto. La respuesta correcta sería: {word}",
+  "@msgAnswerWrong": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "msgAnswerWordNotFound": "Palabra no encontrada.",
+  "msgAnswerInternalError": "Error interno.",
+  "msgAnswerNotSaved": "No se pudo guardar el progreso.",
+  "msgUserAlreadyExists": "El usuario {name} ya existe.",
+  "@msgUserAlreadyExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserCreated": "El usuario {name} se creó correctamente.",
+  "@msgUserCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserDataCorrupt": "Los datos del usuario {name} están dañados y no se pudieron leer.",
+  "@msgUserDataCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "msgUserInvalidName": "No se pudo crear el usuario (nombre no válido).",
+  "msgUserCreateStorageFailed": "No se pudo crear el usuario (error de almacenamiento).",
+  "msgUserLoginStateFailed": "El usuario se creó, pero no se pudo guardar el inicio de sesión.",
+  "msgUserDeleteFailed": "No se pudo eliminar el usuario (error al guardar).",
+  "msgUserDeleteFileNotRemoved": "El usuario se eliminó, pero el archivo de usuario no se pudo borrar.",
+  "msgStorageTakeoverFailed": "No se pudo transferir los datos a la base de datos.",
+  "msgUserNotRegistered": "El usuario no está registrado."
 }
