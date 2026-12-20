@@ -22,9 +22,14 @@ bestanden/nicht bestanden, Auswertung je Teil, falsche Aufgaben mit Lösung,
 `NavigationState`), 30 neue `.arb`-Schlüssel in allen acht UI-Sprachen,
 `UserState.markExamUnlocked` als einziger Schreibpfad. Tests: +15 in zwei neuen
 Dateien (`exam_progress_test`, `exam_builder_test`), Suite **596 grün**,
-`flutter analyze` ohne Befund, 8 READMEs auf `1.47.0+94`. **Offen:**
-Geräte-Abnahme; Hörverstehen und weitere Niveaus sind nicht enthalten.
-Commit/Push nach Freigabe.
+`flutter analyze` ohne Befund, 8 READMEs auf `1.47.0+94`. **Am 20.12.2026 vom Nutzer
+auf dem Gerät abgenommen** (Moto G35, Release-Build `1.47.0+94` per ADB über
+`1.44.0+90` installiert, Signatur gleich → Fortschritt erhalten; Testlauf per
+Long-Press bestätigt, komplette Prüfung durchgearbeitet, keine offenen
+Punkte). **Issue #170 am 20.12.2026 als `completed` geschlossen** (AK 1–10
+abgehakt, Abnahme-Kommentar im Issue, Commits `deda427`, `4cf768a`,
+`229dbf6`, `0ff33f5` gepusht). Nicht enthalten: Hörverstehen, Zeitlimit,
+weitere Niveaus (A2+), freies Schreiben, Zertifikat.
 
 **Am 20.12.2026 (Ticket #170, Teil A – Lernmodell, Version `1.45.1+92` →
 `1.46.0+93`):** **Gelernte Wörter bleiben im Umlauf.** Maßgeblich ist die
@@ -47,8 +52,7 @@ auf `maxTrackLevel`, `reviewDue` wird immer gesetzt, keine
 `start_screen_test`), `flutter test` **581 grün**, `flutter analyze` ohne
 Befund, 8 READMEs auf `1.46.0+93`. **Teil B (Prüfungsvorbereitung) offen** –
 Inhalt des Screens und Persistenz des Freischalt-Latch sind noch festzulegen;
-geplant `1.47.0+94`. Commit/Push nur nach Freigabe. Offene Issues: #103, #59,
-#168, #170.
+geplant `1.47.0+94`. Commit/Push nur nach Freigabe. Offene Issues: #103, #59, #168.
 
 **Am 20.12.2026 (Ticket #165, Teil B – Dateiaufteilung, Version `1.45.0+91` →
 `1.45.1+92`):** AK 1 erfüllt – **beide Grossdateien sind aufgeteilt**, jede
