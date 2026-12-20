@@ -16,7 +16,7 @@ entfällt), `:96, 239, 273, 298, 314, 390` (Level-8-Karten werden wieder
 fällig), `vocab_manager.dart:585` (Pass 2 muss Level ≥ 8 mitrechnen). **Teil B:
 Prüfungsvorbereitung** pro Kurs/Sprachlevel freischalten, wenn alle Karten
 (inkl. Plural-Karten) grün sind – 6. Button im `CourseMenu`, einmal
-freigeschaltet bleibt frei. **#166 am 20.12.2026 als `not planned`
+freigeschaltet bleibt frei. **#166 am 20.12.2026 als `completed`
 geschlossen** (Analyse erledigt, Ziel in #170 überführt). Kein Code geändert,
 kein Versionsbump (App `1.45.1+92`); geplant `1.46.0+93` (Teil A) und
 `1.47.0+94` (Teil B). Offene Issues: #103, #59, #168, #170.
