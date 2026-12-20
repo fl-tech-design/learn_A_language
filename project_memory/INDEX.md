@@ -20,8 +20,11 @@ gesamten Benutzerdaten (~155 KB je Kurssprache) – unabhängig von der Anzahl
 Kurssprachen. Tests: +4 (`test/user_db_store_test.dart` 11, u. a. „Antwort +
 Streak + Rekord parallel" = AC 4 und „nur eine Zeile geändert"),
 `flutter test` 565 grün, `flutter analyze` ohne Befund; READMEs auf
-`1.44.0+90`. Commit/Push/APK-Installation nur nach ausdrücklicher
-Nutzerfreigabe.
+`1.44.0+90`. Commits `56a4735`, `3f01b33`, `b0a8dee` (gepusht); APK per ADB auf
+dem Gerät installiert. **Issue #167 am 20.12.2026 mit Abnahme-Kommentar
+geschlossen** (Geräteabnahme: Fällige 0, Streak +1, „Tag 2" nach Neustart,
+Autosave bestätigt). Folge-Ergänzungen in #165 (Lokalisierung), #166
+(Schema 1→2), #168 (Text/Audio) als Kommentar hinterlegt.
 
 **Am 19.12.2026 (Ticket #167, Version `1.43.1+89`):** Benutzerdaten-Ablage auf
 SQLite umgestellt. Neu: `lib/services/app_database.dart` (Drift/SQLite,
