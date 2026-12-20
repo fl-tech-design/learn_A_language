@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../managers/exam_progress.dart';
 import '../../models/app_models.dart';
 import '../../theme/app_theme.dart';
 import 'start_course_menu.dart';
@@ -21,12 +22,21 @@ class MyCoursesSection extends StatelessWidget {
 
   final ValueChanged<String> onToggleLanguage;
 
+  /// Prüfungsreife des Kurses (Ticket #170, Teil B).
+  final ExamProgress Function(LanguageCourse course) examProgress;
+
+  /// true = Prüfung des Kurses ist freigeschaltet (alle Karten grün oder
+  /// Freischalt-Latch gesetzt).
+  final bool Function(LanguageCourse course) examUnlocked;
+
   const MyCoursesSection({super.key, 
     required this.courses,
     required this.expandedLanguages,
     required this.onRemove,
     required this.hasContent,
     required this.onToggleLanguage,
+    required this.examProgress,
+    required this.examUnlocked,
   });
 
   @override
@@ -127,6 +137,8 @@ class MyCoursesSection extends StatelessWidget {
                           CourseMenu(
                             course: c,
                             hasContent: hasContent(c),
+                            examProgress: examProgress(c),
+                            examUnlocked: examUnlocked(c),
                           ),
                         ],
                       ),

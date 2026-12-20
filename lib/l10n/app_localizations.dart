@@ -1579,6 +1579,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The user is not registered.'**
   String get msgUserNotRegistered;
+
+  /// No description provided for @btnExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam {level}'**
+  String btnExam(String level);
+
+  /// No description provided for @titPageExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get titPageExam;
+
+  /// No description provided for @infExam.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam combines reading, grammar and vocabulary tasks from your course. It runs offline and without a time limit.'**
+  String get infExam;
+
+  /// No description provided for @examIntroText.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to check: the exam covers reading, grammar and vocabulary – similar to an official A1 exam, with a few extra tasks.'**
+  String get examIntroText;
+
+  /// No description provided for @examIntroFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'3 parts · 30 tasks · no time limit · {percent} % to pass'**
+  String examIntroFacts(int percent);
+
+  /// No description provided for @examStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start exam'**
+  String get examStart;
+
+  /// No description provided for @examCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get examCancel;
+
+  /// No description provided for @examProgressShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{green} / {total} green'**
+  String examProgressShort(int green, int total);
+
+  /// No description provided for @examTestStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test run'**
+  String get examTestStartTitle;
+
+  /// No description provided for @examTestStartQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'The exam is not unlocked yet (not all words are green). Start it as a test run anyway?'**
+  String get examTestStartQuestion;
+
+  /// No description provided for @examPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the exam …'**
+  String get examPreparing;
+
+  /// No description provided for @examNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No exam tasks are available for this course yet.'**
+  String get examNoData;
+
+  /// No description provided for @examPartReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get examPartReading;
+
+  /// No description provided for @examPartGrammar.
+  ///
+  /// In en, this message translates to:
+  /// **'Grammar'**
+  String get examPartGrammar;
+
+  /// No description provided for @examPartVocabulary.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocabulary'**
+  String get examPartVocabulary;
+
+  /// No description provided for @examCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Task {current} of {total}'**
+  String examCounter(int current, int total);
+
+  /// No description provided for @examTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate: “{word}”'**
+  String examTranslate(String word);
+
+  /// No description provided for @examNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get examNext;
+
+  /// No description provided for @examEvaluate.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluate'**
+  String get examEvaluate;
+
+  /// No description provided for @examResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get examResultTitle;
+
+  /// No description provided for @examScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} of {total} points ({percent} %)'**
+  String examScore(int points, int total, int percent);
+
+  /// No description provided for @examPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get examPassed;
+
+  /// No description provided for @examFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed'**
+  String get examFailed;
+
+  /// No description provided for @examPartScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{part}: {points} of {total}'**
+  String examPartScore(String part, int points, int total);
+
+  /// No description provided for @examWrongTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These tasks were wrong:'**
+  String get examWrongTitle;
+
+  /// No description provided for @examSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct: {solution}'**
+  String examSolution(String solution);
+
+  /// No description provided for @examAllCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks correct.'**
+  String get examAllCorrect;
+
+  /// No description provided for @examRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get examRetry;
+
+  /// No description provided for @examDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get examDone;
+
+  /// No description provided for @examAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter answer'**
+  String get examAnswerHint;
 }
 
 class _AppLocalizationsDelegate

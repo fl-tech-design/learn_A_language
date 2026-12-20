@@ -804,4 +804,113 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get msgUserNotRegistered => 'O utilizador não está registado.';
+
+  @override
+  String btnExam(String level) {
+    return 'Exame $level';
+  }
+
+  @override
+  String get titPageExam => 'Exame';
+
+  @override
+  String get infExam =>
+      'O exame reúne tarefas de compreensão de leitura, gramática e vocabulário do teu curso. Funciona offline e sem limite de tempo.';
+
+  @override
+  String get examIntroText =>
+      'É agora: o exame avalia a compreensão de leitura, a gramática e o vocabulário – semelhante a um exame oficial A1, com algumas tarefas extra.';
+
+  @override
+  String examIntroFacts(int percent) {
+    return '3 partes · 30 tarefas · sem limite de tempo · $percent % para passar';
+  }
+
+  @override
+  String get examStart => 'Começar o exame';
+
+  @override
+  String get examCancel => 'Cancelar';
+
+  @override
+  String examProgressShort(int green, int total) {
+    return '$green / $total verdes';
+  }
+
+  @override
+  String get examTestStartTitle => 'Teste';
+
+  @override
+  String get examTestStartQuestion =>
+      'O exame ainda não está desbloqueado (nem todas as palavras estão verdes). Começar mesmo assim como teste?';
+
+  @override
+  String get examPreparing => 'A preparar o exame …';
+
+  @override
+  String get examNoData => 'Ainda não há tarefas de exame para este curso.';
+
+  @override
+  String get examPartReading => 'Compreensão de leitura';
+
+  @override
+  String get examPartGrammar => 'Gramática';
+
+  @override
+  String get examPartVocabulary => 'Vocabulário';
+
+  @override
+  String examCounter(int current, int total) {
+    return 'Tarefa $current de $total';
+  }
+
+  @override
+  String examTranslate(String word) {
+    return 'Traduz: «$word»';
+  }
+
+  @override
+  String get examNext => 'Seguinte';
+
+  @override
+  String get examEvaluate => 'Avaliar';
+
+  @override
+  String get examResultTitle => 'Resultado';
+
+  @override
+  String examScore(int points, int total, int percent) {
+    return '$points de $total pontos ($percent %)';
+  }
+
+  @override
+  String get examPassed => 'Aprovado';
+
+  @override
+  String get examFailed => 'Não aprovado';
+
+  @override
+  String examPartScore(String part, int points, int total) {
+    return '$part: $points de $total';
+  }
+
+  @override
+  String get examWrongTitle => 'Estas tarefas estavam erradas:';
+
+  @override
+  String examSolution(String solution) {
+    return 'Correto: $solution';
+  }
+
+  @override
+  String get examAllCorrect => 'Todas as tarefas corretas.';
+
+  @override
+  String get examRetry => 'Repetir';
+
+  @override
+  String get examDone => 'Concluir';
+
+  @override
+  String get examAnswerHint => 'Introduz a resposta';
 }

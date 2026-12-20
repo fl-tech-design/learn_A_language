@@ -8,6 +8,7 @@ import '../dialogs/login_dialog.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/localized_messages.dart';
 import '../managers/data_state.dart';
+import '../managers/exam_progress.dart';
 import '../managers/user_state.dart';
 import '../models/language_registry.dart';
 import '../routes.dart';
@@ -483,6 +484,10 @@ class _StartScreenState extends State<StartScreen> {
                             expandedLanguages: _expandedMyLanguages,
                             onRemove: _confirmRemoveCourse,
                             hasContent: userState.courseHasContent,
+                            examProgress: (c) => ExamProgress.of(
+                                userState.userData?.vocabByLang[c.languageCode]),
+                            examUnlocked: (c) => ExamProgress.isUnlocked(
+                                userState.userData, c.languageCode, c.level),
                             onToggleLanguage: (code) => setState(() {
                               if (!_expandedMyLanguages.add(code)) {
                                 _expandedMyLanguages.remove(code);
@@ -535,6 +540,10 @@ class _StartScreenState extends State<StartScreen> {
                                   expandedLanguages: _expandedMyLanguages,
                                   onRemove: _confirmRemoveCourse,
                                   hasContent: userState.courseHasContent,
+                                  examProgress: (c) => ExamProgress.of(
+                                      userState.userData?.vocabByLang[c.languageCode]),
+                                  examUnlocked: (c) => ExamProgress.isUnlocked(
+                                      userState.userData, c.languageCode, c.level),
                                   onToggleLanguage: (code) => setState(() {
                                     if (!_expandedMyLanguages.add(code)) {
                                       _expandedMyLanguages.remove(code);

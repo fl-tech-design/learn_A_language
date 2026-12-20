@@ -354,5 +354,109 @@
   "msgUserDeleteFailed": "Não foi possível eliminar o utilizador (falha ao guardar).",
   "msgUserDeleteFileNotRemoved": "O utilizador foi removido, mas o ficheiro do utilizador não foi eliminado.",
   "msgStorageTakeoverFailed": "A transferência para a base de dados falhou.",
-  "msgUserNotRegistered": "O utilizador não está registado."
+  "msgUserNotRegistered": "O utilizador não está registado.",
+  "btnExam": "Exame {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Exame",
+  "infExam": "O exame reúne tarefas de compreensão de leitura, gramática e vocabulário do teu curso. Funciona offline e sem limite de tempo.",
+  "examIntroText": "É agora: o exame avalia a compreensão de leitura, a gramática e o vocabulário – semelhante a um exame oficial A1, com algumas tarefas extra.",
+  "examIntroFacts": "3 partes · 30 tarefas · sem limite de tempo · {percent} % para passar",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Começar o exame",
+  "examCancel": "Cancelar",
+  "examProgressShort": "{green} / {total} verdes",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Teste",
+  "examTestStartQuestion": "O exame ainda não está desbloqueado (nem todas as palavras estão verdes). Começar mesmo assim como teste?",
+  "examPreparing": "A preparar o exame …",
+  "examNoData": "Ainda não há tarefas de exame para este curso.",
+  "examPartReading": "Compreensão de leitura",
+  "examPartGrammar": "Gramática",
+  "examPartVocabulary": "Vocabulário",
+  "examCounter": "Tarefa {current} de {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Traduz: «{word}»",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Seguinte",
+  "examEvaluate": "Avaliar",
+  "examResultTitle": "Resultado",
+  "examScore": "{points} de {total} pontos ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Aprovado",
+  "examFailed": "Não aprovado",
+  "examPartScore": "{part}: {points} de {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "Estas tarefas estavam erradas:",
+  "examSolution": "Correto: {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "Todas as tarefas corretas.",
+  "examRetry": "Repetir",
+  "examDone": "Concluir",
+  "examAnswerHint": "Introduz a resposta"
 }

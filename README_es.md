@@ -21,7 +21,7 @@ Esta aplicación **debe** ser totalmente funcional **sin conexión a Internet** 
 |---|---|
 | Hash de commit (estado del código) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Rama | `main` |
-| Versión de la app | `1.46.0+93` (`pubspec.yaml`) |
+| Versión de la app | `1.47.0+94` (`pubspec.yaml`) |
 | Fecha | 17.12.2026 |
 
 > Esta sección se actualiza con cada cambio relevante (p. ej., antes de los informes de análisis) para que el estado documentado del código siga siendo reproducible (Ticket #57). La versión se gestiona exclusivamente en `pubspec.yaml` (`<version>+<build>`).
@@ -30,6 +30,7 @@ Esta aplicación **debe** ser totalmente funcional **sin conexión a Internet** 
 
 - **100 % sin conexión y sin anuncios**: Todos los datos se almacenan localmente en el dispositivo. Sin rastreadores, sin anuncios, sin dependencias externas para la funcionalidad principal.
 - **Sistema de repetición espaciada**: 9 niveles (0–8) con intervalos de repetición lineales de 1 a 8 días; a partir del nivel 8 una palabra cuenta como aprendida y sigue en circulación (16, 32, 64, 128, 256 días – tope 256).
+- **Examen por curso**: se desbloquea cuando todas las palabras están en verde; 30 tareas de comprensión lectora, gramática y vocabulario (60 % para aprobar, offline, sin límite de tiempo).
 - **Lógica de racha diaria**: Seguimiento motivacional y visualización de días consecutivos de aprendizaje.
 - **Modos de aprendizaje**: Por categoría, palabras nuevas, pendientes y ya aprendidas; el tamaño de la sesión es seleccionable (3, 5 o 10 palabras).
 - **Resumen de progreso**: Una tabla de palabras de solo lectura por categoría que muestra el nivel actual de cada palabra con insignias de nivel de colores (gris = nueva, verde = aprendida).

@@ -803,4 +803,113 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get msgUserNotRegistered => 'Пользователь не зарегистрирован.';
+
+  @override
+  String btnExam(String level) {
+    return 'Экзамен $level';
+  }
+
+  @override
+  String get titPageExam => 'Экзамен';
+
+  @override
+  String get infExam =>
+      'Экзамен объединяет задания на понимание текста, грамматику и словарный запас из твоего курса. Работает офлайн и без ограничения времени.';
+
+  @override
+  String get examIntroText =>
+      'Пора проверить: экзамен проверяет понимание текста, грамматику и словарный запас – похоже на официальный экзамен A1, с несколькими дополнительными заданиями.';
+
+  @override
+  String examIntroFacts(int percent) {
+    return '3 части · 30 заданий · без ограничения времени · $percent % для сдачи';
+  }
+
+  @override
+  String get examStart => 'Начать экзамен';
+
+  @override
+  String get examCancel => 'Отмена';
+
+  @override
+  String examProgressShort(int green, int total) {
+    return '$green / $total зелёных';
+  }
+
+  @override
+  String get examTestStartTitle => 'Пробный запуск';
+
+  @override
+  String get examTestStartQuestion =>
+      'Экзамен ещё не открыт (не все слова зелёные). Запустить его всё равно как пробный?';
+
+  @override
+  String get examPreparing => 'Экзамен готовится …';
+
+  @override
+  String get examNoData => 'Для этого курса пока нет экзаменационных заданий.';
+
+  @override
+  String get examPartReading => 'Понимание текста';
+
+  @override
+  String get examPartGrammar => 'Грамматика';
+
+  @override
+  String get examPartVocabulary => 'Словарный запас';
+
+  @override
+  String examCounter(int current, int total) {
+    return 'Задание $current из $total';
+  }
+
+  @override
+  String examTranslate(String word) {
+    return 'Переведи: «$word»';
+  }
+
+  @override
+  String get examNext => 'Далее';
+
+  @override
+  String get examEvaluate => 'Оценить';
+
+  @override
+  String get examResultTitle => 'Результат';
+
+  @override
+  String examScore(int points, int total, int percent) {
+    return '$points из $total баллов ($percent %)';
+  }
+
+  @override
+  String get examPassed => 'Сдано';
+
+  @override
+  String get examFailed => 'Не сдано';
+
+  @override
+  String examPartScore(String part, int points, int total) {
+    return '$part: $points из $total';
+  }
+
+  @override
+  String get examWrongTitle => 'Эти задания были неверными:';
+
+  @override
+  String examSolution(String solution) {
+    return 'Правильно: $solution';
+  }
+
+  @override
+  String get examAllCorrect => 'Все задания верны.';
+
+  @override
+  String get examRetry => 'Ещё раз';
+
+  @override
+  String get examDone => 'Готово';
+
+  @override
+  String get examAnswerHint => 'Введи ответ';
 }

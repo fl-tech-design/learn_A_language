@@ -371,5 +371,109 @@
   "msgUserDeleteFailed": "User could not be deleted (saving failed).",
   "msgUserDeleteFileNotRemoved": "The user was removed, but the user file could not be deleted.",
   "msgStorageTakeoverFailed": "Transfer to the database failed.",
-  "msgUserNotRegistered": "The user is not registered."
+  "msgUserNotRegistered": "The user is not registered.",
+  "btnExam": "Exam {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Exam",
+  "infExam": "The exam combines reading, grammar and vocabulary tasks from your course. It runs offline and without a time limit.",
+  "examIntroText": "Time to check: the exam covers reading, grammar and vocabulary – similar to an official A1 exam, with a few extra tasks.",
+  "examIntroFacts": "3 parts · 30 tasks · no time limit · {percent} % to pass",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Start exam",
+  "examCancel": "Cancel",
+  "examProgressShort": "{green} / {total} green",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Test run",
+  "examTestStartQuestion": "The exam is not unlocked yet (not all words are green). Start it as a test run anyway?",
+  "examPreparing": "Preparing the exam …",
+  "examNoData": "No exam tasks are available for this course yet.",
+  "examPartReading": "Reading",
+  "examPartGrammar": "Grammar",
+  "examPartVocabulary": "Vocabulary",
+  "examCounter": "Task {current} of {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Translate: “{word}”",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Next",
+  "examEvaluate": "Evaluate",
+  "examResultTitle": "Result",
+  "examScore": "{points} of {total} points ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Passed",
+  "examFailed": "Not passed",
+  "examPartScore": "{part}: {points} of {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "These tasks were wrong:",
+  "examSolution": "Correct: {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "All tasks correct.",
+  "examRetry": "Try again",
+  "examDone": "Done",
+  "examAnswerHint": "Enter answer"
 }

@@ -354,5 +354,109 @@
   "msgUserDeleteFailed": "Не удалось удалить пользователя (ошибка сохранения).",
   "msgUserDeleteFileNotRemoved": "Пользователь удалён, но файл пользователя удалить не удалось.",
   "msgStorageTakeoverFailed": "Не удалось перенести данные в базу данных.",
-  "msgUserNotRegistered": "Пользователь не зарегистрирован."
+  "msgUserNotRegistered": "Пользователь не зарегистрирован.",
+  "btnExam": "Экзамен {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Экзамен",
+  "infExam": "Экзамен объединяет задания на понимание текста, грамматику и словарный запас из твоего курса. Работает офлайн и без ограничения времени.",
+  "examIntroText": "Пора проверить: экзамен проверяет понимание текста, грамматику и словарный запас – похоже на официальный экзамен A1, с несколькими дополнительными заданиями.",
+  "examIntroFacts": "3 части · 30 заданий · без ограничения времени · {percent} % для сдачи",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Начать экзамен",
+  "examCancel": "Отмена",
+  "examProgressShort": "{green} / {total} зелёных",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Пробный запуск",
+  "examTestStartQuestion": "Экзамен ещё не открыт (не все слова зелёные). Запустить его всё равно как пробный?",
+  "examPreparing": "Экзамен готовится …",
+  "examNoData": "Для этого курса пока нет экзаменационных заданий.",
+  "examPartReading": "Понимание текста",
+  "examPartGrammar": "Грамматика",
+  "examPartVocabulary": "Словарный запас",
+  "examCounter": "Задание {current} из {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Переведи: «{word}»",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Далее",
+  "examEvaluate": "Оценить",
+  "examResultTitle": "Результат",
+  "examScore": "{points} из {total} баллов ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Сдано",
+  "examFailed": "Не сдано",
+  "examPartScore": "{part}: {points} из {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "Эти задания были неверными:",
+  "examSolution": "Правильно: {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "Все задания верны.",
+  "examRetry": "Ещё раз",
+  "examDone": "Готово",
+  "examAnswerHint": "Введи ответ"
 }

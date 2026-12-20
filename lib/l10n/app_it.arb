@@ -354,5 +354,109 @@
   "msgUserDeleteFailed": "Non è stato possibile eliminare l'utente (salvataggio non riuscito).",
   "msgUserDeleteFileNotRemoved": "L'utente è stato rimosso, ma il file utente non è stato eliminato.",
   "msgStorageTakeoverFailed": "Trasferimento nel database non riuscito.",
-  "msgUserNotRegistered": "L'utente non è registrato."
+  "msgUserNotRegistered": "L'utente non è registrato.",
+  "btnExam": "Esame {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Esame",
+  "infExam": "L'esame combina esercizi di comprensione scritta, grammatica e vocabolario del tuo corso. Funziona offline e senza limite di tempo.",
+  "examIntroText": "È il momento: l'esame valuta la comprensione scritta, la grammatica e il vocabolario – simile a un esame ufficiale A1, con qualche esercizio in più.",
+  "examIntroFacts": "3 parti · 30 esercizi · nessun limite di tempo · {percent} % per superare",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Inizia l'esame",
+  "examCancel": "Annulla",
+  "examProgressShort": "{green} / {total} in verde",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Prova",
+  "examTestStartQuestion": "L'esame non è ancora sbloccato (non tutte le parole sono verdi). Avviarlo comunque come prova?",
+  "examPreparing": "Preparazione dell'esame …",
+  "examNoData": "Non ci sono ancora esercizi d'esame per questo corso.",
+  "examPartReading": "Comprensione scritta",
+  "examPartGrammar": "Grammatica",
+  "examPartVocabulary": "Vocabolario",
+  "examCounter": "Esercizio {current} di {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Traduci: «{word}»",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Avanti",
+  "examEvaluate": "Valuta",
+  "examResultTitle": "Risultato",
+  "examScore": "{points} di {total} punti ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Superato",
+  "examFailed": "Non superato",
+  "examPartScore": "{part}: {points} di {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "Questi esercizi erano sbagliati:",
+  "examSolution": "Corretto: {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "Tutti gli esercizi sono corretti.",
+  "examRetry": "Riprova",
+  "examDone": "Fine",
+  "examAnswerHint": "Inserisci la risposta"
 }

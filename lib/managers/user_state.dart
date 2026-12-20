@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../services/file_service.dart';
 import '../services/storage_error_bus.dart';
+import 'exam_progress.dart';
 import 'user_manager.dart';
 import 'vocab_manager.dart';
 
@@ -370,6 +371,33 @@ class UserState extends ChangeNotifier {
     for (final lang in ud.vocabByLang.keys.toList()) {
       await _vocabManager.migrateVocabForUser(uname, lang, newMLang);
     }
+    await _loadUserData(uname);
+    notifyListeners();
+  }
+
+  /// Setzt den Freischalt-Latch der Prüfung für [langCode]/[level]
+  /// (Ticket #170, Teil B).
+  ///
+  /// Der Wert liegt in `UserData.progress` (`Map<String,int>`, in JSON wie
+  /// SQLite ein JSON-Objekt) → kein Schemawechsel, keine Migration. Ein bereits
+  /// gesetzter Latch bleibt unberührt; die Prüfung bleibt damit auch nach einem
+  /// Paket-Update freigeschaltet, das neue Wörter als Level 0 ergänzt.
+  Future<void> markExamUnlocked(String langCode, String level) async {
+    final uname = _userData?.uName;
+    if (uname == null || uname.isEmpty || langCode.isEmpty) return;
+    final key = ExamProgress.latchKey(langCode, level);
+    if ((_userData!.progress[key] ?? 0) > 0) return;
+
+    final loaded = await _userManager.synchronized(() async {
+      final ud = await _loadSafe(uname);
+      if (ud == null) return null;
+      if ((ud.progress[key] ?? 0) > 0) return ud;
+      final progress = Map<String, int>.from(ud.progress);
+      progress[key] = 1;
+      await _saveSafe(uname, ud.copyWith(progress: progress));
+      return ud;
+    });
+    if (loaded == null) return;
     await _loadUserData(uname);
     notifyListeners();
   }

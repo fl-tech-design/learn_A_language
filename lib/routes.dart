@@ -13,6 +13,7 @@ import 'screens/crossword_lv_select_screen.dart';
 import 'screens/crossword_screen.dart';
 import 'screens/dialogue_screen.dart';
 import 'screens/due_word_screen.dart';
+import 'screens/exam_screen.dart';
 import 'screens/fill_in_lv_select_screen.dart';
 import 'screens/fill_in_screen.dart';
 import 'screens/game_choose_screen.dart';
@@ -48,6 +49,9 @@ abstract final class AppRoutes {
 
   /// Lesetexte des aktiven Kurses (Ticket #134).
   static const String reading = '/reading';
+
+  /// Prüfung des aktiven Kurses (Ticket #170, Teil B).
+  static const String exam = '/exam';
   static const String word = '/word';
   static const String dueword = '/dueword';
   static const String gameselect = '/gameselect';
@@ -79,6 +83,7 @@ final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.collection: (context) => const CollectionScreen(),
   AppRoutes.dialogue: (context) => const DialogueScreen(),
   AppRoutes.reading: (context) => const ReadingScreen(),
+  AppRoutes.exam: (context) => const ExamScreen(),
   AppRoutes.word: (context) => const WordScreen(),
   AppRoutes.dueword: (context) => const DueWordScreen(),
   AppRoutes.gameselect: (context) => const TurboLevelSelectScreen(),

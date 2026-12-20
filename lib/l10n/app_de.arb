@@ -354,5 +354,109 @@
   "msgUserDeleteFailed": "Benutzer konnte nicht gelöscht werden (Speichern fehlgeschlagen).",
   "msgUserDeleteFileNotRemoved": "Benutzer wurde entfernt, die Benutzerdatei konnte aber nicht gelöscht werden.",
   "msgStorageTakeoverFailed": "Übernahme in die Datenbank fehlgeschlagen.",
-  "msgUserNotRegistered": "Benutzer ist nicht registriert."
+  "msgUserNotRegistered": "Benutzer ist nicht registriert.",
+  "btnExam": "Prüfung {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Prüfung",
+  "infExam": "Die Prüfung stellt Aufgaben zu Leseverstehen, Grammatik und Wortschatz aus deinem Kurs zusammen. Sie läuft offline und ohne Zeitlimit.",
+  "examIntroText": "Jetzt wird es ernst: Die Prüfung prüft dein Leseverstehen, deine Grammatik und deinen Wortschatz – ähnlich wie eine offizielle A1-Prüfung, mit ein paar Aufgaben mehr.",
+  "examIntroFacts": "3 Teile · 30 Aufgaben · kein Zeitlimit · {percent} % zum Bestehen",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Prüfung starten",
+  "examCancel": "Abbrechen",
+  "examProgressShort": "{green} / {total} grün",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Testlauf",
+  "examTestStartQuestion": "Die Prüfung ist noch nicht freigeschaltet (noch nicht alle Wörter grün). Trotzdem als Testlauf starten?",
+  "examPreparing": "Prüfung wird vorbereitet …",
+  "examNoData": "Für diesen Kurs liegen noch keine Prüfungsaufgaben vor.",
+  "examPartReading": "Leseverstehen",
+  "examPartGrammar": "Grammatik",
+  "examPartVocabulary": "Wortschatz",
+  "examCounter": "Aufgabe {current} von {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Übersetze: „{word}“",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Weiter",
+  "examEvaluate": "Auswerten",
+  "examResultTitle": "Ergebnis",
+  "examScore": "{points} von {total} Punkten ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Bestanden",
+  "examFailed": "Nicht bestanden",
+  "examPartScore": "{part}: {points} von {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "Diese Aufgaben waren falsch:",
+  "examSolution": "Richtig: {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "Alle Aufgaben richtig.",
+  "examRetry": "Nochmal",
+  "examDone": "Fertig",
+  "examAnswerHint": "Antwort eingeben"
 }

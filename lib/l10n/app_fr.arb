@@ -354,5 +354,109 @@
   "msgUserDeleteFailed": "L'utilisateur n'a pas pu être supprimé (échec de l'enregistrement).",
   "msgUserDeleteFileNotRemoved": "L'utilisateur a été supprimé, mais le fichier utilisateur n'a pas pu être effacé.",
   "msgStorageTakeoverFailed": "Le transfert vers la base de données a échoué.",
-  "msgUserNotRegistered": "L'utilisateur n'est pas enregistré."
+  "msgUserNotRegistered": "L'utilisateur n'est pas enregistré.",
+  "btnExam": "Examen {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Examen",
+  "infExam": "L'examen regroupe des exercices de compréhension écrite, de grammaire et de vocabulaire de ton cours. Il fonctionne hors ligne et sans limite de temps.",
+  "examIntroText": "C'est le moment : l'examen évalue ta compréhension écrite, ta grammaire et ton vocabulaire – comme un examen officiel A1, avec quelques exercices en plus.",
+  "examIntroFacts": "3 parties · 30 exercices · pas de limite de temps · {percent} % pour réussir",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Commencer l'examen",
+  "examCancel": "Annuler",
+  "examProgressShort": "{green} / {total} en vert",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Test",
+  "examTestStartQuestion": "L'examen n'est pas encore débloqué (tous les mots ne sont pas en vert). Le lancer quand même comme test ?",
+  "examPreparing": "Préparation de l'examen …",
+  "examNoData": "Aucun exercice d'examen n'est disponible pour ce cours.",
+  "examPartReading": "Compréhension écrite",
+  "examPartGrammar": "Grammaire",
+  "examPartVocabulary": "Vocabulaire",
+  "examCounter": "Exercice {current} sur {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Traduis : « {word} »",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Suivant",
+  "examEvaluate": "Évaluer",
+  "examResultTitle": "Résultat",
+  "examScore": "{points} sur {total} points ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Réussi",
+  "examFailed": "Non réussi",
+  "examPartScore": "{part} : {points} sur {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "Ces exercices étaient faux :",
+  "examSolution": "Correct : {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "Tous les exercices sont corrects.",
+  "examRetry": "Recommencer",
+  "examDone": "Terminer",
+  "examAnswerHint": "Saisis la réponse"
 }

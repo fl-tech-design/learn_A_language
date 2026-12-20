@@ -354,5 +354,109 @@
   "msgUserDeleteFailed": "Ο χρήστης δεν μπόρεσε να διαγραφεί (αποτυχία αποθήκευσης).",
   "msgUserDeleteFileNotRemoved": "Ο χρήστης αφαιρέθηκε, αλλά το αρχείο χρήστη δεν μπόρεσε να διαγραφεί.",
   "msgStorageTakeoverFailed": "Η μεταφορά στη βάση δεδομένων απέτυχε.",
-  "msgUserNotRegistered": "Ο χρήστης δεν είναι εγγεγραμμένος."
+  "msgUserNotRegistered": "Ο χρήστης δεν είναι εγγεγραμμένος.",
+  "btnExam": "Εξέταση {level}",
+  "@btnExam": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "titPageExam": "Εξέταση",
+  "infExam": "Η εξέταση συνδυάζει ασκήσεις κατανόησης κειμένου, γραμματικής και λεξιλογίου από το μάθημά σου. Λειτουργεί offline και χωρίς χρονικό όριο.",
+  "examIntroText": "Ήρθε η ώρα: η εξέταση ελέγχει την κατανόηση κειμένου, τη γραμματική και το λεξιλόγιο – παρόμοια με επίσημη εξέταση A1, με μερικές επιπλέον ασκήσεις.",
+  "examIntroFacts": "3 μέρη · 30 ασκήσεις · χωρίς χρονικό όριο · {percent} % για επιτυχία",
+  "@examIntroFacts": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examStart": "Έναρξη εξέτασης",
+  "examCancel": "Άκυρο",
+  "examProgressShort": "{green} / {total} πράσινα",
+  "@examProgressShort": {
+    "placeholders": {
+      "green": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTestStartTitle": "Δοκιμαστική εκτέλεση",
+  "examTestStartQuestion": "Η εξέταση δεν είναι ακόμη διαθέσιμη (δεν είναι όλες οι λέξεις πράσινες). Να ξεκινήσει παρόλα αυτά ως δοκιμή;",
+  "examPreparing": "Η εξέταση προετοιμάζεται …",
+  "examNoData": "Δεν υπάρχουν ακόμη ασκήσεις εξέτασης για αυτό το μάθημα.",
+  "examPartReading": "Κατανόηση κειμένου",
+  "examPartGrammar": "Γραμματική",
+  "examPartVocabulary": "Λεξιλόγιο",
+  "examCounter": "Άσκηση {current} από {total}",
+  "@examCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTranslate": "Μετάφρασε: «{word}»",
+  "@examTranslate": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "examNext": "Επόμενο",
+  "examEvaluate": "Αξιολόγηση",
+  "examResultTitle": "Αποτέλεσμα",
+  "examScore": "{points} από {total} βαθμούς ({percent} %)",
+  "@examScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "examPassed": "Επιτυχία",
+  "examFailed": "Αποτυχία",
+  "examPartScore": "{part}: {points} από {total}",
+  "@examPartScore": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examWrongTitle": "Αυτές οι ασκήσεις ήταν λανθασμένες:",
+  "examSolution": "Σωστό: {solution}",
+  "@examSolution": {
+    "placeholders": {
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "examAllCorrect": "Όλες οι ασκήσεις σωστές.",
+  "examRetry": "Ξανά",
+  "examDone": "Τέλος",
+  "examAnswerHint": "Γράψε την απάντηση"
 }

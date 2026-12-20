@@ -21,7 +21,7 @@ This app **must** be fully functional **without an internet connection** after i
 |---|---|
 | Commit-Hash (code state) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| App version | `1.46.0+93` (`pubspec.yaml`) |
+| App version | `1.47.0+94` (`pubspec.yaml`) |
 | Date | 17.12.2026 |
 
 > This section is updated with every relevant change (e.g., before analysis reports) so that the documented code state remains reproducible (Ticket #57). The version is maintained exclusively in `pubspec.yaml` (`<version>+<build>`).
@@ -30,6 +30,7 @@ This app **must** be fully functional **without an internet connection** after i
 
 - **100% Offline & Ad-Free**: All data is stored locally on the device. No trackers, no ads, no external dependencies for core functionality.
 - **Spaced Repetition System**: 9 levels (0–8) with linear repeat intervals of 1–8 days; from level 8 a word counts as learned and stays in rotation (16, 32, 64, 128, 256 days – cap 256).
+- **Exam per course**: unlocked once every word is green; 30 tasks from reading, grammar and vocabulary (60 % to pass, offline, no time limit).
 - **Day Streak Logic**: Motivational tracking and display of consecutive learning days.
 - **Learning Modes**: Per category, new words, due words and already learned words; the session size is selectable (3, 5 or 10 words).
 - **Learning Progress Overview**: A read-only word table per category showing the current level of every word with colored level badges (grey = new, green = mastered).

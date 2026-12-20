@@ -21,7 +21,7 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 |---|---|
 | Hash de commit (état du code) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branche | `main` |
-| Version de l'app | `1.46.0+93` (`pubspec.yaml`) |
+| Version de l'app | `1.47.0+94` (`pubspec.yaml`) |
 | Date | 17.12.2026 |
 
 > Cette section est mise à jour à chaque changement pertinent (p. ex., avant les rapports d'analyse) afin que l'état documenté du code reste reproductible (Ticket #57). La version est gérée exclusivement dans `pubspec.yaml` (`<version>+<build>`).
@@ -30,6 +30,7 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 
 - **100 % hors ligne et sans publicité** : Toutes les données sont stockées localement sur l'appareil. Aucun traqueur, aucune publicité, aucune dépendance externe pour les fonctionnalités de base.
 - **Système de répétition espacée** : 9 niveaux (0–8) avec des intervalles de répétition linéaires de 1 à 8 jours ; à partir du niveau 8 un mot est considéré comme appris et reste en circulation (16, 32, 64, 128, 256 jours – plafond 256).
+- **Examen par cours** : débloqué dès que tous les mots sont en vert ; 30 exercices de compréhension écrite, grammaire et vocabulaire (60 % pour réussir, hors ligne, sans limite de temps).
 - **Logique de série quotidienne** : Suivi motivationnel et affichage des jours d'apprentissage consécutifs.
 - **Modes d'apprentissage** : Par catégorie, mots nouveaux, mots à réviser et mots déjà appris ; la taille de session est réglable (3, 5 ou 10 mots).
 - **Aperçu de la progression** : Un tableau de mots en lecture seule par catégorie montrant le niveau actuel de chaque mot avec des badges de niveau colorés (gris = nouveau, vert = appris).

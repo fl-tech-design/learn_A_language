@@ -21,7 +21,7 @@ Questa app **deve** essere completamente funzionante **senza connessione a Inter
 |---|---|
 | Hash di commit (stato del codice) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| Versione dell'app | `1.46.0+93` (`pubspec.yaml`) |
+| Versione dell'app | `1.47.0+94` (`pubspec.yaml`) |
 | Data | 17.12.2026 |
 
 > Questa sezione viene aggiornata a ogni modifica rilevante (ad es., prima dei report di analisi) affinché lo stato documentato del codice resti riproducibile (Ticket #57). La versione è gestita esclusivamente in `pubspec.yaml` (`<version>+<build>`).
@@ -30,6 +30,7 @@ Questa app **deve** essere completamente funzionante **senza connessione a Inter
 
 - **100% offline e senza pubblicità**: Tutti i dati sono salvati localmente sul dispositivo. Nessun tracker, nessuna pubblicità, nessuna dipendenza esterna per le funzionalità principali.
 - **Sistema di ripetizione spaziata**: 9 livelli (0–8) con intervalli di ripetizione lineari da 1 a 8 giorni; dal livello 8 una parola è considerata appresa e resta in circolazione (16, 32, 64, 128, 256 giorni – tetto 256).
+- **Esame per corso**: si sblocca quando tutte le parole sono verdi; 30 esercizi di comprensione scritta, grammatica e vocabolario (60 % per superare, offline, senza limite di tempo).
 - **Logica delle serie giornaliere**: Monitoraggio motivazionale e visualizzazione dei giorni di apprendimento consecutivi.
 - **Modalità di apprendimento**: Per categoria, parole nuove, parole in scadenza e parole già apprese; la dimensione della sessione è selezionabile (3, 5 o 10 parole).
 - **Panoramica dei progressi**: Una tabella di parole di sola lettura per categoria che mostra il livello attuale di ogni parola con badge colorati (grigio = nuova, verde = appresa).

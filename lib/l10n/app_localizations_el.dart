@@ -803,4 +803,114 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get msgUserNotRegistered => 'Ο χρήστης δεν είναι εγγεγραμμένος.';
+
+  @override
+  String btnExam(String level) {
+    return 'Εξέταση $level';
+  }
+
+  @override
+  String get titPageExam => 'Εξέταση';
+
+  @override
+  String get infExam =>
+      'Η εξέταση συνδυάζει ασκήσεις κατανόησης κειμένου, γραμματικής και λεξιλογίου από το μάθημά σου. Λειτουργεί offline και χωρίς χρονικό όριο.';
+
+  @override
+  String get examIntroText =>
+      'Ήρθε η ώρα: η εξέταση ελέγχει την κατανόηση κειμένου, τη γραμματική και το λεξιλόγιο – παρόμοια με επίσημη εξέταση A1, με μερικές επιπλέον ασκήσεις.';
+
+  @override
+  String examIntroFacts(int percent) {
+    return '3 μέρη · 30 ασκήσεις · χωρίς χρονικό όριο · $percent % για επιτυχία';
+  }
+
+  @override
+  String get examStart => 'Έναρξη εξέτασης';
+
+  @override
+  String get examCancel => 'Άκυρο';
+
+  @override
+  String examProgressShort(int green, int total) {
+    return '$green / $total πράσινα';
+  }
+
+  @override
+  String get examTestStartTitle => 'Δοκιμαστική εκτέλεση';
+
+  @override
+  String get examTestStartQuestion =>
+      'Η εξέταση δεν είναι ακόμη διαθέσιμη (δεν είναι όλες οι λέξεις πράσινες). Να ξεκινήσει παρόλα αυτά ως δοκιμή;';
+
+  @override
+  String get examPreparing => 'Η εξέταση προετοιμάζεται …';
+
+  @override
+  String get examNoData =>
+      'Δεν υπάρχουν ακόμη ασκήσεις εξέτασης για αυτό το μάθημα.';
+
+  @override
+  String get examPartReading => 'Κατανόηση κειμένου';
+
+  @override
+  String get examPartGrammar => 'Γραμματική';
+
+  @override
+  String get examPartVocabulary => 'Λεξιλόγιο';
+
+  @override
+  String examCounter(int current, int total) {
+    return 'Άσκηση $current από $total';
+  }
+
+  @override
+  String examTranslate(String word) {
+    return 'Μετάφρασε: «$word»';
+  }
+
+  @override
+  String get examNext => 'Επόμενο';
+
+  @override
+  String get examEvaluate => 'Αξιολόγηση';
+
+  @override
+  String get examResultTitle => 'Αποτέλεσμα';
+
+  @override
+  String examScore(int points, int total, int percent) {
+    return '$points από $total βαθμούς ($percent %)';
+  }
+
+  @override
+  String get examPassed => 'Επιτυχία';
+
+  @override
+  String get examFailed => 'Αποτυχία';
+
+  @override
+  String examPartScore(String part, int points, int total) {
+    return '$part: $points από $total';
+  }
+
+  @override
+  String get examWrongTitle => 'Αυτές οι ασκήσεις ήταν λανθασμένες:';
+
+  @override
+  String examSolution(String solution) {
+    return 'Σωστό: $solution';
+  }
+
+  @override
+  String get examAllCorrect => 'Όλες οι ασκήσεις σωστές.';
+
+  @override
+  String get examRetry => 'Ξανά';
+
+  @override
+  String get examDone => 'Τέλος';
+
+  @override
+  String get examAnswerHint => 'Γράψε την απάντηση';
 }
