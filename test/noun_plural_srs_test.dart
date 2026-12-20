@@ -119,6 +119,32 @@ void main() {
       expect(second['npl_home_01']!.level, level);
     });
 
+    test('Pass 2 setzt reviewDue auch für Level ≥ 8 (Ticket #170)', () async {
+      final last = DateTime.now().subtract(const Duration(days: 20));
+      final (vocab, _) = await _migrate(
+        {
+          'noun_home_01': VocabEntry(
+            key: 'noun_home_01',
+            word: 'die Wohnung',
+            translation: 'the flat',
+            examples: const [],
+            examplesNative: const [],
+            level: 9,
+            status: 'seen',
+            lastReviewed: last.toIso8601String(),
+          ),
+        },
+        [_home()],
+      );
+
+      final card = vocab['noun_home_01']!;
+      // Gelernt bleibt gelernt, das Level steigt weiter (kein Clamp).
+      expect(card.level, 9);
+      // Level 9 wartet 16 Tage ab der letzten Wiederholung – ohne Pass 2 wäre
+      // die Karte dauerhaft sofort fällig.
+      expect(card.reviewDue, fmt(last.add(const Duration(days: 16))));
+    });
+
     test('Plural-Karte zählt nicht in der Kategorie-Zählung', () async {
       final (_, um) = await _migrate(
         {'noun_home_01': _entry('noun_home_01')},

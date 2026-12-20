@@ -21,7 +21,7 @@ Questa app **deve** essere completamente funzionante **senza connessione a Inter
 |---|---|
 | Hash di commit (stato del codice) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| Versione dell'app | `1.45.1+92` (`pubspec.yaml`) |
+| Versione dell'app | `1.46.0+93` (`pubspec.yaml`) |
 | Data | 17.12.2026 |
 
 > Questa sezione viene aggiornata a ogni modifica rilevante (ad es., prima dei report di analisi) affinché lo stato documentato del codice resti riproducibile (Ticket #57). La versione è gestita esclusivamente in `pubspec.yaml` (`<version>+<build>`).
@@ -29,7 +29,7 @@ Questa app **deve** essere completamente funzionante **senza connessione a Inter
 ## Caratteristiche principali
 
 - **100% offline e senza pubblicità**: Tutti i dati sono salvati localmente sul dispositivo. Nessun tracker, nessuna pubblicità, nessuna dipendenza esterna per le funzionalità principali.
-- **Sistema di ripetizione spaziata**: 9 livelli (0–8) con intervalli di ripetizione lineari da 1 a 7 giorni; una parola è considerata appresa dal livello 8.
+- **Sistema di ripetizione spaziata**: 9 livelli (0–8) con intervalli di ripetizione lineari da 1 a 8 giorni; dal livello 8 una parola è considerata appresa e resta in circolazione (16, 32, 64, 128, 256 giorni – tetto 256).
 - **Logica delle serie giornaliere**: Monitoraggio motivazionale e visualizzazione dei giorni di apprendimento consecutivi.
 - **Modalità di apprendimento**: Per categoria, parole nuove, parole in scadenza e parole già apprese; la dimensione della sessione è selezionabile (3, 5 o 10 parole).
 - **Panoramica dei progressi**: Una tabella di parole di sola lettura per categoria che mostra il livello attuale di ogni parola con badge colorati (grigio = nuova, verde = appresa).
@@ -199,7 +199,7 @@ Solo come eccezione (p. es. se l'installazione release fallisce o per il debug):
 
 ## Sistema di apprendimento
 
-- Ogni voce di vocabolario ha un livello da 0 a 8: 0 = nuova, 1–7 = in corso con un intervallo di ripetizione da 1 a 7 giorni, 8 e oltre = appresa.
+- Ogni voce di vocabolario ha un livello da 0: 0 = nuova, 1–8 = attesa da 1 a 8 giorni, da 9 = 16, 32, 64, 128, 256 giorni (tetto 256); appresa dal livello 8 (segno verde, resta in circolazione).
 - Una categoria offre le parole nuove, quelle in scadenza (ripetizione spaziata) e quelle apprese; l'elenco delle scadenze deriva dal livello e dalla data `review_due` salvata.
 - La dimensione della sessione (3, 5 o 10 parole) si imposta nelle impostazioni e limita quante carte mostra una sessione.
 - La serie giornaliera conta i giorni consecutivi con attività ed è mostrata nella pagina iniziale.

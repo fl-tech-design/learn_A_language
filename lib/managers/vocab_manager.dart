@@ -15,21 +15,41 @@ abstract class VocabManager {
   /// erfordert nur eine Änderung an dieser Konstante – keine Magic-Numbers.
   static const int maxLevel = 8;
 
+  /// Höchste Stufe, die die Wartezeit noch verlängert (Ticket #170).
+  ///
+  /// Ab [maxLevel] bleibt das Wort gelernt (grüner Haken), bleibt aber im
+  /// Umlauf: jede richtige Antwort erhöht das Level im Hintergrund weiter, bis
+  /// bei [maxTrackLevel] der Deckel [maxIntervalDays] erreicht ist. Danach
+  /// wird das Wort in diesem Abstand endlos weiter abgefragt.
+  static const int maxTrackLevel = 13;
+
+  /// Obergrenze der Wartezeit in Tagen (Ticket #170): Level ≥ 13 warten
+  /// dauerhaft 256 Tage.
+  static const int maxIntervalDays = 256;
+
   /// Level 0 = neues, noch nie gelesenes Wort.
   static bool isNew(int level) => level <= 0;
 
   /// Level im Bereich 1..(maxLevel-1) = „in Arbeit" (wird wiederholt).
   static bool isInProgress(int level) => level >= 1 && level < maxLevel;
 
-  /// [maxLevel] und darüber = Wort ist gelernt (kein Intervall mehr).
+  /// [maxLevel] und darüber = Wort ist gelernt (grüner Haken); es bleibt
+  /// seit Ticket #170 dennoch im Umlauf (Wiedervorlage mit wachsendem
+  /// Intervall) und zählt weiter als „gelernt".
   static bool isMastered(int level) => level >= maxLevel;
 
   /// Tages-Intervall der Spaced Repetition für [level]; `null` bedeutet
-  /// „kein Intervall" (neu, gelernt oder definitiv ungültig) – Aufrufer
-  /// behandeln das mit Default/Guard, statt auf eine flache Map zu zugreifen.
+  /// „kein Intervall" (ungültiges Level < 1) – Aufrufer behandeln das mit
+  /// Default/Guard, statt auf eine flache Map zu zugreifen.
+  ///
+  /// Level 1–8 warten `level` Tage (unverändert). Ab Level 9 verdoppelt sich
+  /// die Wartezeit (16, 32, 64, 128, 256); ab [maxTrackLevel] bleibt sie bei
+  /// [maxIntervalDays] stehen (Ticket #170).
   static int? intervalDaysFor(int level) {
-    if (level < 1 || level >= maxLevel) return null;
-    return level; // linear 1..(maxLevel-1)
+    if (level < 1) return null;
+    if (level <= maxLevel) return level; // linear 1..maxLevel
+    final tracked = level > maxTrackLevel ? maxTrackLevel : level;
+    return maxLevel * (1 << (tracked - maxLevel)); // 9 → 16 … 13 → 256
   }
 
   /// Lädt die Wörterbuch-Einträge einer Kategorie (Default `verbs`).
@@ -579,10 +599,12 @@ class VocabManagerImpl implements VocabManager {
       changed = true;
     }
 
-    // Pass 2: recalculate review_due for seen words
+    // Pass 2: recalculate review_due for seen words. Ticket #170: auch für
+    // Level ≥ maxLevel – gelernte Wörter bleiben im Umlauf und brauchen eine
+    // gültige Fälligkeit, sonst wären sie dauerhaft sofort fällig.
     for (final key in vocabMap.keys.toList()) {
       final ve = vocabMap[key]!;
-      if (ve.status != 'seen' || !VocabManager.isInProgress(ve.level)) continue;
+      if (ve.status != 'seen' || VocabManager.isNew(ve.level)) continue;
       if (ve.lastReviewed == null || ve.lastReviewed!.isEmpty) continue;
       final lastReviewed = DateTime.tryParse(ve.lastReviewed!);
       if (lastReviewed == null) continue;

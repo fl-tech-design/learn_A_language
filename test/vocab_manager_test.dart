@@ -11,14 +11,22 @@ void main() {
       expect(VocabManager.maxLevel, 8);
     });
 
-    test('intervalDaysFor: linear 1..7, null bei neu (0), gelernt (8) und jenseits (9)',
+    test('intervalDaysFor: 1..8 linear, ab 9 verdoppelt, Deckel 256 (Ticket #170)',
         () {
       expect(VocabManager.intervalDaysFor(0), isNull);
-      for (var l = 1; l < VocabManager.maxLevel; l++) {
+      expect(VocabManager.intervalDaysFor(-1), isNull);
+      // Level 1–8 unverändert (Level 8 = grüner Haken).
+      for (var l = 1; l <= VocabManager.maxLevel; l++) {
         expect(VocabManager.intervalDaysFor(l), l);
       }
-      expect(VocabManager.intervalDaysFor(8), isNull);
-      expect(VocabManager.intervalDaysFor(9), isNull);
+      // Ab Level 9: 16, 32, 64, 128, 256 – danach bleibt es bei 256.
+      expect(VocabManager.intervalDaysFor(9), 16);
+      expect(VocabManager.intervalDaysFor(10), 32);
+      expect(VocabManager.intervalDaysFor(11), 64);
+      expect(VocabManager.intervalDaysFor(12), 128);
+      expect(VocabManager.intervalDaysFor(13), 256);
+      expect(VocabManager.intervalDaysFor(14), 256);
+      expect(VocabManager.intervalDaysFor(60), VocabManager.maxIntervalDays);
     });
 
     test('Prädikate: neu (0), in Arbeit (1..7), gelernt (>=8) inkl. Level 9',

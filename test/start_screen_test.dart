@@ -94,7 +94,10 @@ void _seedAlice(FakeUserManager um) {
             _vocab('w2_due', level: 1, status: 'seen', reviewDue: '2020-01-01'),
         'w3_seen': _vocab('w3_seen',
             level: 1, status: 'seen', reviewDue: '2999-01-01'),
-        'w4_learned': _vocab('w4_learned', level: 8, status: 'seen'),
+        // Ticket #170: gelernt (Level 8) bleibt im Umlauf, ist hier aber erst
+        // 2999 fällig – die Stats unten bleiben damit unverändert.
+        'w4_learned': _vocab('w4_learned',
+            level: 8, status: 'seen', reviewDue: '2999-01-01'),
         'w5_edge': _vocab('w5_edge', level: 1, reviewDue: '2020-01-01'),
       },
       dayStreak: const DayStreak(current: 3, longest: 5),

@@ -21,7 +21,7 @@ Diese App **muss** nach der Installation **ohne Internetverbindung** voll funkti
 |---|---|
 | Commit-Hash (Code-Stand) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| App-Version | `1.45.1+92` (`pubspec.yaml`) |
+| App-Version | `1.46.0+93` (`pubspec.yaml`) |
 | Datum | 17.12.2026 |
 
 > Dieser Abschnitt wird bei jeder relevanten Änderung (z. B. vor Analyse-Berichten) aktualisiert, damit der dokumentierte Code-Stand reproduzierbar bleibt (Ticket #57). Die Version wird ausschließlich in `pubspec.yaml` gepflegt (`<version>+<build>`).
@@ -29,7 +29,7 @@ Diese App **muss** nach der Installation **ohne Internetverbindung** voll funkti
 ## Hauptfunktionen
 
 - **100% Offline & Werbefrei**: Alle Daten werden lokal auf dem Gerät gespeichert. Keine Tracker, keine Werbung, keine externen Abhängigkeiten für den Kernbetrieb.
-- **Spaced-Repetition-System**: 9 Levels (0–8) mit linearen Wiederholungsintervallen von 1–7 Tagen; ab Level 8 gilt ein Wort als gelernt.
+- **Spaced-Repetition-System**: 9 Levels (0–8) mit linearen Wiederholungsintervallen von 1–8 Tagen; ab Level 8 gilt ein Wort als gelernt und bleibt im Umlauf (16, 32, 64, 128, 256 Tage – Deckel 256).
 - **Day-Streak-Logik**: Motivationsfördernde Anzeige und Berechnung von aufeinanderfolgenden Lerntagen.
 - **Lernmodi**: Pro Kategorie neue Wörter, fällige Wörter und bereits gelernte Wörter; die Sitzungsgröße ist wählbar (3, 5 oder 10 Wörter).
 - **Lernfortschritt-Übersicht**: Eine schreibgeschützte Worttabelle pro Kategorie mit dem aktuellen Level jedes Wortes und farbigen Level-Badges (grau = neu, grün = gelernt).
@@ -229,7 +229,7 @@ installiert und abgespielt.
 
 ## Lernsystem
 
-- Jeder Vokabel-Eintrag hat ein Level von 0 bis 8: 0 = neu, 1–7 = in Arbeit mit einem Wiederholungsintervall von 1–7 Tagen, ab 8 = gelernt.
+- Jeder Vokabel-Eintrag hat ein Level ab 0: 0 = neu, 1–8 = Wartezeit 1–8 Tage, ab 9 = 16, 32, 64, 128, 256 Tage (Deckel 256); als gelernt zählt ab Level 8 (grüner Haken, bleibt im Umlauf).
 - Eine Kategorie bietet die neuen Wörter, die fälligen Wörter (Spaced Repetition) und die gelernten Wörter; die Fällig-Liste ergibt sich aus Level und dem gespeicherten `review_due`-Datum.
 - Die Sitzungsgröße (3, 5 oder 10 Wörter) wird in den Einstellungen gewählt und begrenzt, wie viele Karten eine Sitzung zeigt.
 - Der Day-Streak zählt aufeinanderfolgende Lerntage und wird auf der Startseite angezeigt.

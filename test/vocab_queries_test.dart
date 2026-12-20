@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:learn_a_language/managers/vocab_manager.dart';
 import 'package:learn_a_language/managers/vocab_queries.dart';
 import 'package:learn_a_language/models/app_models.dart';
 import 'package:learn_a_language/services/storage_error_bus.dart';
@@ -73,12 +74,15 @@ void main() {
   });
 
   group('getDueWords', () {
-    test('filtert nach level, status und reviewDue', () async {
+    test('filtert nach status und reviewDue – gelernte Karten bleiben im Umlauf',
+        () async {
       final now = DateTime.now();
       final fake = FakeUserManager();
       fake.seed(
         'alice',
         _userData('alice', {
+          // Ticket #170: Level ≥ maxLevel ist gelernt, aber wieder fällig,
+          // sobald reviewDue erreicht/leer ist.
           'mastered': _vocab('mastered', level: 8, status: 'seen'),
           'unseen': _vocab('unseen'),
           'due_past': _vocab(
@@ -105,7 +109,7 @@ void main() {
       expect(result, isA<List<VocabEntry>>());
       expect(
         result.map((e) => e.key).toSet(),
-        {'due_past', 'broken_due', 'no_due'},
+        {'mastered', 'due_past', 'broken_due', 'no_due'},
       );
     });
   });
@@ -235,7 +239,7 @@ void main() {
       expect(fake.lastSaved!.vocabByLang['de']!['haus']!.status, 'seen');
     });
 
-    test('Level 7 → 8: gelernt-Meldung und reviewDue wird geleert', () async {
+    test('Level 7 → 8: gelernt-Meldung, Wartezeit 8 Tage', () async {
       final fake = FakeUserManager();
       fake.seed(
         'alice',
@@ -255,11 +259,14 @@ void main() {
       expect(result.statusChanged, false);
 
       final saved = fake.lastSaved!;
-      expect(saved.vocabByLang['de']!['haus']!.level, 8);
-      expect(saved.vocabByLang['de']!['haus']!.reviewDue, isNull);
+      final entry = saved.vocabByLang['de']!['haus']!;
+      expect(entry.level, 8);
+      // Ticket #170: Level 1–8 warten `level` Tage; reviewDue wird gesetzt.
+      expect(entry.reviewDue,
+          fmt(DateTime.parse(entry.lastReviewed!).add(const Duration(days: 8))));
     });
 
-    test('Level 8 bleibt 8 und defektes Level 9 wird als gelernt gekappt',
+    test('Level 8 → 9 (16 Tage), 9 → 10 (32 Tage), Deckel bei maxTrackLevel',
         () async {
       final fake = FakeUserManager();
       fake.seed(
@@ -267,27 +274,47 @@ void main() {
         _userData('alice', {
           'learned': _vocab('learned',
               level: 8, status: 'seen', translation: 'gelernt'),
-          'corrupt9': _vocab('corrupt9',
-              level: 9, status: 'seen', translation: 'kaputt'),
+          'level9': _vocab('level9',
+              level: 9, status: 'seen', translation: 'neun'),
+          'level13': _vocab('level13',
+              level: 13, status: 'seen', translation: 'dreizehn'),
         }),
       );
 
       final queries = VocabQueriesImpl(fake);
 
+      // Level 8 → 9: bleibt „gelernt", Wartezeit 16 Tage.
       final r8 = await queries.checkWordAnswer('alice', 'learned', 'gelernt');
       expect(r8.correct, true);
-      expect(r8.newLevel, 8);
+      expect(r8.newLevel, 9);
       expect(r8.outcome, AnswerOutcome.correctMastered);
       final saved8 = fake.lastSaved!.vocabByLang['de']!['learned']!;
-      expect(saved8.level, 8);
-      expect(saved8.reviewDue, isNull);
+      expect(saved8.level, 9);
+      expect(
+          saved8.reviewDue,
+          fmt(DateTime.parse(saved8.lastReviewed!)
+              .add(const Duration(days: 16))));
 
-      final r9 = await queries.checkWordAnswer('alice', 'corrupt9', 'kaputt');
-      expect(r9.correct, true);
-      expect(r9.newLevel, 8);
-      final saved9 = fake.lastSaved!.vocabByLang['de']!['corrupt9']!;
-      expect(saved9.level, 8);
-      expect(saved9.reviewDue, isNull);
+      // Level 9 → 10: 32 Tage.
+      final r9 = await queries.checkWordAnswer('alice', 'level9', 'neun');
+      expect(r9.newLevel, 10);
+      final saved9 = fake.lastSaved!.vocabByLang['de']!['level9']!;
+      expect(saved9.level, 10);
+      expect(
+          saved9.reviewDue,
+          fmt(DateTime.parse(saved9.lastReviewed!)
+              .add(const Duration(days: 32))));
+
+      // Level 13 (Deckel) bleibt 13 und wartet 256 Tage.
+      final r13 =
+          await queries.checkWordAnswer('alice', 'level13', 'dreizehn');
+      expect(r13.newLevel, VocabManager.maxTrackLevel);
+      final saved13 = fake.lastSaved!.vocabByLang['de']!['level13']!;
+      expect(saved13.level, VocabManager.maxTrackLevel);
+      expect(
+          saved13.reviewDue,
+          fmt(DateTime.parse(saved13.lastReviewed!)
+              .add(const Duration(days: 256))));
     });
   });
 
@@ -556,7 +583,10 @@ void main() {
             status: 'seen',
             reviewDue: fmt(now.subtract(const Duration(days: 1))),
           ),
-          'to_be_past_1': _vocab('to_be_past_1', level: 8, status: 'seen'),
+          // Ticket #170: gelernt (Level 8), aber erst 2999 fällig -> weder
+          // im Lern-Pool noch in „Fällige".
+          'to_be_past_1': _vocab('to_be_past_1',
+              level: 8, status: 'seen', reviewDue: '2999-01-01'),
         }),
       );
 
@@ -673,8 +703,9 @@ void main() {
             status: 'seen',
             reviewDue: fmt(now.subtract(const Duration(days: 1))),
           ),
+          // Ticket #170: gelernt UND wieder fällig – zählt in beiden Spalten.
           'to_must_present_0': _vocab('to_must_present_0',
-              level: 8, status: 'seen'),
+              level: 8, status: 'seen', reviewDue: '2020-01-01'),
           'to_go_present_0': _vocab('to_go_present_0'),
         }),
       );
@@ -684,7 +715,8 @@ void main() {
       final c = counts[cat.id]!;
       expect(c.total, 3);
       expect(c.newCount, 1);
-      expect(c.dueCount, 1);
+      // to_want_past_0 (Level 2) + to_must_present_0 (Level 8, überfällig).
+      expect(c.dueCount, 2);
       expect(c.readCount, 2);
       expect(c.learnedCount, 1);
     });
@@ -825,8 +857,10 @@ void main() {
             // w3: gelesen, aber nicht faellig (review_due in der Zukunft)
             'w3_seen': _vocab('w3_seen',
                 level: 1, status: 'seen', reviewDue: '2999-01-01'),
-            // w4: gelesen + gelernt (level 8)
-            'w4_learned': _vocab('w4_learned', level: 8, status: 'seen'),
+            // w4: gelesen + gelernt (level 8) und seit 2020 wieder fällig
+            //     (Ticket #170: gelernt bleibt im Umlauf)
+            'w4_learned': _vocab('w4_learned',
+                level: 8, status: 'seen', reviewDue: '2020-01-01'),
             // w5: Edge-Case – level 1 + status new zaehlt nirgendwo
             'w5_edge': _vocab('w5_edge',
                 level: 1, reviewDue: '2020-01-01'),
@@ -839,7 +873,8 @@ void main() {
       final stats = await queries.getUserStats('alice');
 
       expect(stats.newCount, 1);
-      expect(stats.dueCount, 1);
+      // w2_due + w4_learned (gelernt, aber überfällig – Ticket #170).
+      expect(stats.dueCount, 2);
       expect(stats.readCount, 3);
       expect(stats.learnedCount, 1);
       expect(stats.streak.current, 3);

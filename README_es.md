@@ -21,7 +21,7 @@ Esta aplicación **debe** ser totalmente funcional **sin conexión a Internet** 
 |---|---|
 | Hash de commit (estado del código) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Rama | `main` |
-| Versión de la app | `1.45.1+92` (`pubspec.yaml`) |
+| Versión de la app | `1.46.0+93` (`pubspec.yaml`) |
 | Fecha | 17.12.2026 |
 
 > Esta sección se actualiza con cada cambio relevante (p. ej., antes de los informes de análisis) para que el estado documentado del código siga siendo reproducible (Ticket #57). La versión se gestiona exclusivamente en `pubspec.yaml` (`<version>+<build>`).
@@ -29,7 +29,7 @@ Esta aplicación **debe** ser totalmente funcional **sin conexión a Internet** 
 ## Funciones principales
 
 - **100 % sin conexión y sin anuncios**: Todos los datos se almacenan localmente en el dispositivo. Sin rastreadores, sin anuncios, sin dependencias externas para la funcionalidad principal.
-- **Sistema de repetición espaciada**: 9 niveles (0–8) con intervalos de repetición lineales de 1 a 7 días; una palabra cuenta como aprendida a partir del nivel 8.
+- **Sistema de repetición espaciada**: 9 niveles (0–8) con intervalos de repetición lineales de 1 a 8 días; a partir del nivel 8 una palabra cuenta como aprendida y sigue en circulación (16, 32, 64, 128, 256 días – tope 256).
 - **Lógica de racha diaria**: Seguimiento motivacional y visualización de días consecutivos de aprendizaje.
 - **Modos de aprendizaje**: Por categoría, palabras nuevas, pendientes y ya aprendidas; el tamaño de la sesión es seleccionable (3, 5 o 10 palabras).
 - **Resumen de progreso**: Una tabla de palabras de solo lectura por categoría que muestra el nivel actual de cada palabra con insignias de nivel de colores (gris = nueva, verde = aprendida).
@@ -201,7 +201,7 @@ Solo como excepción (p. ej. si falla la instalación release o para depurar):
 
 ## Sistema de aprendizaje
 
-- Cada entrada de vocabulario tiene un nivel de 0 a 8: 0 = nueva, 1–7 = en curso con un intervalo de repetición de 1 a 7 días, 8 o más = aprendida.
+- Cada entrada de vocabulario tiene un nivel desde 0: 0 = nueva, 1–8 = espera de 1 a 8 días, desde 9 = 16, 32, 64, 128, 256 días (tope 256); aprendida desde el nivel 8 (marca verde, sigue en circulación).
 - Una categoría ofrece las palabras nuevas, las pendientes (repetición espaciada) y las aprendidas; la lista de pendientes se deriva del nivel y de la fecha `review_due` guardada.
 - El tamaño de la sesión (3, 5 o 10 palabras) se ajusta en los ajustes y limita cuántas tarjetas muestra una sesión.
 - La racha diaria cuenta los días consecutivos con actividad y se muestra en la página de inicio.

@@ -93,7 +93,8 @@ class VocabQueriesImpl implements VocabQueries {
     final vocab = ud.vocabByLang[langCode] ?? const <String, VocabEntry>{};
 
     for (final ve in vocab.values) {
-      if (VocabManager.isMastered(ve.level)) continue;
+      // Ticket #170: gelernte Karten (Level ≥ maxLevel) bleiben im Umlauf und
+      // erscheinen wieder in „Fällige", sobald reviewDue erreicht ist.
       if (ve.status == 'new') continue;
 
       final reviewDueStr = ve.reviewDue;
@@ -236,10 +237,9 @@ class VocabQueriesImpl implements VocabQueries {
         if (!cat.containsEntryKey(ve.key)) continue;
         total++;
         if (ve.status == 'seen') read++;
-        if (VocabManager.isMastered(ve.level)) {
-          learned++;
-          continue;
-        }
+        // Ticket #170: gelernte Karten zählen weiter als gelernt, können aber
+        // zusätzlich fällig sein (der grüne Haken bleibt sichtbar).
+        if (VocabManager.isMastered(ve.level)) learned++;
         if (VocabManager.isNew(ve.level) && ve.status == 'new') {
           newC++;
           continue;
@@ -270,7 +270,7 @@ class VocabQueriesImpl implements VocabQueries {
     final vocab = ud.vocabByLang[langCode] ?? const <String, VocabEntry>{};
     for (final ve in vocab.values) {
       if (!category.containsEntryKey(ve.key)) continue;
-      if (VocabManager.isMastered(ve.level)) continue;
+      // Ticket #170: auch gelernte Karten dürfen wieder zum Lernen erscheinen.
       if (VocabManager.isNew(ve.level) && ve.status == 'new') {
         fresh.add(ve);
         continue;
@@ -295,7 +295,7 @@ class VocabQueriesImpl implements VocabQueries {
     final vocab = ud.vocabByLang[langCode] ?? const <String, VocabEntry>{};
     for (final ve in vocab.values) {
       if (!category.containsEntryKey(ve.key)) continue;
-      if (VocabManager.isMastered(ve.level)) continue;
+      // Ticket #170: auch gelernte Karten dürfen wieder fällig werden.
       if (ve.status == 'new') continue;
       if (_isDue(ve, today)) due.add(ve);
     }
@@ -387,9 +387,8 @@ class VocabQueriesImpl implements VocabQueries {
       if (VocabManager.isNew(ve.level) && ve.status == 'new') newCount++;
       if (ve.status == 'seen') readCount++;
       if (VocabManager.isMastered(ve.level)) learnedCount++;
-      if (!VocabManager.isMastered(ve.level) &&
-          ve.status != 'new' &&
-          _isDue(ve, today)) {
+      // Ticket #170: auch gelernte Karten werden nach Ablauf wieder fällig.
+      if (ve.status != 'new' && _isDue(ve, today)) {
         dueCount++;
       }
     }
@@ -490,20 +489,21 @@ class VocabQueriesImpl implements VocabQueries {
     final isCorrect = userClean == correctClean;
 
     if (isCorrect) {
-      final newLevel = (currentLevel + 1).clamp(0, VocabManager.maxLevel);
+      // Ticket #170: das Level wächst über maxLevel hinaus weiter (bis
+      // maxTrackLevel); gelernt bleibt es ab maxLevel.
+      final newLevel = (currentLevel + 1).clamp(0, VocabManager.maxTrackLevel);
       final now = DateTime.now();
       final statusChanged = currentStatus == 'new';
-      final newReviewDue = VocabManager.isMastered(newLevel)
-          ? null
-          : fmt(now.add(Duration(
-              days: VocabManager.intervalDaysFor(newLevel) ?? 1)));
+      // Ticket #170: auch gelernte Karten bekommen wieder eine Fälligkeit –
+      // der grüne Haken bleibt, das Wort bleibt im Umlauf.
+      final newReviewDue = fmt(
+          now.add(Duration(days: VocabManager.intervalDaysFor(newLevel) ?? 1)));
 
       final updated = ve.copyWith(
         level: newLevel,
         status: statusChanged ? 'seen' : null,
         lastReviewed: now.toIso8601String(),
         reviewDue: newReviewDue,
-        clearReviewDue: VocabManager.isMastered(newLevel),
       );
 
       try {

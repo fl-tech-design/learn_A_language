@@ -353,6 +353,10 @@ Color _levelColor(int level) {
     case 8:
       return AppTheme.green2;
     default:
-      return AppTheme.grey4;
+      // Ticket #170: gelernte Wörter bleiben ab Level 8 grün (der Haken bleibt
+      // sichtbar), auch wenn das Level im Hintergrund weitersteigt.
+      return level >= VocabManager.maxLevel
+          ? AppTheme.green2
+          : AppTheme.grey4;
   }
 }

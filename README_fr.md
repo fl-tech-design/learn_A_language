@@ -21,7 +21,7 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 |---|---|
 | Hash de commit (état du code) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branche | `main` |
-| Version de l'app | `1.45.1+92` (`pubspec.yaml`) |
+| Version de l'app | `1.46.0+93` (`pubspec.yaml`) |
 | Date | 17.12.2026 |
 
 > Cette section est mise à jour à chaque changement pertinent (p. ex., avant les rapports d'analyse) afin que l'état documenté du code reste reproductible (Ticket #57). La version est gérée exclusivement dans `pubspec.yaml` (`<version>+<build>`).
@@ -29,7 +29,7 @@ Cette application **doit** être entièrement fonctionnelle **sans connexion Int
 ## Fonctionnalités principales
 
 - **100 % hors ligne et sans publicité** : Toutes les données sont stockées localement sur l'appareil. Aucun traqueur, aucune publicité, aucune dépendance externe pour les fonctionnalités de base.
-- **Système de répétition espacée** : 9 niveaux (0–8) avec des intervalles de répétition linéaires de 1 à 7 jours ; un mot est considéré comme appris à partir du niveau 8.
+- **Système de répétition espacée** : 9 niveaux (0–8) avec des intervalles de répétition linéaires de 1 à 8 jours ; à partir du niveau 8 un mot est considéré comme appris et reste en circulation (16, 32, 64, 128, 256 jours – plafond 256).
 - **Logique de série quotidienne** : Suivi motivationnel et affichage des jours d'apprentissage consécutifs.
 - **Modes d'apprentissage** : Par catégorie, mots nouveaux, mots à réviser et mots déjà appris ; la taille de session est réglable (3, 5 ou 10 mots).
 - **Aperçu de la progression** : Un tableau de mots en lecture seule par catégorie montrant le niveau actuel de chaque mot avec des badges de niveau colorés (gris = nouveau, vert = appris).
@@ -202,7 +202,7 @@ En secours uniquement (p. ex. si l'installation release échoue ou pour débogue
 
 ## Système d'apprentissage
 
-- Chaque entrée de vocabulaire a un niveau de 0 à 8 : 0 = nouveau, 1–7 = en cours avec un intervalle de répétition de 1 à 7 jours, 8 et plus = appris.
+- Chaque entrée de vocabulaire a un niveau à partir de 0 : 0 = nouveau, 1–8 = attente de 1 à 8 jours, dès 9 = 16, 32, 64, 128, 256 jours (plafond 256) ; appris à partir du niveau 8 (coche verte, reste en circulation).
 - Une catégorie propose les mots nouveaux, les mots à réviser (répétition espacée) et les mots appris ; la liste des mots à réviser découle du niveau et de la date `review_due` enregistrée.
 - La taille de session (3, 5 ou 10 mots) se règle dans les paramètres et limite le nombre de cartes d'une session.
 - La série quotidienne compte les jours consécutifs d'activité et est affichée sur la page de démarrage.

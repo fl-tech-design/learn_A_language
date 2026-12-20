@@ -21,7 +21,7 @@ This app **must** be fully functional **without an internet connection** after i
 |---|---|
 | Commit-Hash (code state) | `1789771609742b12ed213759b3c537b22e5210fb` (`1789771`) |
 | Branch | `main` |
-| App version | `1.45.1+92` (`pubspec.yaml`) |
+| App version | `1.46.0+93` (`pubspec.yaml`) |
 | Date | 17.12.2026 |
 
 > This section is updated with every relevant change (e.g., before analysis reports) so that the documented code state remains reproducible (Ticket #57). The version is maintained exclusively in `pubspec.yaml` (`<version>+<build>`).
@@ -29,7 +29,7 @@ This app **must** be fully functional **without an internet connection** after i
 ## Key Features
 
 - **100% Offline & Ad-Free**: All data is stored locally on the device. No trackers, no ads, no external dependencies for core functionality.
-- **Spaced Repetition System**: 9 levels (0–8) with linear repeat intervals of 1–7 days; a word counts as learned from level 8.
+- **Spaced Repetition System**: 9 levels (0–8) with linear repeat intervals of 1–8 days; from level 8 a word counts as learned and stays in rotation (16, 32, 64, 128, 256 days – cap 256).
 - **Day Streak Logic**: Motivational tracking and display of consecutive learning days.
 - **Learning Modes**: Per category, new words, due words and already learned words; the session size is selectable (3, 5 or 10 words).
 - **Learning Progress Overview**: A read-only word table per category showing the current level of every word with colored level badges (grey = new, green = mastered).
@@ -223,7 +223,7 @@ Linux build, so language packs install and play identically.
 
 ## Learning System
 
-- Every vocabulary entry has a level from 0 to 8: 0 = new, 1–7 = in progress with a repeat interval of 1–7 days, 8 and above = learned.
+- Every vocabulary entry has a level from 0 upwards: 0 = new, 1–8 = wait 1–8 days, from 9 = 16, 32, 64, 128, 256 days (cap 256); learned from level 8 (green check, stays in rotation).
 - A category offers the new words, the due words (spaced repetition) and the learned words; the due list is derived from the level and the stored `review_due` date.
 - The session size (3, 5 or 10 words) is set in the settings and limits how many cards one session shows.
 - The day streak counts consecutive days with learning activity and is displayed on the start page.
