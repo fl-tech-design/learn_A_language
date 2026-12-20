@@ -2,23 +2,24 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Am 20.12.2026 (Ticket #166 präzisiert, #170 neu):** Lern-Semantik nach
-Rückmeldung des Nutzers festgelegt – **Level 8 bleibt der „grüne Haken“**
-(`progress_group_screen.dart:302–330`, `_LevelCircle`), die Wiedervorlage läuft
-aber weiter: **SM-2 selbst implementiert** (kein externes Dart-Paket,
-Offline-First), Intervalle 1 → 6 → × Leichtigkeitsfaktor, **Obergrenze 365
-Tage**. Heute geleert wird `review_due` bei `isMastered`
-(`vocab_queries.dart:496–506`) und Level-8-Karten werden pauschal übersprungen
-(`:96, 239, 273, 298, 314, 390`) – beides entfällt. Schema `schemaVersion` 1→2
-(`app_database.dart:169`) nimmt `ease_factor`/`repetitions`/`interval_days` und
-**`level_tag`** (a1/a2) auf; `VocabEntry`/`vocab_entries` kennen heute nur
-`level` (Lernstufe 0–8). **Kein Code geändert, kein Versionsbump** (App
-`1.45.1+92`); Stand als Kommentar in #166 (7 präzisierte AKs). Neu: **#170**
-„Prüfungsvorbereitung pro Sprachlevel freischalten, wenn alle zu lernenden
-Wörter Level ≥ 8 haben“, **blockiert durch #166**; Voreinstellungen: alle
-Karten inkl. Plural zählen mit, Freischaltung bleibt nach Paket-Updates
-bestehen. Offene Issues: #103, #59, #166, #168, #170.
-
+**Am 20.12.2026 (Lernziel neu geschnitten – #166 geschlossen, #170 ist das
+Ziel):** **Phase 1 (Level 0–8) bleibt unverändert** (gelesen → Level 1,
+Wartezeit = Level 1–7 Tage, Level 8 = grüner Haken). **Ab Level 8 bleibt der
+Haken, das Wort bleibt aber im Umlauf**: Wiedervorlage **16 → 32 → 64 → 128 →
+256 → 365 Tage (Deckel)**, also `8 × 2^(level−8)`; Fehlantwort wie heute
+zurück auf Level 1 + morgen. **Kein echtes SM-2** (kein Leichtigkeitsfaktor,
+**keine Schemaänderung, keine Migration**), kein `level_tag` – das Intervall
+wird weiter aus dem Level berechnet. Betroffene Stellen:
+`vocab_manager.dart:30–33` (Formel), `vocab_queries.dart:493`
+(`clamp(0, maxLevel)` blockiert Level > 8), `:496–506` (`clearReviewDue`
+entfällt), `:96, 239, 273, 298, 314, 390` (Level-8-Karten werden wieder
+fällig), `vocab_manager.dart:585` (Pass 2 muss Level ≥ 8 mitrechnen). **Teil B:
+Prüfungsvorbereitung** pro Kurs/Sprachlevel freischalten, wenn alle Karten
+(inkl. Plural-Karten) grün sind – 6. Button im `CourseMenu`, einmal
+freigeschaltet bleibt frei. **#166 am 20.12.2026 als `not planned`
+geschlossen** (Analyse erledigt, Ziel in #170 überführt). Kein Code geändert,
+kein Versionsbump (App `1.45.1+92`); geplant `1.46.0+93` (Teil A) und
+`1.47.0+94` (Teil B). Offene Issues: #103, #59, #168, #170.
 
 **Am 20.12.2026 (Ticket #165, Teil B – Dateiaufteilung, Version `1.45.0+91` →
 `1.45.1+92`):** AK 1 erfüllt – **beide Grossdateien sind aufgeteilt**, jede
