@@ -23,8 +23,14 @@ Tooling `2e788f96` (Validator + README), `fffeb235` (zentrales Manifest
 Installationen:** Das Text-Update entfernt die bisherigen Audio-Dateien des
 kombinierten Pakets (nicht mehr im neuen Dateisatz, kein anderes Paket nutzt
 sie); im Kurs pflegt die App das Audio-Paket nach, in der Muttersprachen-Rolle
-bleibt es weg – genau das gewünschte Verhalten. **Gerätetest steht noch aus**;
-Issue #168 bleibt offen.
+bleibt es weg – genau das gewünschte Verhalten. **Am 20.12.2026 auf dem Gerät
+abgenommen** (moto g35 5G: Release-Build `1.48.0+95` per ADB über `1.47.0`
+installiert, Signatur gleich → Fortschritt erhalten; Muttersprache lud kein
+Audio, Kurs-Pakete zogen das Audio-Paket nach, Alt-Installation Italienisch
+per „Aktualisieren" migriert und Audio automatisch nachinstalliert, keine
+Flutter-Fehler im Logcat; Audiomaterial abspielbar). **Issue #168 am
+20.12.2026 mit Abnahme-Kommentar als `completed` geschlossen** (AK 1–4
+abgehakt).
 
 **Am 20.12.2026 (Ticket #168, Teil 1 – App-Code, Version `1.47.0+94` →
 `1.48.0+95`):** **Text und Audio sind getrennte Pakete.** Pro Sprache+Level
