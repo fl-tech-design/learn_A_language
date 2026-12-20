@@ -79,7 +79,19 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   `uninstall`) und `pack_recovery.dart` (`PackRecovery`: Start-Recovery,
   Layout-Migration). Reihenfolge bleibt: `ensureDictLayout()` →
   `recoverInterruptedOperations()` → installieren/deinstallieren.
+  **Zwei Rollen je Sprache (Ticket #168, ab `1.48.0+95`):** `<lang>_<level>` ist
+  das Text-Pack (Dict + Grammatik), `<lang>_<level>_audio` das Audio-Pack;
+  `audioPackId`/`parsePackId` (`pack_paths.dart`) bilden bzw. erkennen beide,
+  `PackEntry.isAudio` markiert den Audio-Eintrag. Installer, Marker, Rollback,
+  Update-Vergleich und Speicherplatz-Prüfung gelten unverändert je Paket. Die
+  Muttersprachen-Pflege (`start_screen.dart:_autoMaintainMotherTongue`) lädt nur
+  Text (`_installPack(..., withAudio: false)`), ein Kurs-Klick zieht das
+  Audio-Pack mit.
 - `AudioService` (`lib/services/audio_service.dart`): Details in `AUDIO.md`.
+  Seit Ticket #168 prüfen alle `has…Audio`-Methoden und die Wiedergabe die
+  **Existenz** der Audiodatei (`FileService.fileExists`, Z. 423–447): ohne
+  installiertes Audio-Paket bleiben die Lautsprecher-Knöpfe aus und die
+  Wiedergabe still, statt einen Fehler zu erzeugen.
 - `DialogueService`/`ReadingService`: dünne Loader für die Sammeldateien der
   Kategorien `dialogues` bzw. `reading_texts` (`lib/services/dialogue_service.dart`,
   `reading_service.dart`).

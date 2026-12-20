@@ -2,6 +2,40 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 20.12.2026 (Ticket #168, Teil 1 – App-Code, Version `1.47.0+94` →
+`1.48.0+95`):** **Text und Audio sind getrennte Pakete.** Pro Sprache+Level
+gibt es jetzt `<lang>_<level>` = **Text** (Wörterbücher + Grammatik) und
+`<lang>_<level>_audio` = **Audio** (`audio/<lang>/…`). Maßgeblich ist die
+Messung: Vom Muttersprachen-Pack liest die App nur die Wörterbücher
+(`vocab_manager.dart:339–347`) und die Grammatik (`grammar_manager.dart:47`);
+ihr Audio wird nie abgespielt (kein `mLang`-Aufruf an `AudioService`) – der
+automatische Download zog also 107–145 MB für 1,4 MB Inhalt und blockierte
+währenddessen Kurs-Updates. Neu: `audioPackId()`/`parsePackId()`
+(`pack_paths.dart`; `parseCoursePackId` bleibt Text-only), `PackEntry.isAudio`
+(`pack_models.dart`), `_audio`-IDs in `markerStem` (`pack_layout.dart`),
+`PackInstaller.install` und `pack_recovery.dart`; **keine** Änderung an
+Marker-Format, Rollback, Deinstallation oder Speicherplatz-Prüfung –
+`filesOfOtherPacks` schützt die Audiodateien des anderen Pakets.
+`_autoMaintainMotherTongue` ruft `_installPack(..., withAudio: false)` → nur
+Text; ein Kurs-Klick installiert Text **und** Audio (zwei Downloads, je eigener
+Fortschritt/Marker/Version). Neue Audio-Zeile je Level in „Neue Sprachen
+entdecken" (`start_new_languages.dart`, nur wenn im Manifest vorhanden oder
+installiert). `AudioService` prüft Audiodateien jetzt über
+`FileService.fileExists` – ohne Audio-Paket bleiben Lautsprecher-Knöpfe aus und
+die Wiedergabe still (vorher: Pfad-String genügte, Datei fehlte). Neuer
+`.arb`-Schlüssel `packAudio` in allen acht Sprachen (`flutter gen-l10n`).
+Tests: +13 (`pack_manager_test`: eigenen Marker, Text-Pack ohne Audio,
+Text-Update schützt Audio-Dateien, Audio-Deinstallation lässt Text stehen;
+neu `pack_paths_test.dart`, `audio_missing_files_test.dart`; `start_screen_test`:
+Muttersprache lädt nur Text, Kurs zieht Audio mit), Suite **609 grün**,
+`flutter analyze` ohne Befund, acht READMEs auf `1.48.0+95`. **Offen (Teil 2 +
+3):** `packs_*/tools/build_packs.dart` (zwei ZIPs je Kurs), Validator,
+acht per-Pack-Manifeste + zentrales Manifest, `packVersion` 1.10.0 → 1.11.0,
+Release `a1-v1.11.0` mit zwei Assets – dort `min_app_version: 1.48.0` setzen,
+weil ältere App-Versionen `_audio`-IDs nicht kennen (Manifest *dieser* Sprache
+fällt sonst aus, `pack_manifest_client.dart:203–228`). Commit/Push nach
+Freigabe. Offene Issues: #103, #59, #168.
+
 **Am 20.12.2026 (Ticket #170, Teil B – Prüfung, Version `1.46.0+93` →
 `1.47.0+94`):** **Prüfung pro Kurs**, freigeschaltet sobald alle Karten (inkl.
 Plural-Karten `npl_…`) grün sind. Neuer 6. Button im `CourseMenu`

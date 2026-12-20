@@ -125,9 +125,29 @@ Antwort (Ticket #144)“ in `test/pack_manager_test.dart`.
                "contents": ["language_dict","audio","grammar"] } ] }
 ```
 
-Validierung: `PackEntry.fromJson` (`pack_manager.dart:82–133`) prüft ID-Format,
-`lang`-Passung und doppelte IDs; `_validateManifestLanguage` (Z. 484–496)
+Validierung: `PackEntry.fromJson` (`lib/services/pack_models.dart`) prüft über
+`parsePackId` das ID-Format (Text-Pack `<lang>_<level>`, Audio-Pack
+`<lang>_<level>_audio`), die `lang`-Passung und doppelte IDs;
+`_validateManifestLanguage` (`lib/services/pack_manifest_client.dart:235–244`)
 verhindert fremde Kurse in einem Sprach-Repo.
+
+**Text- und Audio-Paket getrennt (Ticket #168, App ab `1.48.0+95`, Daten noch
+kombiniert auf 1.10.0):** Ein Kurs besteht aus **zwei** Packs – `<lang>_<level>`
+= **Text** (Wörterbücher + Grammatik) und `<lang>_<level>_audio` = **Audio**
+(`audio/<lang>/…`). Beide erscheinen als eigene Manifest-Einträge mit eigener
+`url`/`size_bytes`/`sha256`/`version`, eigener Marker-Datei unter
+`.pack_marker/` und eigenem Update-/Deinstallations-Zustand. Die
+**Muttersprachen-Rolle** lädt nur das Text-Pack (sie liest ausschliesslich
+Wörterbücher und Grammatik, spielt nie eigenes Audio), die **Kurs-Rolle**
+installiert beim ersten Klick Text **und** Audio. Audiodateien werden erst bei
+Wiedergabe geprüft (`FileService.fileExists`): fehlt das Audio-Paket, bleibt der
+Lautsprecher-Knopf aus und die Wiedergabe still. Ein Text-Update löscht die
+Dateien des Audio-Packs nicht (`filesOfOtherPacks`), ein Deinstallieren des
+Text-Packs lässt das Audio-Paket stehen (eigener Lösch-Button in der Audio-Zeile).
+**Wichtig für die Datenauslieferung:** App-Versionen vor `1.48.0` kennen die
+`_audio`-IDs nicht; ein solcher Eintrag lässt das Manifest *dieser Sprache*
+ausfallen (`pack_manifest_client.dart:203–228`), deshalb `min_app_version:
+1.48.0` setzen und die App zuerst ausliefern.
 
 **Lieferstand 19.12.2026:** Alle acht A1-Packs sind gemeinsam auf **1.10.0**
 released (`a1-v1.10.0` in jedem Pack-Repo), Manifest-`contents` enthält überall
