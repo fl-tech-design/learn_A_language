@@ -2,24 +2,29 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
-**Am 20.12.2026 (Lernziel neu geschnitten – #166 geschlossen, #170 ist das
-Ziel):** **Phase 1 (Level 0–8) bleibt unverändert** (gelesen → Level 1,
-Wartezeit = Level 1–7 Tage, Level 8 = grüner Haken). **Ab Level 8 bleibt der
-Haken, das Wort bleibt aber im Umlauf**: Wiedervorlage **16 → 32 → 64 → 128 →
-256 → 365 Tage (Deckel)**, also `8 × 2^(level−8)`; Fehlantwort wie heute
-zurück auf Level 1 + morgen. **Kein echtes SM-2** (kein Leichtigkeitsfaktor,
-**keine Schemaänderung, keine Migration**), kein `level_tag` – das Intervall
-wird weiter aus dem Level berechnet. Betroffene Stellen:
-`vocab_manager.dart:30–33` (Formel), `vocab_queries.dart:493`
-(`clamp(0, maxLevel)` blockiert Level > 8), `:496–506` (`clearReviewDue`
-entfällt), `:96, 239, 273, 298, 314, 390` (Level-8-Karten werden wieder
-fällig), `vocab_manager.dart:585` (Pass 2 muss Level ≥ 8 mitrechnen). **Teil B:
-Prüfungsvorbereitung** pro Kurs/Sprachlevel freischalten, wenn alle Karten
-(inkl. Plural-Karten) grün sind – 6. Button im `CourseMenu`, einmal
-freigeschaltet bleibt frei. **#166 am 20.12.2026 als `completed`
-geschlossen** (Analyse erledigt, Ziel in #170 überführt). Kein Code geändert,
-kein Versionsbump (App `1.45.1+92`); geplant `1.46.0+93` (Teil A) und
-`1.47.0+94` (Teil B). Offene Issues: #103, #59, #168, #170.
+**Am 20.12.2026 (Ticket #170, Teil A – Lernmodell, Version `1.45.1+92` →
+`1.46.0+93`):** **Gelernte Wörter bleiben im Umlauf.** Maßgeblich ist die
+Festlegung des Nutzers vom 20.12.2026 (sie weicht vom Tickettext ab):
+**Level 1–8 warten `level` Tage** (unverändert), **Level 9 = 16 Tage**, dann
+32/64/128/256, **Deckel 256 ab Level 13** – die Ticket-Tabelle (16 schon bei
+Level 8, Deckel 365) ist damit überholt. Fehlantwort weiter Level 1 + morgen;
+`isMastered(level >= 8)` und der Ordner „Gelernte Wörter" bleiben unverändert
+(er zeigt weiterhin **alle** Karten ab Level 8). **Kein echtes SM-2** (kein
+Leichtigkeitsfaktor, **keine Schemaänderung, keine Migration**), kein
+`level_tag` – das Intervall wird weiter aus dem Level berechnet. Code:
+`vocab_manager.dart` (`maxTrackLevel = 13`, `maxIntervalDays = 256`,
+`intervalDaysFor`, Pass 2 ohne `isInProgress`), `vocab_queries.dart` (`clamp`
+auf `maxTrackLevel`, `reviewDue` wird immer gesetzt, keine
+`isMastered`-Sprünge mehr in `getDueWords`/`getGroupLearnWords`/
+`getGroupDueWords`/`getCategoryCounts`/`getUserStats`; `getLearnedWords` und
+`getGroupLearnedWords` bewusst unverändert), `progress_group_screen.dart`
+(`_levelColor` bleibt ab Level 8 grün). Tests angepasst/ergänzt
+(`vocab_manager_test`, `vocab_queries_test`, `noun_plural_srs_test`,
+`start_screen_test`), `flutter test` **581 grün**, `flutter analyze` ohne
+Befund, 8 READMEs auf `1.46.0+93`. **Teil B (Prüfungsvorbereitung) offen** –
+Inhalt des Screens und Persistenz des Freischalt-Latch sind noch festzulegen;
+geplant `1.47.0+94`. Commit/Push nur nach Freigabe. Offene Issues: #103, #59,
+#168, #170.
 
 **Am 20.12.2026 (Ticket #165, Teil B – Dateiaufteilung, Version `1.45.0+91` →
 `1.45.1+92`):** AK 1 erfüllt – **beide Grossdateien sind aufgeteilt**, jede

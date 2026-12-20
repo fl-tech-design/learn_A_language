@@ -49,7 +49,9 @@ Installationen invalidiert `PackManager.ensureDictLayout()`.
 
 - `VocabEntry` (`app_models.dart:5`): `key`, `word`, `translation`, `examples`,
   `examplesNative`, `level`, `status` (`new`/`seen`), `lastReviewed`,
-  `reviewDue`, optional `plural`, `note`.
+  `reviewDue`, optional `plural`, `note`. `level` ist seit Ticket #170 nach
+  oben offen (Deckel `maxTrackLevel = 13`): 0 = neu, 1–8 = Wartezeit in Tagen,
+  ab 9 = 16/32/64/128/256 Tage; gelernt ab 8.
 - `UserData` (`app_models.dart:232`): `uName`, `mLang`, `progress`,
   `learnedLanguages`, `language`, `vocabByLang`
   (`Map<lang, Map<key, VocabEntry>>`), `dayStreak`, `gameHighscore`,

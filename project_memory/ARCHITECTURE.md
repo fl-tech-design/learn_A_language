@@ -39,8 +39,13 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
 - `UserManager` (`lib/managers/user_manager.dart`): Benutzer-CRUD, `data_<user>.json`,
   `recoverAppData()`.
 - `VocabManager`/`VocabQueries` (`vocab_manager.dart`, `vocab_queries.dart`):
-  SRS-Level (`VocabLevel.maxLevel = 8`, `vocab_manager.dart:16`), gelernt ab
-  Level 8; Wiederholungsintervalle linear für 1..7.
+  SRS-Level (`VocabManager.maxLevel = 8`), gelernt ab Level 8 (grüner Haken).
+  Wartezeit (Ticket #170, `intervalDaysFor`): Level 1–8 = `level` Tage, ab
+  Level 9 verdoppelt (16, 32, 64, 128, 256), ab `maxTrackLevel = 13` Deckel
+  `maxIntervalDays = 256`. Gelernte Karten bleiben im Umlauf – sie werden nach
+  Ablauf wieder fällig (`getDueWords`, Zähler, Pass 2 der Migration rechnen
+  Level ≥ 8 mit), zählen aber weiter als gelernt (`isMastered` unverändert;
+  `getLearnedWords`/Ordner „Gelernte Wörter" unverändert).
 - `FileService` (`lib/services/file_service.dart`): JSON-I/O, Pfad-Containment
   (`PathRejectedException`), Dict-Loader mit drei Layouts (`DictLayout`, Z. 53–71).
 - **Benutzerdaten-Ablage** (`lib/managers/storage_user_manager.dart`,

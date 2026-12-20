@@ -11,7 +11,7 @@ Schwerpunkte (Dateinamen = Thema):
 | Bereich | Beispiele |
 |---|---|
 | Spiele-Engines | `crossword_engine_test.dart`, `fill_in_engine_test.dart`, `hangman_engine_test.dart`, `game_alphabet_test.dart` |
-| Wortschatz/SRS | `noun_plural_srs_test.dart`, `non_verb_games_exclusion_test.dart`, `due_word_screen_test.dart` |
+| Wortschatz/SRS | `vocab_manager_test.dart` (Intervallreihe 1–8 / 16…256 und Deckel, Ticket #170), `vocab_queries_test.dart` (Level wächst über 8, gelernt bleibt fällig), `noun_plural_srs_test.dart` (Plural-Karten, Pass 2 rechnet Level ≥ 8 mit), `non_verb_games_exclusion_test.dart`, `due_word_screen_test.dart` |
 | Screens/Widgets | `category_screen_test.dart`, `dialogue_screen_test.dart`, `learning_screen_test.dart`, `loading_screen_test.dart`, `game_screen_test.dart`, `create_user_dialog_test.dart`, `noun_plural_card_test.dart`, `word_screen_loading_test.dart` |
 | Daten/Persistenz | `data_state_test.dart`, `app_data_roundtrip_test.dart`, `file_service_test.dart`, `navigation_state_test.dart`, `user_db_store_test.dart` (SQLite-Roundtrip, Injection-Regressionstest, „nur eine Zeile geändert", Antwort + Streak + Rekord parallel, `insertVocabIfMissing`), `storage_user_manager_test.dart` (Migration, SQLite als Quelle, JSON eingefroren, Notausgang) |
 | Sprache/Kurse | `language_registry_test.dart`, `course_language_test.dart`, `course_top_categories_test.dart` |
