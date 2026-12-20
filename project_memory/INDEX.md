@@ -30,7 +30,9 @@ Statics erhalten. `lib/screens/start_screen.dart` 1320 → **590 Zeilen** (nur n
 (`_X` → `X` für die Widget-Klassen), Delegation und Dateischnitte;
 `flutter test` 580 grün, `flutter analyze` ohne Befund; Doku in
 `ARCHITECTURE.md` (Abschnitte 3 und 5) nachgezogen, READMEs auf `1.45.1+92`.
-Damit ist **#165 vollständig erledigt** (AK 1–4).
+Damit ist **#165 vollständig erledigt** (AK 1–4). **Issue #165 wurde am
+20.12.2026 mit Abnahme-Kommentar geschlossen** (Commits `50cbee3` Teil A,
+`fbd6a0e` Teil B, beide gepusht; AK-Checkboxen im Issue abgehakt).
 
 **Am 20.12.2026 (Ticket #165, Teil A – Lokalisierung, Version `1.44.0+90` →
 `1.45.0+91`):** AK 3 erfüllt – **keine fest deutsch codierten
