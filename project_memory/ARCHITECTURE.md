@@ -60,6 +60,20 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   Manifest-Abfrage prüft der `NetworkStatus` (`lib/services/network_status.dart`,
   Ticket #143) die Verbindung; ohne Netz wird die Abfrage ausgesetzt
   (`manifestUnavailable`) statt auf den 30-s-Timeout zu warten.
+  **Aufteilung (Ticket #165, AK 1, ab `1.45.1+92`):** `pack_manager.dart` ist nur
+  noch Fassade (Interface + `PackManagerImpl`, 299 Zeilen) und re-exportiert die
+  Modelle, damit `import 'services/pack_manager.dart'` unverändert bleibt. Die
+  Bausteine: `pack_models.dart` (Enums, `PackException`, `PackEntry`,
+  `PackManifest`, `PackInstallation`, Manifest-URLs, `semVerAtLeast`),
+  `pack_manifest_client.dart` (`PackManifestClient`: Batch über alle
+  Sprach-Repos, Cache, Netzprüfung), `pack_layout.dart` (`PackLayout`: Marker,
+  tmp-Bereich, Pfadprüfung, Aufräumen), `pack_transaction.dart`
+  (`PackTransaction`/`TxnMode`, Journal, `rollbackInstall`,
+  `finishUninstallFiles`), `pack_installer.dart` (`PackInstaller`: Download,
+  Grössen-/SHA-256-Prüfung, ZIP-Validierung, Staging, Aktivierung,
+  `uninstall`) und `pack_recovery.dart` (`PackRecovery`: Start-Recovery,
+  Layout-Migration). Reihenfolge bleibt: `ensureDictLayout()` →
+  `recoverInterruptedOperations()` → installieren/deinstallieren.
 - `AudioService` (`lib/services/audio_service.dart`): Details in `AUDIO.md`.
 - `DialogueService`/`ReadingService`: dünne Loader für die Sammeldateien der
   Kategorien `dialogues` bzw. `reading_texts` (`lib/services/dialogue_service.dart`,
@@ -98,10 +112,18 @@ Zusätzlich als `Provider.value`: `FileService`, `UserManager`, `VocabQueries`,
   die gewählten Kurse als Sprachgruppen mit aufklappbaren Level-Zeilen. Die
   Level-Karte hat links das Level, rechts den Minus-Button (Kurs entfernen) und
   darunter **immer** die Menüauswahl (Lernen/Spiele/Grammatik/Dialoge/Lesetexte,
-  privater `_CourseMenu`) – kein eigener Screen, kein Antippen nötig.
-  Paket-Buttons (`_CoursePackControls`: Installieren/Aktualisieren/
+  `CourseMenu`) – kein eigener Screen, kein Antippen nötig.
+  Paket-Buttons (`CoursePackControls`: Installieren/Aktualisieren/
   Deinstallieren) gibt es nur in „Neue Sprachen entdecken“
-  (`_NewLanguagesSection`).
+  (`NewLanguagesSection`).
+  **Aufteilung (Ticket #165, AK 1, ab `1.45.1+92`):** `start_screen.dart`
+  enthält nur noch `StartScreen`/`_StartScreenState` (Zustand, Pack-Pflege,
+  Login/Registrierung, Layout, 590 Zeilen). Die Bausteine liegen in
+  `lib/screens/start/`: `start_user_box.dart` (`UserInfoBox`, Callback
+  `onChangeUser` statt `findAncestorStateOfType`), `start_course_menu.dart`
+  (`CourseMenu`), `start_my_courses.dart` (`MyCoursesSection`) und
+  `start_new_languages.dart` (`NewLanguagesSection`, `CoursePackControls`,
+  `packStepLabel`).
 - Reine Dart-Logik ohne Flutter: `crossword_engine.dart`, `fill_in_engine.dart`,
   `hangman_engine.dart`, `word_search_engine.dart`, `word_search_engine`-Umfeld
   sowie `word_labels.dart` (im selben Ordner, dadurch testbar).

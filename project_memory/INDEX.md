@@ -2,6 +2,36 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 20.12.2026 (Ticket #165, Teil B – Dateiaufteilung, Version `1.45.0+91` →
+`1.45.1+92`):** AK 1 erfüllt – **beide Grossdateien sind aufgeteilt**, jede
+Datei deutlich unter dem Richtwert 600 Zeilen. `lib/services/pack_manager.dart`
+1742 → **299 Zeilen** (nur noch Interface + Fassade `PackManagerImpl`, die ihre
+Felder im Konstruktor-Body verdrahtet und `pack_models.dart` re-exportiert, damit
+`import 'services/pack_manager.dart'` unverändert bleibt); neue Bausteine:
+`pack_models.dart` (215, Enums/`PackException`/`PackEntry`/`PackManifest`/
+`PackInstallation`/Manifest-URLs + `semVerAtLeast`/`parseSemVer`),
+`pack_manifest_client.dart` (281, `PackManifestClient` mit Batch, Cache und
+Netzprüfung), `pack_layout.dart` (253, `PackLayout`: Marker, tmp-Bereich,
+`assertSafeRelativePath`, Aufräum-Helfer), `pack_transaction.dart` (165,
+`PackTransaction`/`TxnMode`, `writeTxn`/`readTxn`, `rollbackInstall`,
+`finishUninstallFiles`), `pack_installer.dart` (550, `PackInstaller`: Download,
+Grössen-/SHA-256-Prüfung, ZIP-Validierung, Staging, Aktivierung, `uninstall`) und
+`pack_recovery.dart` (191, `PackRecovery`: Start-Recovery, Layout-Migration).
+Reihenfolge unverändert: `ensureDictLayout()` → `recoverInterruptedOperations()`
+→ installieren/deinstallieren; `PackManagerImpl.dictLayoutVersion`,
+`defaultManifestTimeout`, `downloadTimeout` und `requiredFreeBytes` bleiben als
+Statics erhalten. `lib/screens/start_screen.dart` 1320 → **590 Zeilen** (nur noch
+`StartScreen`/`_StartScreenState`); neue Widgets in `lib/screens/start/`:
+`start_user_box.dart` (169, `UserInfoBox` mit Callback `onChangeUser` statt
+`findAncestorStateOfType<_StartScreenState>`), `start_course_menu.dart` (131,
+`CourseMenu`), `start_my_courses.dart` (153, `MyCoursesSection`) und
+`start_new_languages.dart` (319, `NewLanguagesSection`, `CoursePackControls`,
+`packStepLabel`). **Kein Verhalten geändert** (AK 2): nur Umbenennungen
+(`_X` → `X` für die Widget-Klassen), Delegation und Dateischnitte;
+`flutter test` 580 grün, `flutter analyze` ohne Befund; Doku in
+`ARCHITECTURE.md` (Abschnitte 3 und 5) nachgezogen, READMEs auf `1.45.1+92`.
+Damit ist **#165 vollständig erledigt** (AK 1–4).
+
 **Am 20.12.2026 (Ticket #165, Teil A – Lokalisierung, Version `1.44.0+90` →
 `1.45.0+91`):** AK 3 erfüllt – **keine fest deutsch codierten
 Benutzer-Meldungen** mehr in `lib/managers/` und `lib/screens/` (Log-Texte
