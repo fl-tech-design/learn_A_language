@@ -127,7 +127,7 @@ class AudioService {
   Future<bool> hasAudio({required String langCode, required String verbKey,
       required String tense, required int person}) async {
     final (m, f) = await _bothPaths(langCode, verbKey, tense, person);
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt die Aussprache zum Eintrag ab (Stimme zufällig m/f, mit Fallback).
@@ -152,7 +152,7 @@ class AudioService {
     required int person,
   }) async {
     final (m, f) = await _verbExamplePaths(langCode, verbKey, tense, person);
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt Beispielsatz [person] eines Verbs ab (Ticket #115); Stimme
@@ -194,7 +194,7 @@ class AudioService {
   Future<bool> hasAdjectiveAudio(
       {required String langCode, required String lemma}) async {
     final (m, f) = await _adjectivePaths(langCode, lemma);
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt die Aussprache eines Adjektivs ab (Stimme zufällig m/f, mit Fallback).
@@ -230,7 +230,7 @@ class AudioService {
       required String lemma,
       required int index}) async {
     final (m, f) = await _adjectiveExamplePaths(langCode, lemma, index);
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt Beispielsatz [index] eines Adjektivs ab (Ticket #124); Stimme
@@ -301,7 +301,7 @@ class AudioService {
       {required String langCode, required String id}) async {
     final entry = await _entryById(langCode, 'nouns', id);
     final (m, f) = _pathsOf(entry, 'audio');
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt die Aussprache eines Nomens ab (Stimme zufällig m/f, mit Fallback).
@@ -319,7 +319,7 @@ class AudioService {
       {required String langCode, required String id}) async {
     final entry = await _entryById(langCode, 'nouns', id);
     final (m, f) = _pathsOf(entry, 'plural_audio');
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt die Pluralform eines Nomens ab (Ticket #106).
@@ -337,7 +337,7 @@ class AudioService {
       {required String langCode, required String id}) async {
     final entry = await _entryById(langCode, 'functions', id);
     final (m, f) = _pathsOf(entry, 'audio');
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt die Aussprache eines Funktionsworts ab (Ticket #106).
@@ -359,7 +359,7 @@ class AudioService {
       required String id,
       required int index}) async {
     final (m, f) = await _examplePaths(langCode, category, id, index);
-    return m.isNotEmpty || f.isNotEmpty;
+    return _anyAudioExists(m, f);
   }
 
   /// Spielt Beispielsatz [index] des Eintrags ab (Ticket #106).
@@ -401,6 +401,8 @@ class AudioService {
   Future<void> playRelativePath(String path,
       {double tempo = normalTempo}) async {
     if (path.isEmpty) return;
+    // Ticket #168: Ohne installiertes Audio-Paket existiert die Datei nicht.
+    if (!await _audioExists(path)) return;
     _player ??= AudioPlayer();
     try {
       await _player!.setPlaybackRate(tempo);
@@ -412,12 +414,39 @@ class AudioService {
     await _player!.play(DeviceFileSource('$appDir/$path'));
   }
 
+  /// true, wenn die app-relative Audiodatei tatsächlich existiert
+  /// (Ticket #168).
+  ///
+  /// Seit der Trennung von Text- und Audio-Paket verweisen die Wörterbücher
+  /// weiterhin auf `audio/<lang>/…`; ohne installiertes Audio-Paket gibt es
+  /// diese Dateien nicht. Dann bleibt der Audio-Button aus und die Wiedergabe
+  /// still, statt in einen Fehler zu laufen.
+  Future<bool> _audioExists(String path) async {
+    if (path.isEmpty) return false;
+    try {
+      return await _fileService.fileExists(path);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// True, wenn mindestens eine der beiden Stimmen als Datei vorhanden ist.
+  Future<bool> _anyAudioExists(String m, String f) async =>
+      await _audioExists(m) || await _audioExists(f);
+
   /// Spielt eine der beiden Stimmen ab (Zufall + Fallback, Stille statt Fehler).
   Future<void> _playOneOf(String m, String f, double tempo) async {
     final voice = _random.nextInt(2);
     var path = voice == 0 ? m : f;
     if (path.isEmpty) path = voice == 0 ? f : m;
     if (path.isEmpty) return; // Stille statt Fehler.
+    // Ticket #168: Fehlt die Datei (Audio-Paket nicht installiert), wird die
+    // andere Stimme versucht; ist auch die nicht vorhanden, bleibt es still.
+    if (!await _audioExists(path)) {
+      final other = voice == 0 ? f : m;
+      if (other == path || !await _audioExists(other)) return;
+      path = other;
+    }
 
     _player ??= AudioPlayer();
     try {

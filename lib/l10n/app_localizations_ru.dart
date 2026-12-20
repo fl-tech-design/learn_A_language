@@ -661,6 +661,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packUninstall => 'Удалить';
 
   @override
+  String get packAudio => 'Аудио';
+
+  @override
   String get packInstallHint =>
       'Сначала установите языковой пакет, чтобы начать обучение.';
 

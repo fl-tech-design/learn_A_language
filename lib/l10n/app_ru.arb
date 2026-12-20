@@ -235,6 +235,7 @@
   "packInstall": "Установить",
   "packUpdate": "Обновить",
   "packUninstall": "Удалить",
+  "packAudio": "Аудио",
   "packInstallHint": "Сначала установите языковой пакет, чтобы начать обучение.",
   "packStepDownloading": "Загрузка данных...",
   "packStepVerifying": "Проверка пакета данных...",

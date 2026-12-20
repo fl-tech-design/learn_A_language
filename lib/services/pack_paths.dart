@@ -107,18 +107,44 @@ const List<String> dictCategories = [
 /// Ein ZIP pro Kurs: `pack_<lang>_<level>.zip` mit der ID `<lang>_<level>`
 /// (z. B. `de_a1`). Dieselbe ID steht in `pack.json`, im Manifest und im
 /// Installations-Marker.
+///
+/// Seit Ticket #168 ist das **Text-Pack** (Wörterbücher + Grammatik) dieses
+/// Paket; das Audio liegt im eigenen [audioPackId]-Paket.
 String coursePackId(String langCode, String level) =>
     '${langCode}_${level.toLowerCase()}';
+
+/// Suffix des Audio-Pakets (Ticket #168).
+const String audioPackSuffix = '_audio';
+
+/// Pack-ID des Audio-Pakets einer Sprache/Level-Kombination (Ticket #168):
+/// `<lang>_<level>_audio` (z. B. `de_a1_audio`).
+///
+/// Es enthält ausschliesslich `audio/<lang>/…` – die Wörterbücher verweisen
+/// weiterhin auf diese Pfade, die Dateien fehlen ohne Audio-Paket einfach.
+String audioPackId(String langCode, String level) =>
+    '${coursePackId(langCode, level)}$audioPackSuffix';
 
 /// Zerlegt eine Kurs-Pack-ID (`de_a1` → Sprache `de`, Level `a1`).
 ///
 /// Liefert `null`, wenn das Format nicht passt (kein Sprachcode oder ein Level
-/// ausserhalb von [dictLevelTokens]).
+/// ausserhalb von [dictLevelTokens]). **Audio-Pakete** (`de_a1_audio`) liefern
+/// ebenfalls `null` – für beide Formen siehe [parsePackId].
 ({String lang, String level})? parseCoursePackId(String packId) {
+  final parsed = parsePackId(packId);
+  if (parsed == null || parsed.audio) return null;
+  return (lang: parsed.lang, level: parsed.level);
+}
+
+/// Zerlegt eine Pack-ID in Sprache, Level und Rolle (Ticket #168).
+///
+/// Akzeptiert das Text-/Kurs-Pack (`de_a1`, `audio: false`) und das Audio-Pack
+/// (`de_a1_audio`, `audio: true`). Liefert `null`, wenn das Format nicht passt.
+({String lang, String level, bool audio})? parsePackId(String packId) {
   final parts = packId.split('_');
-  if (parts.length != 2) return null;
+  final audio = parts.length == 3 && parts[2] == 'audio';
+  if (parts.length != 2 && !audio) return null;
   final lang = parts[0];
   final level = parts[1];
   if (lang.isEmpty || !dictLevelTokens.contains(level)) return null;
-  return (lang: lang, level: level);
+  return (lang: lang, level: level, audio: audio);
 }

@@ -158,6 +158,11 @@ class NewLanguagesSection extends StatelessWidget {
           const SizedBox(height: 4),
           ...levels.map((level) {
             final packId = coursePackId(code, level);
+            final audioId = audioPackId(code, level);
+            // Ticket #168: Audio ist ein eigenes Paket; die Zeile erscheint nur,
+            // wenn das Manifest es anbietet oder es installiert ist.
+            final audioVisible = installedPackIds.contains(audioId) ||
+                availablePackIds.contains(audioId);
             final course = _courseFor(langCourses, level);
             return Padding(
               padding: const EdgeInsets.only(left: 16, bottom: 6),
@@ -200,6 +205,27 @@ class NewLanguagesSection extends StatelessWidget {
                       onInstall: onInstall,
                       onUninstall: onUninstall,
                     ),
+                    // Ticket #168: Audio-Paket des Kurses (eigener Download).
+                    if (audioVisible)
+                      Row(children: [
+                        Text(
+                          l10n.packAudio,
+                          style: const TextStyle(
+                              fontSize: AppTheme.smallFontSize,
+                              color: AppTheme.grey4),
+                        ),
+                        const Spacer(),
+                        CoursePackControls(
+                          packId: audioId,
+                          installedPackIds: installedPackIds,
+                          updatablePackIds: updatablePackIds,
+                          availablePackIds: availablePackIds,
+                          busyPackId: busyPackId,
+                          installSteps: installSteps,
+                          onInstall: onInstall,
+                          onUninstall: onUninstall,
+                        ),
+                      ]),
                   ],
                 ),
               ),

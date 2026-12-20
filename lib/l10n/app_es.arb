@@ -235,6 +235,7 @@
   "packInstall": "Instalar",
   "packUpdate": "Actualizar",
   "packUninstall": "Desinstalar",
+  "packAudio": "Audio",
   "packInstallHint": "Instala primero un paquete de idiomas para empezar a aprender.",
   "packStepDownloading": "Descargando datos...",
   "packStepVerifying": "Verificando el paquete de datos...",

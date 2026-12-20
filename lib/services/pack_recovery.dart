@@ -29,7 +29,8 @@ class PackRecovery {
       final entities = await tmpRoot.list(followLinks: false).toList();
       for (final entity in entities) {
         final name = PackLayout.lastSegment(entity.path);
-        if (entity is! Directory || parseCoursePackId(name) == null) {
+        // Text- und Audio-Packs (Ticket #168) haben je ein tmp-Verzeichnis.
+        if (entity is! Directory || parsePackId(name) == null) {
           // Fremd-/Altlast (z. B. `.pack_tmp/<packId>.zip`): gefahrlos weg.
           if (entity is Directory) {
             await layout.deleteDirectoryQuietly(entity);

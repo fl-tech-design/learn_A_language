@@ -252,6 +252,7 @@
   "packInstall": "Install",
   "packUpdate": "Update",
   "packUninstall": "Uninstall",
+  "packAudio": "Audio",
   "packInstallHint": "Please install a language pack first to start learning.",
   "packStepDownloading": "Downloading data...",
   "packStepVerifying": "Verifying data package...",

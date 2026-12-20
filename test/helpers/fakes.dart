@@ -42,6 +42,13 @@ class FakeFileService implements FileService {
   /// (Ticket #42) – Default = leer (vollständig kopiert).
   final Set<String> failedCopyPaths;
 
+  /// Pfade, die [fileExists] als vorhanden meldet (Ticket #168).
+  ///
+  /// `null` = Altverhalten: jede angefragte Datei gilt als vorhanden (die
+  /// bestehenden Tests prüfen nur die Wörterbuch-Auswertung). Ein leeres Set
+  /// bildet ein **nicht installiertes Audio-Paket** ab.
+  final Set<String>? existingFiles;
+
   /// Zuletzt per [loadBundledJson] ausgelieferte Daten.
   Map<String, dynamic> bundled;
 
@@ -58,6 +65,7 @@ class FakeFileService implements FileService {
     this.corruptPaths = const {},
     this.failSavePaths = const {},
     this.failedCopyPaths = const {},
+    this.existingFiles,
   })  : store = store ?? {},
         languageDicts = languageDicts ?? {},
         dictsByCategory = dictsByCategory ?? {};
@@ -114,6 +122,13 @@ class FakeFileService implements FileService {
       final file = File('$appDirValue/$relativePath');
       if (await file.exists()) await file.delete();
     }
+  }
+
+  @override
+  Future<bool> fileExists(String relativePath) async {
+    final files = existingFiles;
+    if (files == null) return relativePath.isNotEmpty; // Altverhalten.
+    return files.contains(relativePath);
   }
 
   @override
@@ -640,8 +655,8 @@ class FakePackManager implements PackManager {
         for (final id in available)
           PackEntry(
             id: id,
-            lang: parseCoursePackId(id)?.lang ?? id,
-            level: parseCoursePackId(id)?.level ?? 'a1',
+            lang: parsePackId(id)?.lang ?? id,
+            level: parsePackId(id)?.level ?? 'a1',
             version: '1.0.0',
             url: '',
             sizeBytes: 0,
@@ -700,7 +715,7 @@ class FakePackManager implements PackManager {
     installed.add(packId);
     // Nach dem Install/Update ist kein Update-Hinweis mehr nötig.
     updatable.remove(packId);
-    final parsed = parseCoursePackId(packId);
+    final parsed = parsePackId(packId);
     return PackInstallation(
       entry: PackEntry(
         id: packId,
@@ -710,6 +725,7 @@ class FakePackManager implements PackManager {
         url: '',
         sizeBytes: 0,
         sha256: '',
+        isAudio: parsed?.audio ?? false,
       ),
       extractedFiles: const [],
     );

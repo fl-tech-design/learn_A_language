@@ -657,6 +657,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packUninstall => 'Uninstall';
 
   @override
+  String get packAudio => 'Audio';
+
+  @override
   String get packInstallHint =>
       'Please install a language pack first to start learning.';
 

@@ -1358,6 +1358,12 @@ abstract class AppLocalizations {
   /// **'Uninstall'**
   String get packUninstall;
 
+  /// No description provided for @packAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get packAudio;
+
   /// No description provided for @packInstallHint.
   ///
   /// In en, this message translates to:

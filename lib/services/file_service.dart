@@ -107,6 +107,15 @@ abstract class FileService {
   /// derselben zentralen Pfad-Containment-Prüfung wie Lesen/Schreiben.
   Future<void> deleteFile(String relativePath);
 
+  /// true, wenn die Datei unter [relativePath] im App-Datenverzeichnis
+  /// existiert (Ticket #168).
+  ///
+  /// Ohne installiertes Audio-Paket verweisen die Wörterbücher weiterhin auf
+  /// `audio/<lang>/…`-Pfade, die Datei fehlt dann. Fehler (kein
+  /// App-Verzeichnis, unerlaubter Pfad) gelten als „existiert nicht" – die
+  /// Prüfung darf nie eine Wiedergabe auslösen, nur still bleiben.
+  Future<bool> fileExists(String relativePath);
+
   Future<Map<String, dynamic>> loadBundledJson(String assetPath);
 
   /// Lädt alle Wörterbuch-Einträge einer Sprache für [category] (Default
@@ -484,6 +493,17 @@ class FileServiceImpl implements FileService {
     final data = await loadJson(relativePath);
     data[key] = value;
     await saveJson(relativePath, data);
+  }
+
+  @override
+  Future<bool> fileExists(String relativePath) async {
+    try {
+      final target = await _resolveAppPath(relativePath);
+      return await File(target).exists();
+    } catch (e) {
+      log('fileExists: Prüfung von $relativePath fehlgeschlagen: $e');
+      return false;
+    }
   }
 
   @override

@@ -115,6 +115,11 @@ class _StartScreenState extends State<StartScreen> {
   /// wird automatisch gepflegt – alle anderen Packs zeigen weiterhin nur die
   /// Buttons.
   ///
+  /// Ticket #168: Geladen wird ausschliesslich das **Text-Pack**
+  /// (`<lang>_<level>`, Wörterbücher + Grammatik). Das Audio-Pack
+  /// (`<lang>_<level>_audio`) wird für die Muttersprachen-Rolle nie gebraucht
+  /// und deshalb nie automatisch geholt.
+  ///
   /// Wichtige Regeln (Ticket #68, #104, #108):
   /// - Ohne eingeloggten User bzw. ohne bekannte Muttersprache passiert NICHTS
   ///   (kein Download vor der Registrierung).
@@ -153,7 +158,7 @@ class _StartScreenState extends State<StartScreen> {
       final packId = coursePackId(mLang, level);
       if (manifest.entryFor(packId) == null) continue;
       if (!installed.contains(packId) || updates.contains(packId)) {
-        await _installPack(packId);
+        await _installPack(packId, withAudio: false);
       }
     }
   }
@@ -183,15 +188,35 @@ class _StartScreenState extends State<StartScreen> {
   ///
   /// Ist [packId] ein Lernkurs, wird zusätzlich das Muttersprachen-Pack
   /// desselben Levels sichergestellt (Übersetzungen).
-  Future<void> _installPack(String packId) async {
+  /// [withAudio] = false lädt nur das Text-Pack (Muttersprachen-Rolle,
+  /// Ticket #168); der Standard (Nutzer-Klick auf einen Kurs) zieht das
+  /// Audio-Pack mit.
+  Future<void> _installPack(String packId, {bool withAudio = true}) async {
     if (_busyPackId != null) return;
     final l10n = AppLocalizations.of(context);
     final success = await _installPackInternal(
         packId, '${l10n.packInstall}: ${_packLabel(packId)}');
     if (!success || !mounted) return;
 
+    // Ticket #168: Ein Kurs besteht aus dem Text-Pack (`de_a1`: Wörterbücher +
+    // Grammatik) und dem Audio-Pack (`de_a1_audio`). Wird das Text-Pack
+    // installiert oder aktualisiert, zieht das Audio-Pack mit – sofern das
+    // Manifest es anbietet und es noch nicht installiert ist. Die
+    // Muttersprachen-Rolle lädt bewusst NUR den Text
+    // (siehe [_autoMaintainMotherTongue]).
     final parsed = parseCoursePackId(packId);
-    if (parsed == null) return;
+    if (parsed == null) return; // Audio-Pack: keine Folgeschritte.
+
+    final audioId = audioPackId(parsed.lang, parsed.level);
+    if (withAudio &&
+        _availablePackIds.contains(audioId) &&
+        !_installedPackIds.contains(audioId)) {
+      await _installPackInternal(
+          audioId, '${l10n.packInstall}: ${_packLabel(audioId)}',
+          silentPackNotFound: true);
+      if (!mounted) return;
+    }
+
     final mLang = context.read<UserState>().userData?.mLang;
     if (mLang == null || mLang.isEmpty || mLang == parsed.lang) return;
     final motherId = coursePackId(mLang, parsed.level);
@@ -273,11 +298,15 @@ class _StartScreenState extends State<StartScreen> {
     }
   }
 
-  /// Anzeigename eines Kurs-Packs (`de_a1` → „Deutsch A1").
+  /// Anzeigename eines Kurs-Packs (`de_a1` → „Deutsch A1", `de_a1_audio` →
+  /// „Deutsch A1 Audio", Ticket #168).
   String _packLabel(String packId) {
-    final parsed = parseCoursePackId(packId);
+    final parsed = parsePackId(packId);
     if (parsed == null) return packId;
-    return '${courseLanguageName(parsed.lang)} ${parsed.level.toUpperCase()}';
+    final base =
+        '${courseLanguageName(parsed.lang)} ${parsed.level.toUpperCase()}';
+    if (!parsed.audio) return base;
+    return '$base ${AppLocalizations.of(context).packAudio}';
   }
 
   /// Bytes als aufgerundete MiB (für Fehlermeldungen, Ticket #133).

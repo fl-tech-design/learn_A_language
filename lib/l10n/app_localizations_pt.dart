@@ -661,6 +661,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get packUninstall => 'Desinstalar';
 
   @override
+  String get packAudio => 'Áudio';
+
+  @override
   String get packInstallHint =>
       'Instale primeiro um pacote de idiomas para começar a aprender.';
 

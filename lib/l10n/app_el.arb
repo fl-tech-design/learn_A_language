@@ -235,6 +235,7 @@
   "packInstall": "Εγκατάσταση",
   "packUpdate": "Ενημέρωση",
   "packUninstall": "Απεγκατάσταση",
+  "packAudio": "Ήχος",
   "packInstallHint": "Εγκαταστήστε πρώτα ένα γλωσσικό πακέτο για να ξεκινήσετε την εκμάθηση.",
   "packStepDownloading": "Γίνεται λήψη δεδομένων...",
   "packStepVerifying": "Γίνεται έλεγχος του πακέτου δεδομένων...",

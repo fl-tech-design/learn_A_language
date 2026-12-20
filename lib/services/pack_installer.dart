@@ -42,7 +42,8 @@ class PackInstaller {
   Future<PackInstallation> install(String packId,
       {required Future<String> Function() appVersion,
       void Function(PackInstallStep)? onProgress}) async {
-    if (parseCoursePackId(packId) == null) {
+    // Text-Pack (`de_a1`) und Audio-Pack (`de_a1_audio`, Ticket #168).
+    if (parsePackId(packId) == null) {
       throw PackException(PackErrorKind.packNotFound, packId);
     }
     final manifest = await manifestClient.loadManifest();

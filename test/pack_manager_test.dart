@@ -27,25 +27,34 @@ List<int> buildZip(Map<String, List<int>> files) {
 
 String sha256Hex(List<int> bytes) => sha256.convert(bytes).toString();
 
-/// `pack.json` eines Kurs-Packs (`de_a1`).
+/// `pack.json` eines Packs (`de_a1` = Text-Pack, `de_a1_audio` = Audio-Pack;
+/// Ticket #168).
 Map<String, dynamic> packJson(String packId) {
-  final parsed = parseCoursePackId(packId)!;
+  final parsed = parsePackId(packId)!;
   return {
     'id': packId,
     'lang': parsed.lang,
     'level': parsed.level,
     'version': '1.0.0',
     'schema_version': 2,
-    'contents': ['language_dict', 'audio'],
+    'contents': parsed.audio ? ['audio'] : ['language_dict', 'audio'],
     'license': 'test',
   };
 }
 
-/// Gültiges ZIP eines Kurs-Packs (Wörterbuch + Audio + `pack.json`).
+/// Gültiges ZIP eines Packs: Text-Pack = Wörterbuch + Audio, Audio-Pack =
+/// nur Audio (Ticket #168).
 List<int> validZip(String packId) {
-  final parsed = parseCoursePackId(packId)!;
+  final parsed = parsePackId(packId)!;
   final lang = parsed.lang;
   final level = parsed.level;
+  if (parsed.audio) {
+    return buildZip({
+      'pack.json': utf8.encode(jsonEncode(packJson(packId))),
+      'audio/$lang/verbs/${lang}_audio_to_be/audio_ich_bin_m.mp3':
+          utf8.encode('fake-audio'),
+    });
+  }
   return buildZip({
     'pack.json': utf8.encode(jsonEncode(packJson(packId))),
     'language_dict/${lang}_verbs/${lang}_verbs_$level/${lang}_to_be.json':
@@ -72,8 +81,8 @@ Map<String, dynamic> manifestFor(Map<String, List<int>> zips) => {
         for (final entry in zips.entries)
           {
             'id': entry.key,
-            'lang': parseCoursePackId(entry.key)!.lang,
-            'level': parseCoursePackId(entry.key)!.level,
+            'lang': parsePackId(entry.key)!.lang,
+            'level': parsePackId(entry.key)!.level,
             'version': '1.0.0',
             'url': 'https://example.com/${entry.key}.zip',
             'size_bytes': entry.value.length,
@@ -91,7 +100,7 @@ Map<String, dynamic> buildManifest(
   required int size,
   String version = '1.0.0',
 }) {
-  final parsed = parseCoursePackId(packId)!;
+  final parsed = parsePackId(packId)!;
   return {
     'schema_version': 2,
     'version': version,
@@ -1548,6 +1557,121 @@ void main() {
             .having((e) => e.kind, 'kind', PackErrorKind.sizeMismatch)),
       );
       expect(await Directory('${tempDir.path}/.pack_tmp').exists(), isFalse);
+    });
+  });
+
+  group('Text- und Audio-Paket getrennt (Ticket #168)', () {
+    /// Installiert [packId] mit dem ZIP [zipBytes]; das Manifest enthält nur
+    /// diesen einen Eintrag.
+    Future<void> installOne(
+      String packId,
+      List<int> zipBytes, {
+      String version = '1.0.0',
+    }) async {
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(
+          zipBytes: zipBytes,
+          manifest: buildManifest(packId,
+              sha256: sha256Hex(zipBytes),
+              size: zipBytes.length,
+              version: version),
+        ),
+      );
+      await manager.install(packId);
+    }
+
+    String audioPath() =>
+        '${tempDir.path}/audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3';
+    String dictPath() =>
+        '${tempDir.path}/language_dict/de_verbs/de_verbs_a1/de_to_be.json';
+
+    test('Audio-Pack hat eigenen Marker und eigenen Status', () async {
+      await installOne('de_a1_audio', validZip('de_a1_audio'));
+
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: validZip('de_a1')),
+      );
+
+      expect(await manager.installedPacks(), {'de_a1_audio'});
+      expect(await File(audioPath()).exists(), isTrue);
+      expect(await File(dictPath()).exists(), isFalse);
+    });
+
+    test('Text-Pack liefert keine Audiodateien', () async {
+      final textOnly = zipWithFiles('de_a1', {
+        'language_dict/de_verbs/de_verbs_a1/de_to_be.json':
+            '{"infinitive":"sein"}',
+      });
+      await installOne('de_a1', textOnly);
+
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: textOnly),
+      );
+
+      expect(await manager.installedPacks(), {'de_a1'});
+      expect(await File(dictPath()).exists(), isTrue);
+      expect(await File(audioPath()).exists(), isFalse);
+    });
+
+    test('Text-Update behält die Dateien des Audio-Packs', () async {
+      // 1) Alt-Zustand: kombiniertes Paket (Text + Audio) installiert.
+      await installOne(
+        'de_a1',
+        zipWithFiles('de_a1', {
+          'language_dict/de_verbs/de_verbs_a1/de_to_be.json':
+              '{"infinitive":"sein"}',
+          'audio/de/verbs/de_audio_to_be/audio_ich_bin_m.mp3': 'fake-audio',
+        }),
+      );
+
+      // 2) Audio als eigenes Paket nachziehen (dieselbe Datei).
+      await installOne('de_a1_audio', validZip('de_a1_audio'));
+
+      // 3) Text-Update 1.1.0, das die Audiodatei nicht mehr mitbringt.
+      await installOne(
+        'de_a1',
+        zipWithFiles('de_a1', {
+          'language_dict/de_verbs/de_verbs_a1/de_to_be.json':
+              '{"infinitive":"sein (neu)"}',
+        }),
+        version: '1.1.0',
+      );
+
+      final manager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: validZip('de_a1')),
+      );
+
+      expect(await File(audioPath()).exists(), isTrue,
+          reason: 'Audio-Pack schützt seine Dateien (filesOfOtherPacks)');
+      expect(await File(dictPath()).readAsString(), contains('neu'));
+      expect(await manager.installedPacks(), {'de_a1', 'de_a1_audio'});
+    });
+
+    test('Deinstallation des Audio-Packs lässt das Text-Pack stehen',
+        () async {
+      await installOne(
+        'de_a1',
+        zipWithFiles('de_a1', {
+          'language_dict/de_verbs/de_verbs_a1/de_to_be.json':
+              '{"infinitive":"sein"}',
+        }),
+      );
+      final audioZip = validZip('de_a1_audio');
+      await installOne('de_a1_audio', audioZip);
+
+      final audioManager = PackManagerImpl(
+        fileService: fileService,
+        httpClient: httpClientFor(zipBytes: audioZip),
+      );
+      await audioManager.uninstall('de_a1_audio');
+
+      expect(await File(audioPath()).exists(), isFalse);
+      expect(await File(dictPath()).exists(), isTrue);
+      expect(await audioManager.installedPacks(), {'de_a1'});
     });
   });
 

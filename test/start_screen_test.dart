@@ -450,6 +450,84 @@ void main() {
   });
 
   testWidgets(
+      'Ticket #168: Muttersprachen-Rolle lädt nur das Text-Pack, kein Audio',
+      (tester) async {
+    _useLandscapeSize(tester);
+    refreshAvailableCourses(
+        const {'de', 'en', 'fr', 'es', 'ru', 'el', 'it', 'pt'});
+    final um = FakeUserManager();
+    um.seed('emil', _userData('emil', const {}));
+    final dataState =
+        DataState(FakeFileService(store: _appDataStore(logged: 'emil')));
+    await dataState.loadAppData();
+    final navState = NavigationState();
+    final vm = FakeVocabManager();
+    final userState = UserState(userManager: um, vocabManager: vm);
+    await userState.login('emil'); // Muttersprache 'de'
+    final pack = FakePackManager(
+      installed: const {'en_a1'},
+      installedVersions: const {'en_a1': '1.0.0'},
+      available: const {'de_a1', 'de_a1_audio', 'en_a1', 'en_a1_audio'},
+    );
+
+    await tester.pumpWidget(_app(
+      userManager: um,
+      vocabManager: vm,
+      dataState: dataState,
+      navState: navState,
+      packManager: pack,
+      userState: userState,
+    ));
+    await tester.pumpAndSettle();
+
+    // Das fehlende Muttersprachen-Text-Pack wird geholt …
+    expect(pack.installed, contains('de_a1'));
+    // … das Audio-Paket derselben Sprache aber NICHT (Ticket #168).
+    expect(pack.installed, isNot(contains('de_a1_audio')));
+    expect(pack.installCount, 1);
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Ticket #168: Kurs-Installation zieht das Audio-Pack mit',
+      (tester) async {
+    _useLandscapeSize(tester);
+    refreshAvailableCourses(
+        const {'de', 'en', 'fr', 'es', 'ru', 'el', 'it', 'pt'});
+    final um = FakeUserManager();
+    _seedAlice(um);
+    final dataState = DataState(FakeFileService(store: _appDataStore()));
+    await dataState.loadAppData();
+    final navState = NavigationState();
+    final pack = FakePackManager(
+      installed: const {'de_a1', 'en_a1'},
+      available: const {'de_a1', 'en_a1', 'fr_a1', 'fr_a1_audio'},
+    );
+
+    await tester.pumpWidget(_app(
+      userManager: um,
+      vocabManager: FakeVocabManager(),
+      dataState: dataState,
+      navState: navState,
+      packManager: pack,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Französisch'));
+    await tester.pumpAndSettle();
+    // Erster „Installieren“-Button = Text-Pack des Kurses.
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Installieren').first);
+    await tester.pumpAndSettle();
+
+    expect(pack.installed, containsAll(<String>{'fr_a1', 'fr_a1_audio'}));
+    expect(pack.installCount, 2);
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
       'Update-Button für Nicht-Muttersprache bleibt manuell, nach Update entfernt',
       (tester) async {
     _useLandscapeSize(tester);

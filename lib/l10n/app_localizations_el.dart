@@ -660,6 +660,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get packUninstall => 'Απεγκατάσταση';
 
   @override
+  String get packAudio => 'Ήχος';
+
+  @override
   String get packInstallHint =>
       'Εγκαταστήστε πρώτα ένα γλωσσικό πακέτο για να ξεκινήσετε την εκμάθηση.';
 

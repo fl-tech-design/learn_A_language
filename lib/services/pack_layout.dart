@@ -56,11 +56,15 @@ class PackLayout {
   }
 
   /// Pack-ID eines Markers; `null` für Guard-Dateien und Fremddateien.
+  ///
+  /// Akzeptiert Text-Packs (`de_a1`) und Audio-Packs (`de_a1_audio`,
+  /// Ticket #168) – jedes Paket hat seinen eigenen Marker und damit seinen
+  /// eigenen Installations-, Update- und Deinstallations-Zustand.
   static String? markerStem(File marker) {
     final name = lastSegment(marker.path);
     if (!name.endsWith('.json')) return null;
     final stem = name.substring(0, name.length - 5);
-    return parseCoursePackId(stem) == null ? null : stem;
+    return parsePackId(stem) == null ? null : stem;
   }
 
   /// Ablage-Layout aus einem Marker; `null` bei fehlender/unlesbarer Datei.

@@ -79,6 +79,12 @@ class PackEntry {
   final String minAppVersion;
   final List<String> contents;
 
+  /// true, wenn dieser Eintrag das **Audio-Paket** des Kurses beschreibt
+  /// (`<lang>_<level>_audio`, Ticket #168). Es enthält nur `audio/<lang>/…`;
+  /// das Text-Paket `<lang>_<level>` (Wörterbücher + Grammatik) bleibt der
+  /// Kurs-Eintrag.
+  final bool isAudio;
+
   const PackEntry({
     required this.id,
     required this.lang,
@@ -89,11 +95,12 @@ class PackEntry {
     required this.sha256,
     this.minAppVersion = '',
     this.contents = const [],
+    this.isAudio = false,
   });
 
   factory PackEntry.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
-    final parsed = parseCoursePackId(id);
+    final parsed = parsePackId(id);
     if (parsed == null) {
       throw FormatException('manifest: ungültige Pack-ID "$id"');
     }
@@ -115,6 +122,7 @@ class PackEntry {
       contents: [
         for (final c in (json['contents'] as List? ?? const [])) c as String,
       ],
+      isAudio: parsed.audio,
     );
   }
 
