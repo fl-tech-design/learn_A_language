@@ -69,6 +69,16 @@ Sprach-Manifeste → `manifest/v2/manifest.json`) und `validate_packs.dart`
 (read-only Kurs-Pack-Validator, Ticket #130). Diese laufen im
 Standards-Repo, nicht in der App-CI.
 
+Seit 20.12.2026 (Ticket #168) prüft `validate_packs.dart` zusätzlich die
+Text-/Audio-Rollen im Manifest: Pack-ID `<lang>_<level>` oder
+`<lang>_<level>_audio`, Audio-Pack mit genau `["audio"]` und
+`min_app_version ≥ 1.48.0`, Text-Pack mit `language_dict` und – sobald
+Audio-Packs existieren – ohne `audio`, Audio-Pack nur mit vorhandenem
+Text-Pack. Selbsttest `tools/validate_packs_test.dart` **59 Fixture-Tests**
+(vier für #168); Validator-Lauf über die acht 1.11.0-Manifeste: 213.869
+Prüfungen / 0 Fehler / 0 Warnungen. `build_manifest.dart` akzeptiert die
+Audio-IDs und sortiert Text vor Audio.
+
 Seit 19.12.2026 (Ticket #155) prüft `validate_packs.dart` zusätzlich die
 Reihenfolge und die Gruppenzuordnung über alle acht Sprachen
 (`_checkCrossLanguageOrder`, `_checkCrossLanguageGroups`); der Selbsttest

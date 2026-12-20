@@ -2,6 +2,30 @@
 
 Zentrale Einstiegsdatei für Cline. Nur die für die Aufgabe nötigen Dateien laden.
 
+**Am 20.12.2026 (Ticket #168, Teil 2+3 – Daten und Release, Packs `1.10.0` →
+`1.11.0`):** **Alle acht A1-Packs liefern jetzt Text und Audio getrennt.** Je
+Sprache zwei Einträge im Manifest (`<lang>_a1` = Text, `<lang>_a1_audio` =
+Audio), beide `min_app_version 1.48.0`, Releases `a1-v1.11.0` mit zwei Assets.
+Text-Grössen (Bytes, ZIP): de 236.487, en 223.191, el 276.999, es 205.023,
+fr 213.146, it 214.035, pt 215.414, ru 239.842 – **AK 1 (< 5 MB) mit Faktor
+> 17 erfüllt**; Audio 107,4–144,5 MB je Sprache. Werkzeuge:
+`packs_*/tools/build_packs.dart` baut beide ZIPs (`_buildPack`, gemeinsame
+`minAppVersion = 1.48.0`), `validate_packs.dart` prüft ID-Form
+(`<lang>_<level>[_audio]`), Rollen-`contents` (Audio genau `["audio"]`,
+Text ohne `audio` sobald Audio-Packs existieren, Audio braucht sein Text-Pack)
+und `min_app_version ≥ 1.48.0` für Audio; `build_manifest.dart` akzeptiert
+Audio-IDs (Sortierung Text vor Audio). Selbsttest **59/0** (vier neue Fixtures),
+Validator über die acht neuen Manifeste **213.869 Prüfungen / 0 Fehler /
+0 Warnungen**. Commits: Packs `bd6c118` (de), `af34c36` (en), `b11a421` (el),
+`41b53b2` (es), `20f00d3` (fr), `5c7cb8b` (it), `9ca3f29` (pt), `b3a908f` (ru);
+Tooling `2e788f96` (Validator + README), `fffeb235` (zentrales Manifest
+`1.11.0`, 16 Einträge, 918,0 MB), `99886460` (Fixtures). **Migration alter
+Installationen:** Das Text-Update entfernt die bisherigen Audio-Dateien des
+kombinierten Pakets (nicht mehr im neuen Dateisatz, kein anderes Paket nutzt
+sie); im Kurs pflegt die App das Audio-Paket nach, in der Muttersprachen-Rolle
+bleibt es weg – genau das gewünschte Verhalten. **Gerätetest steht noch aus**;
+Issue #168 bleibt offen.
+
 **Am 20.12.2026 (Ticket #168, Teil 1 – App-Code, Version `1.47.0+94` →
 `1.48.0+95`):** **Text und Audio sind getrennte Pakete.** Pro Sprache+Level
 gibt es jetzt `<lang>_<level>` = **Text** (Wörterbücher + Grammatik) und

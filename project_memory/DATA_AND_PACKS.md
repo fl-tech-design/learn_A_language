@@ -131,8 +131,8 @@ Validierung: `PackEntry.fromJson` (`lib/services/pack_models.dart`) prüft über
 `_validateManifestLanguage` (`lib/services/pack_manifest_client.dart:235–244`)
 verhindert fremde Kurse in einem Sprach-Repo.
 
-**Text- und Audio-Paket getrennt (Ticket #168, App ab `1.48.0+95`, Daten noch
-kombiniert auf 1.10.0):** Ein Kurs besteht aus **zwei** Packs – `<lang>_<level>`
+**Text- und Audio-Paket getrennt (Ticket #168, App ab `1.48.0+95`, Daten ab
+`1.11.0` ausgeliefert):** Ein Kurs besteht aus **zwei** Packs – `<lang>_<level>`
 = **Text** (Wörterbücher + Grammatik) und `<lang>_<level>_audio` = **Audio**
 (`audio/<lang>/…`). Beide erscheinen als eigene Manifest-Einträge mit eigener
 `url`/`size_bytes`/`sha256`/`version`, eigener Marker-Datei unter
@@ -148,6 +148,17 @@ Text-Packs lässt das Audio-Paket stehen (eigener Lösch-Button in der Audio-Zei
 `_audio`-IDs nicht; ein solcher Eintrag lässt das Manifest *dieser Sprache*
 ausfallen (`pack_manifest_client.dart:203–228`), deshalb `min_app_version:
 1.48.0` setzen und die App zuerst ausliefern.
+
+**Lieferstand 20.12.2026 (Ticket #168):** Alle acht A1-Packs sind gemeinsam auf
+**1.11.0** released (`a1-v1.11.0` überall), je Sprache **zwei** Assets:
+`pack_<lang>_a1.zip` (Text: `language_dict` + `grammar`) und
+`pack_<lang>_a1-audio.zip` (Audio), beide `min_app_version 1.48.0`.
+Text-Grössen (Bytes): de 236.487, en 223.191, el 276.999, es 205.023,
+fr 213.146, it 214.035, pt 215.414, ru 239.842; Audio: 120.525.082,
+118.171.654, 119.443.742, 112.211.483, 110.666.224, 127.849.657, 107.372.575,
+144.485.673. Pack-Commits `bd6c118`, `af34c36`, `b11a421`, `41b53b2`,
+`20f00d3`, `5c7cb8b`, `9ca3f29`, `b3a908f`; zentrales Manifest `fffeb235`
+(16 Einträge, 918,0 MB). SHA-256 stehen in den Manifesten.
 
 **Lieferstand 19.12.2026:** Alle acht A1-Packs sind gemeinsam auf **1.10.0**
 released (`a1-v1.10.0` in jedem Pack-Repo), Manifest-`contents` enthält überall
