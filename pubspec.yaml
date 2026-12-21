@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   provider: ^6.1.6
-  path_provider: ^2.1.1
+  path_provider: ^2.1.7
   package_info_plus: ^10.2.2
   audioplayers: ^6.8.1
   flutter_localizations:
